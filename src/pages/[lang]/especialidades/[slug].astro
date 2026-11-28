@@ -37,7 +37,7 @@ const activeNav =
         ? "disputes"
         : "home";
 
-const relatedCases = getRelatedCases("", item.pillar, 3);
+const relatedCases = getRelatedCases("", item.pillar, 3, lang);
 const relatedArticles = getRelatedArticles(
   "",
   item.pillar === "penal" ? "business-disputes" : item.pillar === "malaga" ? "private-clients" : item.pillar,

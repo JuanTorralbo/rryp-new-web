@@ -5,6 +5,11 @@ import legalPtRaw from "./wp/legal-pages-i18n/pt.json";
 import legalRuRaw from "./wp/legal-pages-i18n/ru.json";
 import legalZhRaw from "./wp/legal-pages-i18n/zh.json";
 import casesRaw from "./wp/cases.json";
+import casesEnRaw from "./wp/cases-i18n/en.json";
+import casesDeRaw from "./wp/cases-i18n/de.json";
+import casesPtRaw from "./wp/cases-i18n/pt.json";
+import casesRuRaw from "./wp/cases-i18n/ru.json";
+import casesZhRaw from "./wp/cases-i18n/zh.json";
 import specialtiesRaw from "./wp/specialties.json";
 import specialtiesEnRaw from "./wp/specialties-i18n/en.json";
 import specialtiesDeRaw from "./wp/specialties-i18n/de.json";
@@ -181,8 +186,47 @@ export function getLegalPageBySlug(slug: string): WpLegalPage | undefined {
   return WP_LEGAL_PAGES.find((p) => p.slug === slug);
 }
 
-export function getCaseBySlug(slug: string): WpCaseStudy | undefined {
-  return WP_CASES.find((c) => c.slug === slug);
+export interface CaseTranslation {
+  title: string;
+  pillarLabel: string;
+  lead: string;
+  toc: TocItem[];
+  html: string;
+}
+
+const CASES_I18N: Partial<Record<Locale, Record<string, CaseTranslation>>> = {
+  en: casesEnRaw as Record<string, CaseTranslation>,
+  de: casesDeRaw as Record<string, CaseTranslation>,
+  pt: casesPtRaw as Record<string, CaseTranslation>,
+  ru: casesRuRaw as Record<string, CaseTranslation>,
+  zh: casesZhRaw as Record<string, CaseTranslation>,
+};
+
+export function getLocalizedCase(
+  item: WpCaseStudy,
+  lang: Locale,
+): WpCaseStudy & { isTranslated: boolean } {
+  if (lang === "es") return { ...item, isTranslated: true };
+  const tr = CASES_I18N[lang]?.[item.slug];
+  if (!tr) return { ...item, isTranslated: false };
+  return {
+    ...item,
+    title: tr.title,
+    pillarLabel: tr.pillarLabel,
+    lead: tr.lead,
+    toc: tr.toc,
+    html: normalizeHeadingLevels(tr.html),
+    isTranslated: true,
+  };
+}
+
+export function getLocalizedCases(lang: Locale): WpCaseStudy[] {
+  return WP_CASES.map((c) => getLocalizedCase(c, lang));
+}
+
+export function getCaseBySlug(slug: string, lang: Locale = "es"): WpCaseStudy | undefined {
+  const found = WP_CASES.find((c) => c.slug === slug);
+  return found ? getLocalizedCase(found, lang) : undefined;
 }
 
 export interface SpecialtyTranslation {
@@ -236,11 +280,11 @@ export function getArticlesByAuthor(author: string, limit = 12): WpArticle[] {
   return WP_ARTICLES.filter((a) => a.author === author).slice(0, limit);
 }
 
-export function getRelatedCases(currentSlug: string, pillar: string, limit = 3): WpCaseStudy[] {
+export function getRelatedCases(currentSlug: string, pillar: string, limit = 3, lang: Locale = "es"): WpCaseStudy[] {
   const mappedPillar = pillar === "malaga" ? "private-clients" : pillar;
   const same = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar === mappedPillar);
   const others = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar !== mappedPillar);
-  return [...same, ...others].slice(0, limit);
+  return [...same, ...others].slice(0, limit).map((c) => getLocalizedCase(c, lang));
 }
 
 export function getRelatedArticles(currentSlug: string, pillar: string, limit = 3): WpArticle[] {
@@ -263,7 +307,7 @@ function normTokens(text: string): string[] {
     .filter((w) => w.length >= 4 && !["para", "como", "sobre", "entre", "desde", "espana", "internacional", "abogados", "derecho"].includes(w));
 }
 
-export function getBestMatchingCase(article: WpArticle): WpCaseStudy {
+export function getBestMatchingCase(article: WpArticle, lang: Locale = "es"): WpCaseStudy {
   const tokens = new Set(normTokens(`${article.title} ${article.category} ${article.excerpt}`));
   let best = WP_CASES[0];
   let bestScore = -1;
@@ -278,7 +322,7 @@ export function getBestMatchingCase(article: WpArticle): WpCaseStudy {
       best = c;
     }
   }
-  return best;
+  return getLocalizedCase(best, lang);
 }
 
 export function getBestMatchingSpecialty(article: WpArticle, lang: Locale = "es"): WpSpecialty {

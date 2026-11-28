@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SocialEcosystem from "../../components/SocialEcosystem.astro";
 import { FIRM } from "../../data/firm";
 import { getPageContent } from "../../data/pages-i18n";
-import { WP_CASES } from "../../data/wp";
+import { getLocalizedCases } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 export function getStaticPaths() {
@@ -15,17 +15,18 @@ const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
 const c = getPageContent(lang).contacto;
 
+const localizedCases = getLocalizedCases(lang);
 const casesByPillar = {
-  "private-clients": WP_CASES.filter((x) => x.pillar === "private-clients")
+  "private-clients": localizedCases.filter((x) => x.pillar === "private-clients")
     .slice(0, 2)
     .map((x) => ({ title: x.title, url: localizedPath(lang, `casos/${x.slug}`) })),
-  "private-wealth": WP_CASES.filter((x) => x.pillar === "private-wealth")
+  "private-wealth": localizedCases.filter((x) => x.pillar === "private-wealth")
     .slice(0, 2)
     .map((x) => ({ title: x.title, url: localizedPath(lang, `casos/${x.slug}`) })),
-  "business-disputes": WP_CASES.filter((x) => x.pillar === "business-disputes")
+  "business-disputes": localizedCases.filter((x) => x.pillar === "business-disputes")
     .slice(0, 2)
     .map((x) => ({ title: x.title, url: localizedPath(lang, `casos/${x.slug}`) })),
-  penal: WP_CASES.filter((x) => x.pillar === "penal")
+  penal: localizedCases.filter((x) => x.pillar === "penal")
     .slice(0, 2)
     .map((x) => ({ title: x.title, url: localizedPath(lang, `casos/${x.slug}`) })),
 };

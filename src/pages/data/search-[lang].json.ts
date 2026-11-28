@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { FIRM } from "../../data/firm";
 import { getPageContent } from "../../data/pages-i18n";
-import { WP_CASES, WP_SPECIALTIES, getLocalizedSpecialty } from "../../data/wp";
+import { WP_CASES, WP_SPECIALTIES, getLocalizedCase, getLocalizedSpecialty } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 export function getStaticPaths() {
@@ -40,11 +40,14 @@ export const GET: APIRoute = ({ params }) => {
         url: localizedPath(lang, `especialidades/${sp.slug}`),
       };
     }),
-    ...WP_CASES.map((cs) => ({
-      title: cs.title,
-      desc: `${t.bcCases} — ${cs.pillarLabel}`,
-      url: localizedPath(lang, `casos/${cs.slug}`),
-    })),
+    ...WP_CASES.map((rawCs) => {
+      const cs = getLocalizedCase(rawCs, lang);
+      return {
+        title: cs.title,
+        desc: `${t.bcCases} — ${cs.pillarLabel}`,
+        url: localizedPath(lang, `casos/${cs.slug}`),
+      };
+    }),
     { title: t.legalNotice, desc: FIRM.legalName, url: localizedPath(lang, "legal/aviso-legal") },
     { title: t.legalPrivacy, desc: FIRM.legalName, url: localizedPath(lang, "legal/privacidad") },
     { title: t.legalCookies, desc: FIRM.legalName, url: localizedPath(lang, "legal/cookies") },

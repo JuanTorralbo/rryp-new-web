@@ -57,7 +57,7 @@ const canonicalArticleUrl = `${FIRM.siteUrl}${localizedPath(lang, `legal-intelli
 const related = getLocalizedPosts(lang, post.pillar === "seo-audit" ? undefined : post.pillar)
   .filter((p) => p.slug !== post.slug)
   .slice(0, 3);
-const matchedCase = getBestMatchingCase(full);
+const matchedCase = getBestMatchingCase(full, lang);
 const matchedSpecialty = getBestMatchingSpecialty(full, lang);
 
 const isMarAuthor = full.author === "Mar Gámez";
