@@ -233,7 +233,11 @@ const aiConfig = JSON.stringify({
 
     var liveEndpoint = null;
     function detectLiveEndpoint() {
-      var candidates = ["/api/legal-intelligence/status", "http://127.0.0.1:8095/api/legal-intelligence/status"];
+      var candidates = ["/api/legal-intelligence/status"];
+      // El proxy local de desarrollo solo se prueba en local: en produccion no genera peticiones ni errores de consola.
+      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+        candidates.push("http://127.0.0.1:8095/api/legal-intelligence/status");
+      }
       function tryNext(idx) {
         if (idx >= candidates.length) return;
         fetch(candidates[idx])

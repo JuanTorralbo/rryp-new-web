@@ -287,6 +287,8 @@ const primaryNav = getPrimaryNav(lang);
 
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/GlacialIndifference-Regular.woff2" as="font" type="font/woff2" crossorigin />
     {preloadAvifSrcset ? (
       <link
         rel="preload"
@@ -326,9 +328,12 @@ const primaryNav = getPrimaryNav(lang);
       <div class="container header-inner">
         <a href={localizedPath(lang)} class="brand-link" aria-label="RRYP Global">
           <img
-            src="/assets/logos/rryp-logo-gold.webp?v=hd2"
+            src="/assets/logos/rryp-logo-gold-320w.webp"
+            srcset="/assets/logos/rryp-logo-gold-320w.webp 320w, /assets/logos/rryp-logo-gold.webp?v=hd2 960w"
+            sizes="(max-width: 680px) 82px, 110px"
             alt="RRYP Global International Legal Boutique"
             class="brand-logo"
+            decoding="async"
             width="219"
             height="80"
           />
@@ -426,7 +431,7 @@ const primaryNav = getPrimaryNav(lang);
                   aria-current={loc === lang ? "page" : undefined}
                 >
                   <span class="nav-lang-code">{LOCALE_LABELS[loc].code}</span>
-                  <span class="nav-lang-native">{LOCALE_LABELS[loc].native}</span>
+                  <span class="nav-lang-native" lang={loc}>{LOCALE_LABELS[loc].native}</span>
                 </a>
               ))}
             </div>
@@ -619,7 +624,9 @@ const primaryNav = getPrimaryNav(lang);
             <img
               loading="lazy"
               decoding="async"
-              src="/assets/logos/rryp-logo-cream.webp?v=hd2"
+              src="/assets/logos/rryp-logo-cream-320w.webp"
+              srcset="/assets/logos/rryp-logo-cream-320w.webp 320w, /assets/logos/rryp-logo-cream.webp?v=hd2 960w"
+              sizes="115px"
               alt="RRYP Global"
               class="footer-logo"
               width="219"
@@ -685,7 +692,7 @@ const primaryNav = getPrimaryNav(lang);
               {LOCALES.map((loc) => (
                 <li>
                   <a href={langSwitchHref(loc)} hreflang={loc} data-set-lang={loc}>
-                    /{loc}/ {LOCALE_LABELS[loc].native}
+                    /{loc}/ <span lang={loc}>{LOCALE_LABELS[loc].native}</span>
                     {loc === DEFAULT_LOCALE ? " (x-default)" : ""}
                   </a>
                 </li>

@@ -54,6 +54,7 @@
   letter-spacing: -0.02em;
   margin: 0 0 20px;
   color: var(--rryp-cream);
+  --font-display: var(--font-display-opsz72);
   font-variation-settings: "opsz" 72, "SOFT" 24;
   text-wrap: balance;
 }
@@ -62,7 +63,7 @@
   font-size: clamp(16px, 1.25vw, 18px);
   line-height: 1.68;
   color: var(--text-muted-on-dark);
-  max-width: 66ch;
+  max-width: 41.6367em;
   margin: 0 0 26px;
 }
 
@@ -103,7 +104,7 @@
 
 /* Prosa editorial de alta legibilidad */
 .doc-prose {
-  max-width: 72ch;
+  max-width: 45.4219em;
   font-size: 16px;
   line-height: 1.78;
   color: var(--rryp-black);
@@ -808,7 +809,7 @@
   line-height: 1.65;
   color: var(--text-muted-on-dark);
   margin: 0 0 20px;
-  max-width: 68ch;
+  max-width: 42.8984em;
 }
 
 .triage-res-actions {
@@ -864,7 +865,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hist-entry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .hist-date-col {
@@ -1650,12 +1651,14 @@
   font-family: var(--font-display);
   font-size: 18px;
   color: var(--rryp-black);
+  /* Compuestos alemanes largos: solo se parten si no caben solos en la linea. */
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1024px) {
   .cv-thesis-inner,
   .cv-dossier-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cv-aside-stack {
     position: static;
@@ -1700,7 +1703,7 @@
 @media (max-width: 1024px) {
   .doc-layout,
   .cv-hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cv-portrait-frame {
     justify-self: start;
@@ -1720,6 +1723,6 @@
   .r5-situations-grid,
   .r5-courts-grid,
   .cv-sections-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
