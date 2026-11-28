@@ -10,7 +10,7 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
-const specialties = getSpecialtiesByPillar("penal");
+const specialties = getSpecialtiesByPillar("penal", lang);
 
 const serviceSchema = {
   "@type": "Service",

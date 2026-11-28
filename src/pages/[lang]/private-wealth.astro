@@ -14,7 +14,7 @@ const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
 const posts = getLocalizedPosts(lang, "private-wealth").slice(0, 6);
 const totalCount = getLocalizedPosts(lang, "private-wealth").length;
-const specialties = getSpecialtiesByPillar("private-wealth");
+const specialties = getSpecialtiesByPillar("private-wealth", lang);
 
 const serviceSchema = {
   "@type": "Service",

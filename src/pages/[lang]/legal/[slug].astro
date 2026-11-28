@@ -42,6 +42,7 @@ const webPageSchema = {
   slug={`legal/${doc.slug}`}
   title={`${localizedTitle} | RRYP Global`}
   description={doc.lead}
+  noindex={lang !== "es"}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
     { name: localizedTitle },

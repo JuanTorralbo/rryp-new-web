@@ -50,6 +50,7 @@ const glossarySchema = {
   title={t.dictMetaTitle}
   description={t.dictMetaDesc}
   activeNav="intel"
+  noindex={lang !== "es"}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
     { name: "RRYP Legal Intelligence", url: localizedPath(lang, "legal-intelligence") },

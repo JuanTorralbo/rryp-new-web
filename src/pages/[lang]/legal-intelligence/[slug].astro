@@ -58,7 +58,7 @@ const related = getLocalizedPosts(lang, post.pillar === "seo-audit" ? undefined 
   .filter((p) => p.slug !== post.slug)
   .slice(0, 3);
 const matchedCase = getBestMatchingCase(full);
-const matchedSpecialty = getBestMatchingSpecialty(full);
+const matchedSpecialty = getBestMatchingSpecialty(full, lang);
 
 const isMarAuthor = full.author === "Mar Gámez";
 
@@ -91,6 +91,7 @@ const articleSchema = {
   title={`${post.title} | RRYP Legal Intelligence`}
   description={post.excerpt}
   activeNav="intel"
+  noindex={lang !== "es"}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
     { name: "RRYP Legal Intelligence", url: localizedPath(lang, "legal-intelligence") },

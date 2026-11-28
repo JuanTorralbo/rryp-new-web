@@ -14,7 +14,7 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
 const office = FIRM.offices[1];
-const malagaSpecialties = getSpecialtiesByPillar("malaga");
+const malagaSpecialties = getSpecialtiesByPillar("malaga", lang);
 
 const localSchema = {
   "@type": "LegalService",

@@ -1,8 +1,14 @@
 import legalRaw from "./wp/legal-pages.json";
 import casesRaw from "./wp/cases.json";
 import specialtiesRaw from "./wp/specialties.json";
+import specialtiesEnRaw from "./wp/specialties-i18n/en.json";
+import specialtiesDeRaw from "./wp/specialties-i18n/de.json";
+import specialtiesPtRaw from "./wp/specialties-i18n/pt.json";
+import specialtiesRuRaw from "./wp/specialties-i18n/ru.json";
+import specialtiesZhRaw from "./wp/specialties-i18n/zh.json";
 import articlesRaw from "./wp/articles.json";
 import dictionaryRaw from "./wp/dictionary.json";
+import type { Locale } from "../i18n";
 
 export interface TocItem {
   id: string;
@@ -109,12 +115,47 @@ export function getCaseBySlug(slug: string): WpCaseStudy | undefined {
   return WP_CASES.find((c) => c.slug === slug);
 }
 
-export function getSpecialtyBySlug(slug: string): WpSpecialty | undefined {
-  return WP_SPECIALTIES.find((s) => s.slug === slug);
+export interface SpecialtyTranslation {
+  title: string;
+  pillarLabel: string;
+  lead: string;
+  toc: TocItem[];
+  html: string;
 }
 
-export function getSpecialtiesByPillar(pillar: WpSpecialty["pillar"]): WpSpecialty[] {
-  return WP_SPECIALTIES.filter((s) => s.pillar === pillar);
+const SPECIALTIES_I18N: Partial<Record<Locale, Record<string, SpecialtyTranslation>>> = {
+  en: specialtiesEnRaw as Record<string, SpecialtyTranslation>,
+  de: specialtiesDeRaw as Record<string, SpecialtyTranslation>,
+  pt: specialtiesPtRaw as Record<string, SpecialtyTranslation>,
+  ru: specialtiesRuRaw as Record<string, SpecialtyTranslation>,
+  zh: specialtiesZhRaw as Record<string, SpecialtyTranslation>,
+};
+
+export function getLocalizedSpecialty(
+  item: WpSpecialty,
+  lang: Locale,
+): WpSpecialty & { isTranslated: boolean } {
+  if (lang === "es") return { ...item, isTranslated: true };
+  const tr = SPECIALTIES_I18N[lang]?.[item.slug];
+  if (!tr) return { ...item, isTranslated: false };
+  return {
+    ...item,
+    title: tr.title,
+    pillarLabel: tr.pillarLabel,
+    lead: tr.lead,
+    toc: tr.toc,
+    html: normalizeHeadingLevels(tr.html),
+    isTranslated: true,
+  };
+}
+
+export function getSpecialtyBySlug(slug: string, lang: Locale = "es"): WpSpecialty | undefined {
+  const found = WP_SPECIALTIES.find((s) => s.slug === slug);
+  return found ? getLocalizedSpecialty(found, lang) : undefined;
+}
+
+export function getSpecialtiesByPillar(pillar: WpSpecialty["pillar"], lang: Locale = "es"): WpSpecialty[] {
+  return WP_SPECIALTIES.filter((s) => s.pillar === pillar).map((s) => getLocalizedSpecialty(s, lang));
 }
 
 export function getArticleBySlug(slug: string): WpArticle | undefined {
@@ -170,7 +211,7 @@ export function getBestMatchingCase(article: WpArticle): WpCaseStudy {
   return best;
 }
 
-export function getBestMatchingSpecialty(article: WpArticle): WpSpecialty {
+export function getBestMatchingSpecialty(article: WpArticle, lang: Locale = "es"): WpSpecialty {
   const tokens = new Set(normTokens(`${article.title} ${article.category} ${article.excerpt}`));
   let best = WP_SPECIALTIES[0];
   let bestScore = -1;
@@ -185,5 +226,5 @@ export function getBestMatchingSpecialty(article: WpArticle): WpSpecialty {
       best = sp;
     }
   }
-  return best;
+  return getLocalizedSpecialty(best, lang);
 }

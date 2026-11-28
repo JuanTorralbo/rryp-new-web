@@ -4,7 +4,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../../components/EntryRoutes.astro";
 import DocShareBar from "../../../components/DocShareBar.astro";
 import { FIRM } from "../../../data/firm";
-import { WP_SPECIALTIES, getRelatedArticles, getRelatedCases, type WpSpecialty } from "../../../data/wp";
+import { WP_SPECIALTIES, getLocalizedSpecialty, getRelatedArticles, getRelatedCases, type WpSpecialty } from "../../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
 export function getStaticPaths() {
@@ -18,7 +18,8 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Locale; slug: string };
-const { item } = Astro.props as { item: WpSpecialty };
+const { item: rawItem } = Astro.props as { item: WpSpecialty };
+const item = getLocalizedSpecialty(rawItem, lang);
 const t = getDictionary(lang);
 
 const parentSlug =
@@ -60,6 +61,7 @@ const serviceSchema = {
   title={`${item.title} | RRYP Global`}
   description={item.lead}
   activeNav={activeNav}
+  noindex={lang !== "es" && !item.isTranslated}
   urgentHeaderCta={item.urgent}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
@@ -109,7 +111,7 @@ const serviceSchema = {
     <div class="container">
       <div class="doc-layout">
         <div>
-          {lang !== "es" && <p class="doc-lang-note">{t.docSpanishFullNote}</p>}
+          {lang !== "es" && !item.isTranslated && <p class="doc-lang-note">{t.docSpanishFullNote}</p>}
           <article class="doc-prose" set:html={item.html} />
         </div>
 

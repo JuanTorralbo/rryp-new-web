@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { FIRM } from "../../data/firm";
 import { getPageContent } from "../../data/pages-i18n";
-import { WP_CASES, WP_SPECIALTIES } from "../../data/wp";
+import { WP_CASES, WP_SPECIALTIES, getLocalizedSpecialty } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 export function getStaticPaths() {
@@ -32,11 +32,14 @@ export const GET: APIRoute = ({ params }) => {
     { title: "Málaga", desc: t.malagaLead, url: localizedPath(lang, "malaga") },
     { title: "Córdoba", desc: t.cordobaLead, url: localizedPath(lang, "cordoba") },
     { title: "Careers", desc: t.careersHeroLead, url: localizedPath(lang, "careers") },
-    ...WP_SPECIALTIES.map((sp) => ({
-      title: sp.title,
-      desc: sp.pillarLabel,
-      url: localizedPath(lang, `especialidades/${sp.slug}`),
-    })),
+    ...WP_SPECIALTIES.map((rawSp) => {
+      const sp = getLocalizedSpecialty(rawSp, lang);
+      return {
+        title: sp.title,
+        desc: sp.pillarLabel,
+        url: localizedPath(lang, `especialidades/${sp.slug}`),
+      };
+    }),
     ...WP_CASES.map((cs) => ({
       title: cs.title,
       desc: `${t.bcCases} — ${cs.pillarLabel}`,
