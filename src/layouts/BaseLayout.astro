@@ -79,7 +79,7 @@ const orgNode = {
   alternateName: "RRYP Global International Legal Boutique",
   url: `${FIRM.siteUrl}/`,
   logo: `${FIRM.siteUrl}/assets/logos/rryp-logo-gold.webp`,
-  image: `${FIRM.siteUrl}/assets/photos/editorial-cordoba.webp`,
+  image: `${FIRM.siteUrl}/assets/photos/editorial-cordoba-1280w.webp`,
   description: t.metaHomeDesc,
   telephone: FIRM.phone,
   email: FIRM.email,
@@ -325,13 +325,17 @@ const primaryNav = getPrimaryNav(lang);
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
       <div class="container header-inner">
         <a href={localizedPath(lang)} class="brand-link" aria-label="RRYP Global">
-          <img
-            src="/assets/logos/rryp-logo-gold.webp?v=hd2"
-            alt="RRYP Global International Legal Boutique"
-            class="brand-logo"
-            width="219"
-            height="80"
-          />
+          <picture>
+            <source type="image/avif" srcset="/assets/logos/rryp-logo-gold.avif?v=hd3" />
+            <img
+              src="/assets/logos/rryp-logo-gold.webp?v=hd3"
+              alt="RRYP Global International Legal Boutique"
+              class="brand-logo"
+              width="219"
+              height="80"
+              decoding="async"
+            />
+          </picture>
         </a>
 
         <nav class="main-nav" id="main-nav" aria-label={t.ariaMainNav}>
@@ -616,15 +620,18 @@ const primaryNav = getPrimaryNav(lang);
 
         <div class="footer-directory">
           <div>
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/assets/logos/rryp-logo-cream.webp?v=hd2"
-              alt="RRYP Global"
-              class="footer-logo"
-              width="219"
-              height="80"
-            />
+            <picture>
+              <source type="image/avif" srcset="/assets/logos/rryp-logo-cream.avif?v=hd3" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/assets/logos/rryp-logo-cream.webp?v=hd3"
+                alt="RRYP Global"
+                class="footer-logo"
+                width="219"
+                height="80"
+              />
+            </picture>
             <div class="footer-contact-stack">
               <a href={FIRM.emailHref}>{FIRM.email}</a>
               <a href={FIRM.phoneHref}>{FIRM.phone}</a>

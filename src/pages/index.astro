@@ -51,7 +51,10 @@ import { DEFAULT_LOCALE, LOCALE_LABELS, LOCALES, localizedPath } from "../i18n";
   </head>
   <body style="background-color: #0E1211; color: #F7F4ED; min-height: 100vh; display: flex; align-items: center;">
     <main class="container" style="padding: 64px 0; max-width: 780px;">
-      <img src="/assets/logos/rryp-logo-gold.webp" alt="RRYP Global" width="219" height="80" style="height: 44px; width: auto; margin-bottom: 32px;" />
+      <picture>
+        <source type="image/avif" srcset="/assets/logos/rryp-logo-gold.avif?v=hd3" />
+        <img src="/assets/logos/rryp-logo-gold.webp?v=hd3" alt="RRYP Global" width="219" height="80" decoding="async" style="height: 44px; width: auto; margin-bottom: 32px;" />
+      </picture>
       <p class="eyebrow">International Legal Boutique</p>
       <h1 class="hero-title" style="font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 18px;">
         RRYP Global
