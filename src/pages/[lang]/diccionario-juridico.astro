@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../components/EntryRoutes.astro";
 import { FIRM } from "../../data/firm";
 import { getLocalizedPosts } from "../../data/blog";
-import { WP_DICTIONARY, type WpDictionaryTerm } from "../../data/wp";
+import { getLocalizedDictionary, type WpDictionaryTerm } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 export function getStaticPaths() {
@@ -21,13 +21,15 @@ const resolveEntryUrl = (slug: string) =>
     ? localizedPath(lang, `legal-intelligence/${slug}`)
     : localizedPath("es", `legal-intelligence/${slug}`);
 
+const { items: localizedDictionary, isTranslated: isDictTranslated } = getLocalizedDictionary(lang);
+
 const grouped = new Map<string, WpDictionaryTerm[]>();
-for (const entry of WP_DICTIONARY) {
+for (const entry of localizedDictionary) {
   const arr = grouped.get(entry.letter) ?? [];
   arr.push(entry);
   grouped.set(entry.letter, arr);
 }
-const letters = Array.from(grouped.keys()).sort();
+const letters = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, lang));
 
 const glossarySchema = {
   "@type": "DefinedTermSet",
@@ -35,7 +37,7 @@ const glossarySchema = {
   description: t.dictMetaDesc,
   url: `${FIRM.siteUrl}${localizedPath(lang, "diccionario-juridico")}`,
   inLanguage: lang,
-  hasDefinedTerm: WP_DICTIONARY.map((entry) => ({
+  hasDefinedTerm: localizedDictionary.map((entry) => ({
     "@type": "DefinedTerm",
     name: entry.term,
     description: entry.excerpt,
@@ -50,7 +52,7 @@ const glossarySchema = {
   title={t.dictMetaTitle}
   description={t.dictMetaDesc}
   activeNav="intel"
-  noindex={lang !== "es"}
+  noindex={lang !== "es" && !isDictTranslated}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
     { name: "RRYP Legal Intelligence", url: localizedPath(lang, "legal-intelligence") },
@@ -71,7 +73,7 @@ const glossarySchema = {
       <div class="doc-hero-inner">
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.dictEyebrow}</span>
-          <span class="doc-meta-muted">{WP_DICTIONARY.length} {t.dictCountLabel}</span>
+          <span class="doc-meta-muted">{localizedDictionary.length} {t.dictCountLabel}</span>
         </div>
         <h1 class="doc-title">{t.dictTitle}</h1>
         <p class="doc-lead">{t.dictLead}</p>
@@ -99,7 +101,7 @@ const glossarySchema = {
             aria-label={t.dictSearchPlaceholder}
           />
           <span class="dict-count" id="dict-count-label" data-suffix={t.dictCountLabel}>
-            {WP_DICTIONARY.length} {t.dictCountLabel}
+            {localizedDictionary.length} {t.dictCountLabel}
           </span>
         </div>
 

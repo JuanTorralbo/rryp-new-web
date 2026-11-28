@@ -1,4 +1,9 @@
 import legalRaw from "./wp/legal-pages.json";
+import legalEnRaw from "./wp/legal-pages-i18n/en.json";
+import legalDeRaw from "./wp/legal-pages-i18n/de.json";
+import legalPtRaw from "./wp/legal-pages-i18n/pt.json";
+import legalRuRaw from "./wp/legal-pages-i18n/ru.json";
+import legalZhRaw from "./wp/legal-pages-i18n/zh.json";
 import casesRaw from "./wp/cases.json";
 import specialtiesRaw from "./wp/specialties.json";
 import specialtiesEnRaw from "./wp/specialties-i18n/en.json";
@@ -8,6 +13,11 @@ import specialtiesRuRaw from "./wp/specialties-i18n/ru.json";
 import specialtiesZhRaw from "./wp/specialties-i18n/zh.json";
 import articlesRaw from "./wp/articles.json";
 import dictionaryRaw from "./wp/dictionary.json";
+import dictionaryEnRaw from "./wp/dictionary-i18n/en.json";
+import dictionaryDeRaw from "./wp/dictionary-i18n/de.json";
+import dictionaryPtRaw from "./wp/dictionary-i18n/pt.json";
+import dictionaryRuRaw from "./wp/dictionary-i18n/ru.json";
+import dictionaryZhRaw from "./wp/dictionary-i18n/zh.json";
 import type { Locale } from "../i18n";
 
 export interface TocItem {
@@ -106,6 +116,66 @@ export const WP_ARTICLES = (articlesRaw as WpArticle[]).map((a) => ({
   html: normalizeHeadingLevels(a.html),
 }));
 export const WP_DICTIONARY = dictionaryRaw as WpDictionaryTerm[];
+
+export interface LegalPageTranslation {
+  title: string;
+  lead: string;
+  toc: TocItem[];
+  html: string;
+}
+
+export interface DictionaryTranslation {
+  term: string;
+  letter: string;
+  title: string;
+  excerpt: string;
+}
+
+const LEGAL_PAGES_I18N: Partial<Record<Locale, Record<string, LegalPageTranslation>>> = {
+  en: legalEnRaw as Record<string, LegalPageTranslation>,
+  de: legalDeRaw as Record<string, LegalPageTranslation>,
+  pt: legalPtRaw as Record<string, LegalPageTranslation>,
+  ru: legalRuRaw as Record<string, LegalPageTranslation>,
+  zh: legalZhRaw as Record<string, LegalPageTranslation>,
+};
+
+const DICTIONARY_I18N: Partial<Record<Locale, Record<string, DictionaryTranslation>>> = {
+  en: dictionaryEnRaw as Record<string, DictionaryTranslation>,
+  de: dictionaryDeRaw as Record<string, DictionaryTranslation>,
+  pt: dictionaryPtRaw as Record<string, DictionaryTranslation>,
+  ru: dictionaryRuRaw as Record<string, DictionaryTranslation>,
+  zh: dictionaryZhRaw as Record<string, DictionaryTranslation>,
+};
+
+export function getLocalizedLegalPage(
+  doc: WpLegalPage,
+  lang: Locale,
+): WpLegalPage & { isTranslated: boolean } {
+  if (lang === "es") return { ...doc, isTranslated: true };
+  const tr = LEGAL_PAGES_I18N[lang]?.[doc.slug];
+  if (!tr) return { ...doc, isTranslated: false };
+  return {
+    ...doc,
+    title: tr.title,
+    lead: tr.lead,
+    toc: tr.toc,
+    html: normalizeHeadingLevels(tr.html),
+    isTranslated: true,
+  };
+}
+
+export function getLocalizedDictionary(lang: Locale): { items: WpDictionaryTerm[]; isTranslated: boolean } {
+  if (lang === "es") return { items: WP_DICTIONARY, isTranslated: true };
+  const dict = DICTIONARY_I18N[lang];
+  if (!dict) return { items: WP_DICTIONARY, isTranslated: false };
+  return {
+    isTranslated: true,
+    items: WP_DICTIONARY.map((entry) => {
+      const tr = dict[entry.slug];
+      return tr ? { ...entry, term: tr.term, letter: tr.letter, title: tr.title, excerpt: tr.excerpt } : entry;
+    }),
+  };
+}
 
 export function getLegalPageBySlug(slug: string): WpLegalPage | undefined {
   return WP_LEGAL_PAGES.find((p) => p.slug === slug);
