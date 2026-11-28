@@ -285,8 +285,6 @@ const primaryNav = getPrimaryNav(lang);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
     {preloadAvifSrcset ? (
       <link
         rel="preload"
@@ -299,6 +297,10 @@ const primaryNav = getPrimaryNav(lang);
     ) : (
       preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
     )}
+    <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/GlacialIndifference-Regular.woff2" as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json" set:html={jsonLd} />
     <script
@@ -325,17 +327,16 @@ const primaryNav = getPrimaryNav(lang);
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
       <div class="container header-inner">
         <a href={localizedPath(lang)} class="brand-link" aria-label="RRYP Global">
-          <picture>
-            <source type="image/avif" srcset="/assets/logos/rryp-logo-gold.avif?v=hd3" />
-            <img
-              src="/assets/logos/rryp-logo-gold.webp?v=hd3"
-              alt="RRYP Global International Legal Boutique"
-              class="brand-logo"
-              width="219"
-              height="80"
-              decoding="async"
-            />
-          </picture>
+          <img
+            src="/assets/logos/rryp-logo-gold-320w.webp"
+            srcset="/assets/logos/rryp-logo-gold-320w.webp 320w, /assets/logos/rryp-logo-gold.webp?v=hd3 438w"
+            sizes="(max-width: 680px) 82px, 110px"
+            alt="RRYP Global International Legal Boutique"
+            class="brand-logo"
+            decoding="async"
+            width="219"
+            height="80"
+          />
         </a>
 
         <nav class="main-nav" id="main-nav" aria-label={t.ariaMainNav}>
@@ -430,7 +431,7 @@ const primaryNav = getPrimaryNav(lang);
                   aria-current={loc === lang ? "page" : undefined}
                 >
                   <span class="nav-lang-code">{LOCALE_LABELS[loc].code}</span>
-                  <span class="nav-lang-native">{LOCALE_LABELS[loc].native}</span>
+                  <span class="nav-lang-native" lang={loc}>{LOCALE_LABELS[loc].native}</span>
                 </a>
               ))}
             </div>
@@ -620,18 +621,17 @@ const primaryNav = getPrimaryNav(lang);
 
         <div class="footer-directory">
           <div>
-            <picture>
-              <source type="image/avif" srcset="/assets/logos/rryp-logo-cream.avif?v=hd3" />
-              <img
-                loading="lazy"
-                decoding="async"
-                src="/assets/logos/rryp-logo-cream.webp?v=hd3"
-                alt="RRYP Global"
-                class="footer-logo"
-                width="219"
-                height="80"
-              />
-            </picture>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/assets/logos/rryp-logo-cream-320w.webp"
+              srcset="/assets/logos/rryp-logo-cream-320w.webp 320w, /assets/logos/rryp-logo-cream.webp?v=hd3 438w"
+              sizes="115px"
+              alt="RRYP Global"
+              class="footer-logo"
+              width="219"
+              height="80"
+            />
             <div class="footer-contact-stack">
               <a href={FIRM.emailHref}>{FIRM.email}</a>
               <a href={FIRM.phoneHref}>{FIRM.phone}</a>
@@ -692,7 +692,7 @@ const primaryNav = getPrimaryNav(lang);
               {LOCALES.map((loc) => (
                 <li>
                   <a href={langSwitchHref(loc)} hreflang={loc} data-set-lang={loc}>
-                    /{loc}/ {LOCALE_LABELS[loc].native}
+                    /{loc}/ <span lang={loc}>{LOCALE_LABELS[loc].native}</span>
                     {loc === DEFAULT_LOCALE ? " (x-default)" : ""}
                   </a>
                 </li>

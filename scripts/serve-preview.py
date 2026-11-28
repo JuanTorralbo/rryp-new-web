@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Servidor local de previsualizacion para el build de produccion Astro 5 (rryp-astro/dist):
-- Sirve las 73 paginas estaticas compiladas en http://127.0.0.1:4321/
+- Sirve las paginas estaticas compiladas en http://127.0.0.1:4321/
 - Aplica redireccion 302 SEO-safe en "/" (excluye bots, respeta cookie rryp_lang, respaldo /en/)
 - Sirve Gzip + cache inmutable de activos + cabeceras de seguridad
 - Conecta /api/legal-intelligence en vivo con Groq GPT-OSS 120B desde .env (sin exponer la clave)

@@ -49,7 +49,7 @@ const copyByLang = Object.fromEntries(
             {LOCALES.map((loc) => (
               <div style="margin-bottom: 8px;">
                 <a href={localizedPath(loc)} hreflang={loc} data-set-lang={loc}>
-                  /{loc}/ {LOCALE_LABELS[loc].native} →
+                  /{loc}/ <span lang={loc}>{LOCALE_LABELS[loc].native}</span> →
                 </a>
               </div>
             ))}
