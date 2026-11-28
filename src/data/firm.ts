@@ -94,6 +94,7 @@ export const FIRM = {
     editorialBase: "hero-socias",
     editorialWidths: [640, 1120, 1600] as const,
     youtubeBase: "youtube-cover",
+    youtubeHistoryBase: "youtube-historia",
     youtubeWidths: [640, 1280] as const,
   },
   team: [

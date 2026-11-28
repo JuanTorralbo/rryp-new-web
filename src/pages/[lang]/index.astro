@@ -33,11 +33,22 @@ const faqSchema = {
   })),
 };
 
+const historyVideoSchema = {
+  "@type": "VideoObject",
+  name: t.ytHistoryTitle,
+  description: t.ytHistoryDesc,
+  thumbnailUrl: [`${FIRM.siteUrl}/assets/photos/youtube-historia-1280w.webp`],
+  uploadDate: "2026-01-01",
+  embedUrl: "https://www.youtube-nocookie.com/embed/vDwdekllEmo",
+  contentUrl: "https://www.youtube.com/watch?v=vDwdekllEmo",
+  publisher: { "@id": `${FIRM.siteUrl}/#organization` },
+};
+
 const videoSchema = {
   "@type": "VideoObject",
   name: t.ytTitle,
   description: t.ytDesc,
-  thumbnailUrl: [`${FIRM.siteUrl}/assets/photos/youtube-cover.webp`],
+  thumbnailUrl: [`${FIRM.siteUrl}/assets/photos/youtube-cover-1280w.webp`],
   uploadDate: "2025-01-01",
   embedUrl: "https://www.youtube-nocookie.com/embed/u71QLOTkk5M",
   contentUrl: "https://www.youtube.com/watch?v=u71QLOTkk5M",
@@ -91,7 +102,7 @@ const homeIntelCards = [
   preloadSizes="(max-width: 1160px) 92vw, 52vw"
   activeNav="home"
   fullFooter={true}
-  jsonLdExtra={[faqSchema, videoSchema, reviewSchema]}
+  jsonLdExtra={[faqSchema, historyVideoSchema, videoSchema, reviewSchema]}
 >
   <!-- Seccion 1: Apertura cinematografica oscura (#0E1211) -->
   <section class="hero">
@@ -538,10 +549,55 @@ const homeIntelCards = [
     </div>
   </section>
 
-  <!-- Seccion 4C-2: Video de YouTube con bloqueo RGPD por cookies de Marketing (igual que rrypglobal.com) -->
+  <!-- Seccion 4C-2: Videos de YouTube con bloqueo RGPD por cookies de Marketing -->
   <section class="section-dark" id="video-firma">
     <div class="container">
-      <div class="video-showcase">
+      <div class="video-showcase" id="historia-rryp">
+        <div data-reveal>
+          <p class="eyebrow">{t.ytHistoryEyebrow}</p>
+          <h2 class="section-title">{t.ytHistoryTitle}</h2>
+          <p class="section-intro" style="margin-top: 18px;">{t.ytHistoryDesc}</p>
+          <div style="margin-top: 28px;">
+            <a
+              href="https://www.youtube.com/watch?v=vDwdekllEmo"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--outline-dark"
+            >
+              {t.ytHistoryLink}
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="video-frame"
+          data-rryp-yt
+          data-embed="https://www.youtube-nocookie.com/embed/vDwdekllEmo?rel=0"
+          data-title={t.ytHistoryTitle}
+        >
+          <ResponsivePhoto
+            base={FIRM.photos.youtubeHistoryBase}
+            widths={FIRM.photos.youtubeWidths}
+            sizes="(max-width: 1024px) 92vw, 54vw"
+            alt={t.ytHistoryTitle}
+            width={1280}
+            height={720}
+            className="video-cover"
+          />
+          <div class="video-gate" data-rryp-yt-gate>
+            <p class="video-gate-title">{t.ytConsentTitle}</p>
+            <p class="video-gate-desc">{t.ytConsentDesc}</p>
+            <button type="button" class="btn btn--lime btn--compact" data-rryp-yt-accept>
+              {t.ytConsentBtn}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="video-showcase"
+        style="border-top: 1px solid rgba(247, 244, 237, 0.12); margin-top: 56px; padding-top: 56px;"
+      >
         <div data-reveal>
           <p class="eyebrow">{t.ytEyebrow}</p>
           <h2 class="section-title">{t.ytTitle}</h2>
@@ -558,7 +614,13 @@ const homeIntelCards = [
           </div>
         </div>
 
-        <div class="video-frame" id="rryp-yt-container" data-embed="https://www.youtube-nocookie.com/embed/u71QLOTkk5M?rel=0">
+        <div
+          class="video-frame"
+          id="rryp-yt-container"
+          data-rryp-yt
+          data-embed="https://www.youtube-nocookie.com/embed/u71QLOTkk5M?rel=0"
+          data-title={t.ytTitle}
+        >
           <ResponsivePhoto
             base={FIRM.photos.youtubeBase}
             widths={FIRM.photos.youtubeWidths}
@@ -568,10 +630,10 @@ const homeIntelCards = [
             height={720}
             className="video-cover"
           />
-          <div class="video-gate" id="rryp-yt-gate">
+          <div class="video-gate" id="rryp-yt-gate" data-rryp-yt-gate>
             <p class="video-gate-title">{t.ytConsentTitle}</p>
             <p class="video-gate-desc">{t.ytConsentDesc}</p>
-            <button type="button" class="btn btn--lime btn--compact" id="rryp-yt-accept-btn">
+            <button type="button" class="btn btn--lime btn--compact" id="rryp-yt-accept-btn" data-rryp-yt-accept>
               {t.ytConsentBtn}
             </button>
           </div>
@@ -626,41 +688,43 @@ const homeIntelCards = [
 
   <script is:inline>
     (function () {
-      var box = document.getElementById("rryp-yt-container");
-      var gate = document.getElementById("rryp-yt-gate");
-      var btn = document.getElementById("rryp-yt-accept-btn");
-      if (!box || !gate) return;
+      var boxes = document.querySelectorAll("[data-rryp-yt]");
+      if (!boxes.length) return;
 
-      var mounted = false;
-      function mountVideo() {
-        if (mounted) return;
-        mounted = true;
-        var iframe = document.createElement("iframe");
-        iframe.src = box.getAttribute("data-embed") || "";
-        iframe.title = "RRYP Global YouTube";
-        iframe.loading = "lazy";
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-        iframe.className = "video-iframe";
-        box.innerHTML = "";
-        box.appendChild(iframe);
+      function mountAllVideos() {
+        boxes.forEach(function (box) {
+          if (box.getAttribute("data-mounted") === "1") return;
+          box.setAttribute("data-mounted", "1");
+          var iframe = document.createElement("iframe");
+          iframe.src = box.getAttribute("data-embed") || "";
+          iframe.title = box.getAttribute("data-title") || "RRYP Global YouTube";
+          iframe.loading = "lazy";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          iframe.className = "video-iframe";
+          box.innerHTML = "";
+          box.appendChild(iframe);
+        });
       }
 
       if (window.RRYP_CONSENT && window.RRYP_CONSENT.marketing) {
-        mountVideo();
+        mountAllVideos();
       }
       window.addEventListener("rryp:consent", function (e) {
-        if (e.detail && e.detail.marketing) mountVideo();
+        if (e.detail && e.detail.marketing) mountAllVideos();
       });
-      if (btn) {
-        btn.addEventListener("click", function () {
-          if (typeof window.RRYP_SET_CONSENT === "function") {
-            window.RRYP_SET_CONSENT({ marketing: true });
-          } else {
-            mountVideo();
-          }
-        });
-      }
+      boxes.forEach(function (box) {
+        var btn = box.querySelector("[data-rryp-yt-accept]");
+        if (btn) {
+          btn.addEventListener("click", function () {
+            if (typeof window.RRYP_SET_CONSENT === "function") {
+              window.RRYP_SET_CONSENT({ marketing: true });
+            } else {
+              mountAllVideos();
+            }
+          });
+        }
+      });
     })();
   </script>
 
