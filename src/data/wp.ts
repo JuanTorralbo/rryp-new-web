@@ -18,6 +18,8 @@ import specialtiesRuRaw from "./wp/specialties-i18n/ru.json";
 import specialtiesZhRaw from "./wp/specialties-i18n/zh.json";
 import articlesRaw from "./wp/articles.json";
 import articlesEnRaw from "./wp/articles-i18n/en.json";
+import articlesDeRaw from "./wp/articles-i18n/de.json";
+import articlesPtRaw from "./wp/articles-i18n/pt.json";
 import articlesRuRaw from "./wp/articles-i18n/ru.json";
 import articlesZhRaw from "./wp/articles-i18n/zh.json";
 import dictionaryRaw from "./wp/dictionary.json";
@@ -282,6 +284,8 @@ export interface ArticleBodyTranslation {
 
 const ARTICLES_I18N: Partial<Record<Locale, Record<string, ArticleBodyTranslation>>> = {
   en: articlesEnRaw as Record<string, ArticleBodyTranslation>,
+  de: articlesDeRaw as Record<string, ArticleBodyTranslation>,
+  pt: articlesPtRaw as Record<string, ArticleBodyTranslation>,
   ru: articlesRuRaw as Record<string, ArticleBodyTranslation>,
   zh: articlesZhRaw as Record<string, ArticleBodyTranslation>,
 };
