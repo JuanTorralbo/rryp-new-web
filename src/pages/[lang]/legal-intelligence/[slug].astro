@@ -5,7 +5,7 @@ import EntryRoutes from "../../../components/EntryRoutes.astro";
 import DocShareBar from "../../../components/DocShareBar.astro";
 import { FIRM } from "../../../data/firm";
 import { getLocalizedPosts, getPillarLabel, type BlogPost, type PillarId } from "../../../data/blog";
-import { WP_ARTICLES, getBestMatchingCase, getBestMatchingSpecialty, type WpArticle } from "../../../data/wp";
+import { WP_ARTICLES, getBestMatchingCase, getBestMatchingSpecialty, getLocalizedArticleBody, type WpArticle } from "../../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
 export function getStaticPaths() {
@@ -51,6 +51,7 @@ const { post, full, availableLocales } = Astro.props as {
   availableLocales: Locale[];
 };
 const t = getDictionary(lang);
+const localizedBody = getLocalizedArticleBody(full, lang);
 
 const pillarLabel = post.pillar === "seo-audit" ? t.blogFilterSeo : getPillarLabel(post.pillar as PillarId, lang);
 const canonicalArticleUrl = `${FIRM.siteUrl}${localizedPath(lang, `legal-intelligence/${post.slug}`)}`;
@@ -91,7 +92,7 @@ const articleSchema = {
   title={`${post.title} | RRYP Legal Intelligence`}
   description={post.excerpt}
   activeNav="intel"
-  noindex={lang !== "es"}
+  noindex={lang !== "es" && !localizedBody.isTranslated}
   breadcrumbs={[
     { name: t.bcHome, url: localizedPath(lang) },
     { name: "RRYP Legal Intelligence", url: localizedPath(lang, "legal-intelligence") },
@@ -143,8 +144,8 @@ const articleSchema = {
     <div class="container">
       <div class="doc-layout">
         <div>
-          {lang === "es" ? (
-            <article class="doc-prose" set:html={full.html} />
+          {localizedBody.isTranslated ? (
+            <article class="doc-prose" set:html={localizedBody.html} />
           ) : (
             <div>
               <article class="doc-prose">
@@ -160,11 +161,11 @@ const articleSchema = {
         </div>
 
         <aside class="doc-sidebar">
-          {lang === "es" && full.toc.length > 0 && (
+          {localizedBody.isTranslated && localizedBody.toc.length > 0 && (
             <nav class="doc-toc-card" aria-label={t.docTocTitle}>
               <p class="doc-toc-heading">{t.docTocTitle}</p>
               <ul class="doc-toc-list">
-                {full.toc.map((sec) => (
+                {localizedBody.toc.map((sec) => (
                   <li>
                     <a href={`#${sec.id}`}>{sec.text}</a>
                   </li>
