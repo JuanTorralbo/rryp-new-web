@@ -9,7 +9,13 @@ import { getLocalizedPosts, getPillarLabel, type BlogPost } from "../../../data/
 import { WP_ARTICLES, getBestMatchingCase, getBestMatchingSpecialty, getLocalizedArticleBody, type WpArticle } from "../../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
+import { routeParams, routedPaths } from "../../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   const paths: {
     params: { lang: Locale; slug: string };
     props: { post: BlogPost; full: WpArticle; availableLocales: Locale[] };
@@ -45,7 +51,7 @@ export function getStaticPaths() {
   return paths;
 }
 
-const { lang } = Astro.params as { lang: Locale; slug: string };
+const { lang } = routeParams(Astro) as { lang: Locale; slug: string };
 const { post, full, availableLocales } = Astro.props as {
   post: BlogPost;
   full: WpArticle;

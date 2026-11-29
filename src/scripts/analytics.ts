@@ -25,12 +25,14 @@ declare global {
   interface WindowEventMap {
     "rryp:consent": CustomEvent<ConsentState>;
     "rryp:lead": CustomEvent<{ method?: string }>;
+    "rryp:search": CustomEvent<{ term: string; results: number }>;
   }
 }
 
 const { googleTagId, adsId, adsConversions } = ANALYTICS;
 
 function linkLocation(a: Element) {
+  if (a.closest(".rryp-search")) return "search";
   if (a.closest("header")) return "header";
   if (a.closest("footer")) return "footer";
   if (a.closest(".rryp-whatsapp-fixed, .rryp-social-rail, .consult-popover, .cookie-dialog")) return "widget";
@@ -139,6 +141,12 @@ function initAnalytics() {
     },
     { capture: true, passive: true },
   );
+
+  // Búsquedas en el buscador global (search-ui.ts la emite cuando el usuario deja de escribir).
+  window.addEventListener("rryp:search", (event) => {
+    const { term, results } = event.detail || { term: "", results: 0 };
+    if (term) send("search", { search_term: term, search_results: results });
+  });
 
   // Formulario enviado de verdad (contact-intake.ts lo emite solo tras la respuesta correcta del servidor).
   window.addEventListener("rryp:lead", (event) => {

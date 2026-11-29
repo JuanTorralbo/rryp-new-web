@@ -32,6 +32,11 @@
 .migrated-nav a[aria-current], .migrated-switcher a[aria-current] {
   color: var(--rryp-gold);
 }
+.migrated-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .migrated-switcher {
   position: relative;
   z-index: 2;

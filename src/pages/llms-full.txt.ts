@@ -3,6 +3,7 @@ import { CATEGORY_ARCHIVES } from "../data/archives";
 import { getLocalizedPosts } from "../data/blog";
 import { FIRM } from "../data/firm";
 import { WP_CASES, WP_SPECIALTIES } from "../data/wp";
+import { GLOSSARY_TERMS, getGlossaryText } from "../data/glossary";
 import { LOCALES, LOCALE_LABELS, localizedPath } from "../i18n";
 
 const link = (title: string, path: string) => `- [${title.replace(/[\[\]]/g, "")}](${new URL(path, FIRM.siteUrl).href})`;
@@ -20,6 +21,12 @@ export const GET: APIRoute = () => {
     "",
     "## Casos representativos",
     ...WP_CASES.map(({ title, slug }) => link(title, `/es/casos/${slug}/`)),
+    "",
+    "## Diccionario jurídico",
+    ...GLOSSARY_TERMS.map(({ slug }) => {
+      const text = getGlossaryText(slug, "es");
+      return `${link(text.term, `/es/diccionario-juridico/${slug}/`)}: ${text.definition}`;
+    }),
     "",
     "## Temas editoriales",
     ...CATEGORY_ARCHIVES.map(([path, title]) => link(title, `/category/${path}/`)),

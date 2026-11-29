@@ -9,13 +9,6 @@ export interface Props {
 const { lang } = Astro.props;
 const t = getDictionary(lang);
 
-const searchConfig = JSON.stringify({
-  pagesUrl: `/data/search-${lang}.json`,
-  feedUrl: `/data/blog-${lang}.json`,
-  pagesLabel: t.searchPagesGroup,
-  articlesLabel: t.searchArticlesGroup,
-  emptyLabel: t.searchEmpty,
-});
 ---
 
 <!-- Widget 1: Pastilla flotante WhatsApp abajo a la izquierda (igual que rrypglobal.com) -->
@@ -82,36 +75,5 @@ const searchConfig = JSON.stringify({
   </a>
 </aside>
 
-<!-- Widget 3: Overlay global de busqueda RRYP / SEARCH (igual que rrypglobal.com) -->
-<div class="search-overlay" id="rryp-search-overlay" hidden>
-  <div class="search-modal" role="dialog" aria-modal="true" aria-labelledby="rryp-search-title">
-    <div class="search-modal-top">
-      <span class="eyebrow" style="margin: 0;">{t.searchEyebrow}</span>
-      <button type="button" class="search-close-btn" id="rryp-search-close">
-        {t.searchClose} ×
-      </button>
-    </div>
-
-    <h2 class="search-modal-title" id="rryp-search-title">{t.searchTitle}</h2>
-
-    <div class="search-input-wrap">
-      <input
-        type="search"
-        id="rryp-search-input"
-        class="search-modal-input"
-        placeholder={t.searchPlaceholder}
-        autocomplete="off"
-      />
-    </div>
-    <p class="search-modal-hint">
-      <span>{t.searchHint}</span>
-      <span class="search-shortcut-hint">{t.searchShortcutHint}</span>
-    </p>
-
-    <div class="search-results" id="rryp-search-results" aria-live="polite"></div>
-  </div>
-</div>
-
-<script id="rryp-search-config" type="application/json" set:html={searchConfig} />
-
+{/* Widget 3: buscador global. La interfaz y el índice se cargan al abrirlo (scripts/search-ui.ts). */}
 <script src="../scripts/site-search.ts"></script>
