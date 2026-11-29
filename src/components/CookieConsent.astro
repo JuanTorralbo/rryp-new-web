@@ -1,12 +1,28 @@
 ---
 import { getDictionary, localizedPath, type Locale } from "../i18n";
 
+const KEYS = [
+  "cookieTitle", "cookieClose", "cookieBody", "cookieCatFuncTitle", "cookieAlwaysActive", "cookieCatFuncDesc",
+  "cookieCatPrefTitle", "cookieCatPrefDesc", "cookieCatStatTitle", "cookieCatStatDesc", "cookieCatMktTitle",
+  "cookieCatMktDesc", "cookieAccept", "cookieDeny", "cookieViewPrefs", "cookieSavePrefs", "cookieManagePill",
+  "legalCookies", "legalPrivacy", "legalNotice",
+] as const;
+export type CookieCopy = Record<(typeof KEYS)[number], string>;
+
 export interface Props {
-  lang: Locale;
+  lang: string;
+  /** Textos y enlaces propios para las ediciones que no usan los diccionarios (fr, ar). */
+  copy?: CookieCopy;
+  links?: { cookies: string; privacy: string; notice: string };
 }
 
-const { lang } = Astro.props;
-const t = getDictionary(lang);
+const { lang, copy, links } = Astro.props;
+const t: CookieCopy = copy ?? getDictionary(lang as Locale);
+const href = links ?? {
+  cookies: localizedPath(lang as Locale, "legal/cookies"),
+  privacy: localizedPath(lang as Locale, "legal/privacidad"),
+  notice: localizedPath(lang as Locale, "legal/aviso-legal"),
+};
 ---
 
 <!-- Banner y gestor RGPD / LSSI replicando Complianz de rrypglobal.com -->
@@ -91,9 +107,9 @@ const t = getDictionary(lang);
   </div>
 
   <div class="cookie-links">
-    <a href={localizedPath(lang, "legal/cookies")}>{t.legalCookies}</a>
-    <a href={localizedPath(lang, "legal/privacidad")}>{t.legalPrivacy}</a>
-    <a href={localizedPath(lang, "legal/aviso-legal")}>{t.legalNotice}</a>
+    <a href={href.cookies}>{t.legalCookies}</a>
+    <a href={href.privacy}>{t.legalPrivacy}</a>
+    <a href={href.notice}>{t.legalNotice}</a>
   </div>
 </section>
 

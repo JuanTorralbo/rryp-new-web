@@ -7,7 +7,8 @@ import { articleSchema } from "./schemas/article";
  * Configuracion de Sanity Studio para RRYP Global.
  * Panel editorial limpio con:
  * - "Fotos de la firma" (documento singleton con ranuras fijas 16:9, 4:3 y 4:5).
- * - "RRYP Legal Intelligence" (articulos nativos en 6 idiomas por pilar juridico).
+ * - "RRYP Legal Intelligence" (articulos en 8 idiomas por pilar juridico). Solo los
+ *   publicados llegan a la web; al publicar, el webhook lanza un nuevo build.
  */
 export default defineConfig({
   name: "rryp-global",
@@ -25,7 +26,7 @@ export default defineConfig({
               .id("firmPhotos")
               .child(S.document().schemaType("firmPhotos").documentId("firmPhotos")),
             S.divider(),
-            S.documentTypeListItem("article").title("Artículos Legal Intelligence (6 idiomas)"),
+            S.documentTypeListItem("legalArticle").title("Artículos Legal Intelligence (8 idiomas)"),
           ]),
     }),
   ],

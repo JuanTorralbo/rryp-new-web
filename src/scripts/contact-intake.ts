@@ -1,3 +1,84 @@
+interface TurnstileApi {
+  render(container: HTMLElement, options: Record<string, unknown>): string;
+  reset(id?: string): void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+    __rrypTurnstileReady?: () => void;
+  }
+}
+
+/**
+ * Cloudflare Turnstile en modo "interaction-only": el script solo se descarga
+ * cuando la persona empieza a usar el formulario (no pesa en la carga de la página)
+ * y normalmente resuelve la verificación sin mostrar nada.
+ */
+function createTurnstile(form: HTMLFormElement) {
+  const siteKey = form.dataset.turnstileSitekey;
+  const box = document.getElementById("footer-turnstile");
+  if (!siteKey || !box) return null;
+
+  let widgetId: string | undefined;
+  let token = "";
+  let loading: Promise<void> | null = null;
+  let waiters: Array<(value: string) => void> = [];
+
+  const settle = (value: string) => {
+    token = value;
+    waiters.forEach((resolve) => resolve(value));
+    waiters = [];
+  };
+
+  const load = () => {
+    if (loading) return loading;
+    loading = new Promise<void>((resolve, reject) => {
+      window.__rrypTurnstileReady = () => resolve();
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__rrypTurnstileReady";
+      script.async = true;
+      script.onerror = () => reject(new Error("turnstile"));
+      document.head.appendChild(script);
+    }).then(() => {
+      if (!window.turnstile) return;
+      widgetId = window.turnstile.render(box, {
+        sitekey: siteKey,
+        action: "contact",
+        appearance: "interaction-only",
+        theme: "dark",
+        language: document.documentElement.lang || "auto",
+        callback: (value: string) => settle(value),
+        "expired-callback": () => { token = ""; },
+        "error-callback": () => settle(""),
+        "before-interactive-callback": () => box.classList.add("is-visible"),
+        "after-interactive-callback": () => box.classList.remove("is-visible"),
+      });
+    }).catch(() => settle(""));
+    return loading;
+  };
+
+  const warm = () => { void load(); };
+  form.addEventListener("focusin", warm, { once: true });
+  form.addEventListener("pointerdown", warm, { once: true });
+
+  return {
+    async token(): Promise<string> {
+      await load();
+      if (token) return token;
+      const limit = box.classList.contains("is-visible") ? 120000 : 15000;
+      return new Promise<string>((resolve) => {
+        const timer = window.setTimeout(() => resolve(""), limit);
+        waiters.push((value) => { window.clearTimeout(timer); resolve(value); });
+      });
+    },
+    reset() {
+      token = "";
+      if (window.turnstile && widgetId !== undefined) window.turnstile.reset(widgetId);
+    },
+  };
+}
+
 function initIntakeForm() {
   const form = document.getElementById("footer-intake-form") as HTMLFormElement | null;
   const fb = document.getElementById("footer-form-feedback");
@@ -5,6 +86,7 @@ function initIntakeForm() {
   if (!form || !fb) return;
 
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const turnstile = createTurnstile(form);
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 
   form.addEventListener("submit", async (e) => {
@@ -60,6 +142,7 @@ function initIntakeForm() {
       message: msg.value.trim(),
       website: website ? website.value.trim() : "",
       consent: consent.checked,
+      turnstileToken: "",
     };
 
     const summary = [
@@ -77,6 +160,7 @@ function initIntakeForm() {
     let sentViaEdge = false;
     if (submitBtn) submitBtn.disabled = true;
     try {
+      if (turnstile) payload.turnstileToken = await turnstile.token();
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -90,10 +174,13 @@ function initIntakeForm() {
       sentViaEdge = false;
     } finally {
       if (submitBtn) submitBtn.disabled = false;
+      turnstile?.reset();
     }
 
     if (sentViaEdge) {
       fb.textContent = form.dataset.msgSuccess || "";
+      // Lo recoge la medición (solo con consentimiento): envío confirmado por el servidor.
+      window.dispatchEvent(new CustomEvent("rryp:lead", { detail: { method: "form" } }));
       form.reset();
       return;
     }
@@ -131,3 +218,5 @@ function initIntakeForm() {
 }
 
 initIntakeForm();
+
+export {};

@@ -19,6 +19,8 @@ export interface ContactCopy {
 
 interface Props { t: ContactCopy }
 const { t } = Astro.props;
+// Clave pública de Cloudflare Turnstile (build). Sin clave, el formulario funciona sin verificación.
+const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "").trim();
 ---
 
 <form
@@ -33,6 +35,7 @@ const { t } = Astro.props;
   data-whatsapp={FIRM.whatsappUrl}
   data-btn-email={t.formSendEmailBtn}
   data-btn-wa={t.formSendWaBtn}
+  data-turnstile-sitekey={turnstileSiteKey || undefined}
   novalidate
 >
   <input
@@ -73,6 +76,7 @@ const { t } = Astro.props;
       {t.formSubmit}
     </button>
     <noscript><a href={FIRM.emailHref}>{t.formSendEmailBtn}</a></noscript>
+    {turnstileSiteKey && <div class="footer-turnstile" id="footer-turnstile"></div>}
     <p class="footer-form-feedback" id="footer-form-feedback" role="status" aria-live="polite"></p>
     <div class="footer-form-direct" id="footer-form-direct" hidden></div>
   </div>

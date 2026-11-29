@@ -26,7 +26,7 @@ async function startPages() {
   await fs.cp(path.join(root, "functions"), path.join(sandbox, "functions"), { recursive: true });
   await fs.symlink(path.join(root, "src"), path.join(sandbox, "src"), "dir");
   const env = { ...process.env, CLOUDFLARE_INCLUDE_PROCESS_ENV: "false", WRANGLER_SEND_METRICS: "false" };
-  for (const name of ["GROQ_API_KEY", "RESEND_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL"]) delete env[name];
+  for (const name of ["GROQ_API_KEY", "RESEND_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "TURNSTILE_SECRET_KEY", "CONTACT_ALLOWED_ORIGINS"]) delete env[name];
 
   worker = spawn(process.execPath, [
     cli, "pages", "dev", dist,
@@ -107,7 +107,8 @@ async function assertApi() {
   assert.equal((await status.json()).connected, false);
   assert.equal(status.headers.get("Cache-Control"), "no-store");
 
-  const contentType = { "Content-Type": "application/json; charset=utf-8" };
+  const sameOrigin = { Origin: origin };
+  const contentType = { "Content-Type": "application/json; charset=utf-8", ...sameOrigin };
   const inquiry = { name: "Prueba local", email: "local@example.test", message: "Datos de prueba", consent: true };
   const post = (url, content, expected) =>
     assertStatus(url, expected, { method: "POST", headers: contentType, body: content });
@@ -116,7 +117,7 @@ async function assertApi() {
     [contact, inquiry, 40 * 1024],
     [assistant, { message: "Consulta de prueba", lang: "ar" }, 64 * 1024],
   ]) {
-    await assertStatus(url, 415, { method: "POST", body: "{}" });
+    await assertStatus(url, 415, { method: "POST", body: "{}", headers: sameOrigin });
     await post(url, "[", 400);
     await post(url, "[]", 400);
     await post(url, JSON.stringify({ message: "x".repeat(maxSize) }), 413);
@@ -134,8 +135,31 @@ async function assertApi() {
     assert.equal(unavailable.headers.get("X-Content-Type-Options"), "nosniff");
   }
   await post(contact, JSON.stringify({ ...inquiry, consent: false }), 400);
+  // Solo se aceptan envíos desde la propia web.
+  const json = JSON.stringify(inquiry);
+  await assertStatus(contact, 403, { method: "POST", body: json, headers: { "Content-Type": "application/json" } });
+  await assertStatus(contact, 403, { method: "POST", body: json, headers: { "Content-Type": "application/json", Origin: "https://example.com" } });
+  await post(contact, JSON.stringify({ ...inquiry, website: "bot" }), 200);
   await post(assistant, JSON.stringify({ message: "" }), 400);
-  console.log("API request validation, body limits and unavailable-provider responses passed.");
+  const unconfigured = await assertStatus("/api/sanity-webhook", 503, { method: "POST", body: "{}" });
+  assert.equal(unconfigured.headers.get("Cache-Control"), "no-store");
+  console.log("API request validation, origin checks, body limits and unavailable-provider responses passed.");
+}
+
+async function assertSanitySignature() {
+  // Mismo formato que @sanity/webhook: cabecera "t=<ms>,v1=<base64url HMAC-SHA256>".
+  const { sanitySignature, verifySanityRequest } = await import("../functions/api/sanity-webhook.ts");
+  const secret = "secreto-de-prueba";
+  const body = JSON.stringify({ _id: "abc", _type: "legalArticle" });
+  const now = Date.now();
+  const header = `t=${now},v1=${await sanitySignature(body, String(now), secret)}`;
+  assert.equal(await verifySanityRequest(header, body, secret, now), true);
+  assert.equal(await verifySanityRequest(header, body + " ", secret, now), false);
+  assert.equal(await verifySanityRequest(header, body, "otro-secreto", now), false);
+  assert.equal(await verifySanityRequest(header, body, secret, now + 6 * 60 * 1000), false);
+  assert.equal(await verifySanityRequest(null, body, secret, now), false);
+  assert.equal(await verifySanityRequest("t=abc,v1=xyz", body, secret, now), false);
+  console.log("Sanity webhook signature checks passed.");
 }
 
 try {
@@ -143,6 +167,7 @@ try {
   await assertHeaders();
   await assertRedirects();
   await assertApi();
+  await assertSanitySignature();
 } catch (error) {
   console.error(error);
   console.error(output);

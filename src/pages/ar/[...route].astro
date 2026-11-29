@@ -1,10 +1,10 @@
 ---
 import MigratedLocalePage from "../../components/MigratedLocalePage.astro";
-import pages from "../../data/locale-migration/ar.json";
-import { migratedStaticPaths, type MigratedPage } from "../../data/localized-routes";
+import { MIGRATED_PAGES } from "../../data/migrated-pages";
+import { migratedStaticPaths } from "../../data/localized-routes";
 
 export function getStaticPaths() {
-  return migratedStaticPaths(pages as MigratedPage[]);
+  return migratedStaticPaths(MIGRATED_PAGES.ar);
 }
 
 const { page } = Astro.props;
