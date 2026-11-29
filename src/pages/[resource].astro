@@ -1,0 +1,76 @@
+---
+import "../styles/editorial-doc.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { LEGAL_RESOURCES } from "../data/editorial";
+
+export function getStaticPaths() {
+const resources = [
+  {
+    path: LEGAL_RESOURCES.library,
+    title: "Biblioteca normativa internacional",
+    description: "Textos oficiales para localizar convenios internacionales, normativa europea y legislación española sobre asuntos transfronterizos.",
+    heading: "Dónde consultar los textos oficiales",
+    links: [
+      { title: "Convenios e instrumentos de la HCCH", href: "https://www.hcch.net/en/instruments/conventions", text: "Para localizar convenios sobre sustracción de menores, protección de la infancia, notificación en el extranjero y reconocimiento de resoluciones. Cada instrumento enlaza a su texto y estado." },
+      { title: "Derecho de la Unión Europea en EUR-Lex", href: "https://eur-lex.europa.eu/homepage.html?locale=es", text: "Para consultar reglamentos, tratados y decisiones europeas. Puede buscar por número de referencia y consultar la versión consolidada disponible." },
+      { title: "Legislación española en el BOE", href: "https://www.boe.es/legislacion/", text: "Para localizar leyes españolas y consultar su historial de modificaciones y versiones." },
+    ],
+    next: { href: LEGAL_RESOURCES.institutions, label: "Instituciones jurídicas internacionales" },
+  },
+  {
+    path: LEGAL_RESOURCES.institutions,
+    title: "Instituciones jurídicas internacionales",
+    description: "Los conceptos que permiten distinguir qué tribunal puede intervenir, qué ley puede aplicarse y cómo circulan las resoluciones entre países.",
+    heading: "Tres preguntas para entender un asunto transfronterizo",
+    links: [
+      { title: "Competencia judicial internacional", href: "/es/legal-intelligence/competencia-judicial-internacional-espana/", text: "La competencia determina qué tribunales pueden conocer del asunto. Es una pregunta distinta de la ley que aplicarán." },
+      { title: "Ley aplicable", href: "/es/diccionario-juridico/", text: "Las reglas de conflicto sirven para identificar qué ordenamiento rige una cuestión concreta, como un contrato o una sucesión." },
+      { title: "Reconocimiento y ejecución de resoluciones", href: "https://e-justice.europa.eu/", text: "El Portal Europeo de e-Justicia reúne información sobre procedimientos y cooperación judicial en la UE." },
+    ],
+    next: { href: LEGAL_RESOURCES.library, label: "Biblioteca normativa internacional" },
+  },
+];
+
+  return resources.map((resource) => ({
+    params: { resource: resource.path.slice(1, -1) },
+    props: { resource },
+  }));
+}
+
+const { resource } = Astro.props;
+const hub = "/es/legal-intelligence/";
+---
+
+<BaseLayout
+  lang="es"
+  standalone
+  langFallbackSlug="legal-intelligence"
+  title={`${resource.title} | RRYP Global`}
+  description={resource.description}
+  activeNav="intel"
+  breadcrumbs={[{ name: "Inicio", url: "/" }, { name: "RRYP Legal Intelligence", url: hub }, { name: resource.title }]}
+>
+  <section class="doc-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a><span>/</span><a href={hub}>RRYP Legal Intelligence</a>
+      </nav>
+      <h1 class="doc-title">{resource.title}</h1>
+      <p class="doc-lead">{resource.description}</p>
+    </div>
+  </section>
+  <section class="doc-section">
+    <div class="container">
+      <div class="doc-prose">
+        <h2>{resource.heading}</h2>
+        {resource.links.map((link) => (
+          <section>
+            <h3><a href={link.href}>{link.title}</a></h3>
+            <p>{link.text}</p>
+          </section>
+        ))}
+        <p><a href={resource.next.href}>{resource.next.label}</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

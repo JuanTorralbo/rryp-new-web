@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { LEGAL_RESOURCES } from "../../data/editorial";
 import { FIRM } from "../../data/firm";
 import { getPageContent } from "../../data/pages-i18n";
 import { WP_CASES, WP_SPECIALTIES, getLocalizedCase, getLocalizedSpecialty } from "../../data/wp";
@@ -31,6 +32,11 @@ export const GET: APIRoute = ({ params }) => {
     { title: "Madrid", desc: t.madridLead, url: localizedPath(lang, "madrid") },
     { title: "Málaga", desc: t.malagaLead, url: localizedPath(lang, "malaga") },
     { title: "Córdoba", desc: t.cordobaLead, url: localizedPath(lang, "cordoba") },
+    ...(lang === "es" ? [
+      { title: "Familia internacional en Málaga", desc: "Divorcio, custodia y sustracción de menores en Málaga y Costa del Sol", url: "/abogados-familia-internacional-malaga/" },
+      { title: "Biblioteca normativa internacional", desc: "Convenios, legislación y fuentes oficiales", url: LEGAL_RESOURCES.library },
+      { title: "Instituciones jurídicas internacionales", desc: "Competencia judicial, ley aplicable y ejecución de resoluciones", url: LEGAL_RESOURCES.institutions },
+    ] : []),
     { title: "Careers", desc: t.careersHeroLead, url: localizedPath(lang, "careers") },
     ...WP_SPECIALTIES.map((rawSp) => {
       const sp = getLocalizedSpecialty(rawSp, lang);

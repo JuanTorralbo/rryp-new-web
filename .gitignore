@@ -2,11 +2,14 @@
 node_modules/
 dist/
 .astro/
+.wrangler/
 
 # Secretos y variables locales (NUNCA subir a GitHub)
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 
 # Sistema y Python
 .DS_Store

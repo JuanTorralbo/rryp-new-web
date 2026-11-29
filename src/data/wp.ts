@@ -28,7 +28,7 @@ import dictionaryDeRaw from "./wp/dictionary-i18n/de.json";
 import dictionaryPtRaw from "./wp/dictionary-i18n/pt.json";
 import dictionaryRuRaw from "./wp/dictionary-i18n/ru.json";
 import dictionaryZhRaw from "./wp/dictionary-i18n/zh.json";
-import type { Locale } from "../i18n";
+import { localizedPath, type Locale } from "../i18n/config";
 
 export interface TocItem {
   id: string;
@@ -290,16 +290,49 @@ const ARTICLES_I18N: Partial<Record<Locale, Record<string, ArticleBodyTranslatio
   zh: articlesZhRaw as Record<string, ArticleBodyTranslation>,
 };
 
+// Destinos comprobados en WordPress para los enlaces que quedaron fuera del inventario.
+const ARTICLE_LINKS = new Map<string, string | null>([
+  ["/abogados-de-suscripcion-juridica-para-startups/", "/es/business-disputes/"],
+  ["/cibercriminalidad-y-codigo-penal-delitos-informaticos-explicados/", "/es/legal-intelligence/delitos-informaticos-en-espana/"],
+  ["/pasos-para-la-compra-venta-de-una-empresa/", "/es/legal-intelligence/como-se-compra-una-empresa-paso-a-paso/"],
+  ["/que-documentos-y-tramites-son-necesarios-para-exportar-desde-espana/", "/es/legal-intelligence/exportar-desde-espana-documentos-y-requisitos-necesarios/"],
+  ["/transferir-datos-de-un-pais-a-otro-de-forma-legal/", "/es/legal-intelligence/como-compartir-datos-internacionales-correctamente/"],
+  ["/ventajas-del-divorcio-de-mutuo-acuerdo/", "/es/especialidades/divorcio-internacional/"],
+  ["/abogados-de-autorizacion-de-residencia-para-teletrabajadores-internacionales-en-espana/", null],
+  ["/autorizacion-de-residencia-para-teletrabajadores-de-caracter-internacional-en-espana-nomada-digital/", null],
+  ["/autorizacion-de-residencia-para-teletrabajadores-de-caracter-internacional/", null],
+  ["/como-solicitar-la-autorizacion-de-residencia-para-trabajadores-altamente-cualificados/", null],
+  ["/derechos-laborales-en-espana-claves-para-empleados-y-empleadores/", null],
+  ["/que-es-el-delito-de-falsedad-documental-te-lo-explica-un-abogado/", null],
+]);
+
+function migrateArticleLinks(html: string, lang: Locale): string {
+  return html.replace(/(<a\b[^>]*\bhref=")([^"]+)("[^>]*>)([\s\S]*?)<\/a>/gi,
+    (link, start: string, href: string, end: string, label: string) => {
+      if (href === "/es/" || href.startsWith("/es/#")) {
+        return `${start}${localizedPath(lang)}${href.slice(4)}${end}${label}</a>`;
+      }
+      const path = href.replace(/^https?:\/\/(?:www\.)?rrypglobal\.com(?=\/)/i, "");
+      const replacement = ARTICLE_LINKS.get(path);
+      if (replacement === undefined) return link;
+      return replacement === null ? label : `${start}${replacement}${end}${label}</a>`;
+    });
+}
+
+export function hasLocalizedArticle(slug: string, lang: Locale): boolean {
+  return Boolean(ARTICLES_I18N[lang]?.[slug]);
+}
+
 export function getLocalizedArticleBody(
   article: WpArticle,
   lang: Locale,
 ): { toc: TocItem[]; html: string; isTranslated: boolean } {
-  if (lang === "es") return { toc: article.toc, html: article.html, isTranslated: true };
+  if (lang === "es") return { toc: article.toc, html: migrateArticleLinks(article.html, lang), isTranslated: true };
   const tr = ARTICLES_I18N[lang]?.[article.slug];
   if (!tr) return { toc: article.toc, html: article.html, isTranslated: false };
   return {
     toc: tr.toc,
-    html: normalizeHeadingLevels(tr.html),
+    html: migrateArticleLinks(normalizeHeadingLevels(tr.html), lang),
     isTranslated: true,
   };
 }

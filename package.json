@@ -9,13 +9,19 @@
     "check": "npm run check:i18n && astro check",
     "build": "npm run check:i18n && astro build",
     "audit": "node scripts/audit-dist.mjs",
-    "preview": "astro preview --host 127.0.0.1 --port 4321"
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "test:pages": "node scripts/test-pages.mjs",
+    "verify": "npm run check && npm run build && npm run audit && npm run test:pages"
   },
   "dependencies": {
-    "astro": "^5.5.0"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "wrangler": "4.169.0"
+  },
+  "engines": {
+    "node": "^24.0.0"
   }
 }

@@ -66,8 +66,8 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     competencia: "Competencia desleal internacional",
     contratos: "Contratos internacionales",
     contratosTech: "Contratos tecnológicos",
-    clientes: "Clientes privados",
-    clientesAll: "Ver Clientes Privados y Familia",
+    clientes: "Familia",
+    clientesAll: "Ver Familia Internacional",
     divorcio: "Divorcio internacional",
     custodia: "Custodia internacional",
     sustraccion: "Sustracción internacional de menores",
@@ -256,6 +256,18 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
   const c = NAV_COPY[lang];
   return [
     {
+      id: "nav-menu-clientes",
+      activeKey: "clients",
+      label: c.clientes,
+      href: localizedPath(lang, "private-clients"),
+      items: [
+        { label: c.clientesAll, href: localizedPath(lang, "private-clients"), overview: true },
+        { label: c.divorcio, href: localizedPath(lang, "especialidades/divorcio-internacional") },
+        { label: c.custodia, href: localizedPath(lang, "especialidades/custodia-internacional") },
+        { label: c.sustraccion, href: localizedPath(lang, "especialidades/sustraccion-menores") },
+      ],
+    },
+    {
       id: "nav-menu-patrimonio",
       activeKey: "wealth",
       label: c.patrimonio,
@@ -283,18 +295,6 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
       ],
     },
     {
-      id: "nav-menu-clientes",
-      activeKey: "clients",
-      label: c.clientes,
-      href: localizedPath(lang, "private-clients"),
-      items: [
-        { label: c.clientesAll, href: localizedPath(lang, "private-clients"), overview: true },
-        { label: c.divorcio, href: localizedPath(lang, "especialidades/divorcio-internacional") },
-        { label: c.custodia, href: localizedPath(lang, "especialidades/custodia-internacional") },
-        { label: c.sustraccion, href: localizedPath(lang, "especialidades/sustraccion-menores") },
-      ],
-    },
-    {
       id: "nav-menu-experiencia",
       activeKey: "cases",
       label: c.experiencia,
@@ -312,6 +312,10 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
       items: [
         { label: c.intelAll, href: localizedPath(lang, "legal-intelligence"), overview: true },
         { label: c.diccionario, href: localizedPath(lang, "diccionario-juridico") },
+        ...(lang === "es" ? [
+          { label: "Biblioteca normativa", href: "/biblioteca-normativa-internacional/" },
+          { label: "Instituciones jurídicas", href: "/instituciones-juridicas-internacionales/" },
+        ] : []),
       ],
     },
     {

@@ -1,10 +1,9 @@
-/**
- * Buscador global RRYP / SEARCH con atajo Cmd+K / Ctrl+K y normalizacion sin tildes.
- */
+import { rankDocuments } from "../lib/document-search";
 
 interface SearchPageItem {
   title: string;
   desc: string;
+  excerpt?: string;
   url: string;
 }
 
@@ -54,23 +53,10 @@ function initSiteSearch() {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  const norm = (s: unknown) =>
-    String(s || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-
   const render = (query: string) => {
-    const q = norm(query.trim());
-    const matchedPages = pages
-      .filter((p) => !q || norm(`${p.title} ${p.desc}`).includes(q))
-      .slice(0, q ? 6 : 5);
-
-    const matchedArticles = q
-      ? articles
-          .filter((a) => norm(`${a.title} ${a.excerpt} ${a.category || ""}`).includes(q))
-          .slice(0, 6)
-      : articles.slice(0, 4);
+    const q = query.trim();
+    const matchedPages = q ? rankDocuments(q, pages, 6) : pages.slice(0, 5);
+    const matchedArticles = q ? rankDocuments(q, articles, 6) : articles.slice(0, 4);
 
     if (!matchedPages.length && !matchedArticles.length) {
       resultsEl.innerHTML = `<p class="search-empty">${esc(cfg.emptyLabel)}</p>`;
@@ -105,7 +91,7 @@ function initSiteSearch() {
         .catch(() => []);
 
     Promise.all([fetchJson(cfg.pagesUrl), fetchJson(cfg.feedUrl)]).then(([pagesData, articlesData]) => {
-      if (Array.isArray(pagesData)) pages = pagesData as SearchPageItem[];
+      if (Array.isArray(pagesData)) pages = (pagesData as SearchPageItem[]).map((page) => ({ ...page, excerpt: page.desc }));
       if (Array.isArray(articlesData)) articles = articlesData as SearchArticleItem[];
       render(input.value);
     });

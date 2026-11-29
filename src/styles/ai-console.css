@@ -65,36 +65,10 @@
   background-color: var(--rryp-lime);
 }
 
-.ai-key-panel {
-  padding: 16px 26px;
-  border-bottom: 1px solid var(--line-on-dark-subtle);
-  background-color: rgba(184, 155, 94, 0.06);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.ai-key-panel[hidden],
-#ai-key-toggle[hidden] {
-  display: none !important;
-}
-
-.ai-key-input {
-  flex: 1 1 280px;
-  background-color: var(--rryp-black);
-  border: 1px solid var(--line-on-dark);
-  border-radius: var(--radius-arch);
-  color: var(--rryp-cream);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  padding: 10px 12px;
-}
-
-.ai-key-note {
-  width: 100%;
+.ai-privacy-note {
   margin: 0;
-  font-size: 12px;
+  padding: 12px 26px 0;
+  font-size: 13px;
   color: var(--text-muted-on-dark);
 }
 
@@ -190,12 +164,17 @@
 }
 
 .ai-citations-list {
-  list-style: none;
+  list-style: decimal;
   margin: 0;
   padding: 0;
+  padding-inline-start: 1.6em;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.ai-citations-list li::marker {
+  color: var(--rryp-gold);
 }
 
 .ai-citations-list a {

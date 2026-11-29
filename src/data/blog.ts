@@ -1,6 +1,7 @@
 import rawPosts from "./blog-posts.json";
 import rawTranslations from "./blog-translations.json";
-import { WP_ARTICLES, extractSlugFromUrl } from "./wp";
+import { WP_ARTICLES, extractSlugFromUrl, hasLocalizedArticle } from "./wp";
+import { getDictionary } from "../i18n";
 import type { Locale } from "../i18n/config";
 
 export type PillarId = "private-clients" | "private-wealth" | "business-disputes" | "seo-audit";
@@ -32,13 +33,13 @@ interface TranslatedEntry {
   c?: string;
 }
 
-const ARTICLE_SLUGS = new Set(WP_ARTICLES.map((a) => a.slug));
+const ARTICLES_BY_SLUG = new Map(WP_ARTICLES.map((article) => [article.slug, article]));
 const ALL_POSTS = rawPosts as RawPost[];
 const TRANSLATIONS = rawTranslations as unknown as Record<string, Record<string, TranslatedEntry>>;
 
 function toLocalPost(post: RawPost, locale: Locale, overrides?: Partial<Pick<BlogPost, "title" | "excerpt" | "category">>): BlogPost {
   const slug = extractSlugFromUrl(post.url);
-  const localUrl = slug && ARTICLE_SLUGS.has(slug) ? `/${locale}/legal-intelligence/${slug}/` : post.url;
+  const localUrl = `/${locale}/legal-intelligence/${slug}/`;
   return {
     ...post,
     slug,
@@ -56,15 +57,15 @@ function toLocalPost(post: RawPost, locale: Locale, overrides?: Partial<Pick<Blo
 export function getLocalizedPosts(locale: Locale, pillar?: PillarId): BlogPost[] {
   let list: BlogPost[];
   if (locale === "es") {
-    list = ALL_POSTS.map((post) => toLocalPost(post, "es"));
+    list = ALL_POSTS.filter((post) => ARTICLES_BY_SLUG.has(extractSlugFromUrl(post.url))).map((post) => toLocalPost(post, "es"));
   } else {
     const langMap = TRANSLATIONS[locale] || {};
-    list = ALL_POSTS.filter((post) => Boolean(langMap[String(post.id)])).map((post) => {
+    list = ALL_POSTS.filter((post) => Boolean(langMap[String(post.id)]) && hasLocalizedArticle(extractSlugFromUrl(post.url), locale)).map((post) => {
       const tr = langMap[String(post.id)];
       return toLocalPost(post, locale, {
         title: tr.t,
         excerpt: tr.e,
-        category: tr.c || getPillarLabel(post.pillar),
+        category: tr.c || getPillarLabel(post.pillar, locale),
       });
     });
   }
@@ -112,5 +113,5 @@ export function getPillarLabel(pillar: PillarId, lang: Locale = "en"): string {
   if (pillar === "private-clients" || pillar === "private-wealth" || pillar === "business-disputes") {
     return PILLAR_LABELS[lang]?.[pillar] ?? PILLAR_LABELS.en[pillar];
   }
-  return "SEO 301 / 410";
+  return getDictionary(lang).blogFilterSeo;
 }

@@ -18,13 +18,14 @@ const malagaSpecialties = getSpecialtiesByPillar("malaga", lang);
 
 const localSchema = {
   "@type": "LegalService",
+  "@id": `${FIRM.siteUrl}/es/malaga/#office`,
   name: "RRYP Global Málaga",
   url: `${FIRM.siteUrl}${localizedPath(lang, "malaga")}`,
   image: `${FIRM.siteUrl}${office.photo.split("?")[0]}`,
   telephone: FIRM.phone,
   email: FIRM.email,
   priceRange: "350 € - 500 €",
-  knowsLanguage: [...LOCALES],
+  knowsLanguage: ["es", "en"],
   hasMap: office.mapsUrl,
   parentOrganization: { "@id": `${FIRM.siteUrl}/#organization` },
   address: {
@@ -176,6 +177,15 @@ const localSchema = {
             </article>
           ))}
         </div>
+      </div>
+    </section>
+  )}
+
+  {lang === "es" && (
+    <section class="section-cream">
+      <div class="container">
+        <h2 class="section-title">Familia internacional en Málaga</h2>
+        <a class="intel-link" href="/abogados-familia-internacional-malaga/">Divorcio, custodia y sustracción internacional de menores</a>
       </div>
     </section>
   )}

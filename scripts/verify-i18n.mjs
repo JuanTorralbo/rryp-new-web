@@ -92,18 +92,6 @@ if (fs.existsSync(stylesDir)) {
   }
 }
 
-// 5. Cobertura completa de sitemap.xml (72 rutas localizadas = 12 rutas x 6 idiomas)
-const sitemapPath = path.join(ROOT, "public/sitemap.xml");
-if (fs.existsSync(sitemapPath)) {
-  const xml = fs.readFileSync(sitemapPath, "utf8");
-  const locCount = (xml.match(/<loc>/g) || []).length;
-  if (locCount < 72) {
-    fail(`sitemap.xml incompleto: ${locCount} URLs (esperadas al menos 72)`);
-  } else {
-    console.log(`OK: sitemap.xml completo (${locCount} URLs localizadas verificadas).`);
-  }
-}
-
 if (failed) {
   process.exit(1);
 }

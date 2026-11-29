@@ -19,7 +19,7 @@ export const FIRM = {
     { label: "Substack", url: "https://relacionateypunto.substack.com/" },
   ],
   calendly: {
-    initial: "https://calendly.com/rrypglobal-info/30min",
+    initial: "https://calendly.com/rrypglobal-equipo/admision-de-clientes-rryp-global",
     legal: "https://calendly.com/rryp/consulta-legal",
     urgent: "https://calendly.com/rryp/consulta_legal_urgente",
   },

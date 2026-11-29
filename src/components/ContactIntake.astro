@@ -1,0 +1,83 @@
+---
+import { FIRM } from "../data/firm";
+
+export interface ContactCopy {
+  formConsentHtml: string;
+  formCountry: string;
+  formDirectSendNote: string;
+  formEmail: string;
+  formEmailInvalid: string;
+  formError: string;
+  formMessage: string;
+  formName: string;
+  formPhone: string;
+  formSendEmailBtn: string;
+  formSendWaBtn: string;
+  formSubmit: string;
+  formSuccess: string;
+}
+
+interface Props { t: ContactCopy }
+const { t } = Astro.props;
+---
+
+<form
+  class="footer-form"
+  id="footer-intake-form"
+  method="post"
+  data-msg-error={t.formError}
+  data-msg-email={t.formEmailInvalid}
+  data-msg-success={t.formSuccess}
+  data-msg-direct={t.formDirectSendNote}
+  data-email={FIRM.emailHref}
+  data-whatsapp={FIRM.whatsappUrl}
+  data-btn-email={t.formSendEmailBtn}
+  data-btn-wa={t.formSendWaBtn}
+  novalidate
+>
+  <input
+    type="text"
+    name="website"
+    id="f-website"
+    class="footer-honeypot"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+  />
+  <div class="footer-field">
+    <label for="f-name">{t.formName}</label>
+    <input id="f-name" name="name" type="text" maxlength="160" required autocomplete="name" />
+  </div>
+  <div class="footer-field">
+    <label for="f-email">{t.formEmail}</label>
+    <input id="f-email" name="email" type="email" maxlength="254" required autocomplete="email" />
+  </div>
+  <div class="footer-field">
+    <label for="f-phone">{t.formPhone}</label>
+    <input id="f-phone" name="phone" type="tel" maxlength="60" autocomplete="tel" />
+  </div>
+  <div class="footer-field">
+    <label for="f-country">{t.formCountry}</label>
+    <input id="f-country" name="country" type="text" maxlength="100" autocomplete="country-name" />
+  </div>
+  <div class="footer-field footer-field--full">
+    <label for="f-message">{t.formMessage}</label>
+    <textarea id="f-message" name="message" maxlength="5000" required></textarea>
+  </div>
+  <label class="footer-consent">
+    <input type="checkbox" id="f-consent" required />
+    <span set:html={t.formConsentHtml} />
+  </label>
+  <div class="footer-form-actions">
+    <button type="submit" class="btn btn--lime btn--compact" disabled>
+      {t.formSubmit}
+    </button>
+    <noscript><a href={FIRM.emailHref}>{t.formSendEmailBtn}</a></noscript>
+    <p class="footer-form-feedback" id="footer-form-feedback" role="status" aria-live="polite"></p>
+    <div class="footer-form-direct" id="footer-form-direct" hidden></div>
+  </div>
+</form>
+
+<script>
+  import "../scripts/contact-intake";
+</script>

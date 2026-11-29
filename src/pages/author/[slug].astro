@@ -1,0 +1,19 @@
+---
+import EditorialArchive from "../../components/EditorialArchive.astro";
+import { articleAuthor, EDITORIAL_AUTHORS, ORGANIZATION_ID } from "../../data/editorial";
+import { postsByAuthor } from "../../data/archives";
+
+export function getStaticPaths() {
+  return EDITORIAL_AUTHORS.map((author) => ({
+    params: { slug: author.slug },
+    props: { author, posts: postsByAuthor(author.name) },
+  }));
+}
+
+const { author, posts } = Astro.props;
+const profile = author.slug === "rryp-global"
+  ? undefined
+  : { ...articleAuthor(author.name, "es"), worksFor: { "@id": ORGANIZATION_ID } };
+---
+
+<EditorialArchive title={author.name} description={author.description} posts={posts} profile={profile} />

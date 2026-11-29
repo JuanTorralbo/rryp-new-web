@@ -1,27 +1,28 @@
 ---
 import "../styles/ai-console.css";
 import { FIRM } from "../data/firm";
-import { getDictionary, type Locale } from "../i18n";
+import { getAssistantCopy } from "../i18n/assistant-copy";
+import type { AssistantLocale } from "../i18n/assistant-locales";
 
 export interface Props {
-  lang: Locale;
+  lang: AssistantLocale;
+  embedded?: boolean;
 }
 
-const { lang } = Astro.props;
-const t = getDictionary(lang);
+const { lang, embedded = false } = Astro.props;
+const t = getAssistantCopy(lang);
+const Heading = embedded ? "h2" : "h1";
 
 const aiConfig = JSON.stringify({
   lang,
-  feedUrl: `/data/blog-${lang}.json`,
-  calendly: FIRM.calendly,
-  whatsappUrl: FIRM.whatsappUrl,
+  indexUrl: `/data/rag-${lang}.json`,
   strings: {
     modeLive: t.aiModeLive,
     modeLocal: t.aiModeLocal,
     userRole: t.aiUserRole,
+    assistantRole: t.aiTitle,
     thinking: t.aiThinking,
     citationsLabel: t.aiCitationsLabel,
-    urgentHeader: t.aiUrgentHeader,
     fallbackIntro: t.aiFallbackIntro,
     fallbackFollowup: t.aiFallbackFollowup,
     routes: {
@@ -65,31 +66,12 @@ const aiConfig = JSON.stringify({
     <div class="ai-console">
       <div class="ai-console-header">
         <div class="ai-console-title-wrap">
-          <h1 class="ai-console-title" id="ai-console-title">{t.aiTitle}</h1>
+          <Heading class="ai-console-title" id="ai-console-title">{t.aiTitle}</Heading>
           <span class="ai-mode-badge" id="ai-mode-badge">{t.aiModeLocal}</span>
         </div>
-        <button type="button" class="btn btn--outline-dark btn--compact" id="ai-key-toggle">
-          {t.aiKeyBtn}
-        </button>
       </div>
 
-      <div class="ai-key-panel" id="ai-key-panel" hidden>
-        <select id="ai-provider-select" class="ai-key-input" style="max-width: 240px;" aria-label="AI provider">
-          <option value="groq">Groq GPT-OSS 120B</option>
-          <option value="gemini">Google Gemini 2.5 Flash</option>
-        </select>
-        <input
-          type="password"
-          id="ai-key-input"
-          class="ai-key-input"
-          placeholder={t.aiKeyPlaceholder}
-          aria-label={t.aiKeyPlaceholder}
-        />
-        <button type="button" class="btn btn--lime btn--compact" id="ai-key-save">
-          {t.aiKeySave}
-        </button>
-        <p class="ai-key-note">{t.aiKeyHint}</p>
-      </div>
+      <p class="ai-privacy-note" id="ai-privacy-note">{t.aiPrivacyNote}</p>
 
       <div class="ai-prompts" aria-label={t.ariaAiPrompts}>
         <button type="button" class="ai-prompt-chip" data-ai-prompt={t.aiChip1Prompt}>
@@ -106,9 +88,9 @@ const aiConfig = JSON.stringify({
         </button>
       </div>
 
-      <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
+      <div class="ai-chat-thread" id="ai-chat-thread" role="log" aria-label={t.aiTitle}>
         <div class="ai-msg ai-msg--assistant">
-          <div class="ai-msg-role">RRYP Legal Intelligence AI</div>
+          <div class="ai-msg-role">{t.aiTitle}</div>
           <div class="ai-msg-body">
             <p>{t.aiWelcome1}</p>
             <p>{t.aiWelcome2}</p>
@@ -116,16 +98,19 @@ const aiConfig = JSON.stringify({
         </div>
       </div>
 
-      <form class="ai-chat-form" id="ai-chat-form">
+      <form class="ai-chat-form" id="ai-chat-form" method="post">
         <input
           type="text"
           id="ai-chat-input"
           class="ai-chat-input"
+          dir="auto"
           placeholder={t.aiInputPlaceholder}
           aria-label={t.ariaAiInput}
+          aria-describedby="ai-privacy-note"
+          maxlength="1800"
           required
         />
-        <button type="submit" id="ai-chat-submit" class="btn btn--lime">
+        <button type="submit" id="ai-chat-submit" class="btn btn--lime" disabled>
           {t.aiSubmitBtn}
         </button>
       </form>
@@ -135,34 +120,60 @@ const aiConfig = JSON.stringify({
 
 <script id="rryp-ai-config" type="application/json" set:html={aiConfig} />
 
-<script is:inline>
+<script>
+  import { MAX_QUERY_LENGTH, rankDocuments, type EditorialSource } from "../lib/document-search";
+
   (function () {
     var cfgEl = document.getElementById("rryp-ai-config");
     if (!cfgEl) return;
     var cfg = JSON.parse(cfgEl.textContent || "{}");
     var S = cfg.strings;
-    var history = [];
-    var localizedPosts = [];
+    const history: { role: "user" | "assistant"; text: string }[] = [];
+    let documentIndex: Promise<EditorialSource[]> | undefined;
+    let busy = false;
+    let statusReady: Promise<boolean> | undefined;
 
-    fetch(cfg.feedUrl)
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (data) { if (Array.isArray(data)) localizedPosts = data; })
-      .catch(function () {});
+    const threadEl = document.getElementById("ai-chat-thread");
+    const formEl = document.getElementById("ai-chat-form");
+    const inputEl = document.querySelector<HTMLInputElement>("#ai-chat-input");
+    const submitBtn = document.querySelector<HTMLButtonElement>("#ai-chat-submit");
+    const modeBadge = document.getElementById("ai-mode-badge");
+    const promptButtons = document.querySelectorAll<HTMLButtonElement>("[data-ai-prompt]");
+    if (!threadEl || !formEl || !inputEl || !submitBtn) return;
 
-    var threadEl = document.getElementById("ai-chat-thread");
-    var formEl = document.getElementById("ai-chat-form");
-    var inputEl = document.getElementById("ai-chat-input");
-    var submitBtn = document.getElementById("ai-chat-submit");
-    var modeBadge = document.getElementById("ai-mode-badge");
-    var keyToggle = document.getElementById("ai-key-toggle");
-    var keyPanel = document.getElementById("ai-key-panel");
-    var providerSelect = document.getElementById("ai-provider-select");
-    var keyInput = document.getElementById("ai-key-input");
-    var keySaveBtn = document.getElementById("ai-key-save");
+    function assistantAvailable() {
+      statusReady ??= fetch("/api/legal-intelligence/status", { signal: AbortSignal.timeout(2500) })
+        .then((response) => {
+          if (!response.ok) throw new Error("Status unavailable");
+          return response.json();
+        })
+        .then((status) => status?.connected === true)
+        .catch(() => {
+          statusReady = undefined;
+          return false;
+        });
+      return statusReady;
+    }
 
-    if (!threadEl || !formEl || !inputEl) return;
+    async function localSources(query: string) {
+      documentIndex ??= fetch(cfg.indexUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error("Index unavailable");
+          return response.json() as Promise<EditorialSource[]>;
+        })
+        .catch(() => {
+          documentIndex = undefined;
+          return [];
+        });
+      return rankDocuments(query, await documentIndex, 4);
+    }
 
-    function escapeHtml(str) {
+    interface BookingRoute {
+      id: string; badge: string; title: string; desc: string; url: string; cta: string;
+      secondaryUrl: string; secondaryCta: string;
+    }
+
+    function escapeHtml(str: unknown) {
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -170,123 +181,33 @@ const aiConfig = JSON.stringify({
         .replace(/"/g, "&quot;");
     }
 
-    function normalize(str) {
+    function normalize(str: string) {
       return String(str || "")
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        .normalize("NFKD")
+        .replace(/\p{Mark}/gu, "");
     }
 
-    function detectRoute(query) {
+    function detectRoute(query: string): BookingRoute {
       var q = normalize(query);
-      if (/(lo necesito ya|necesito ya|ya mismo|ahora mismo|hoy mismo|para hoy|cuanto antes|no puede esperar|sin espera|inmediat|asap|right now|immediately|urgente|urgencia|urgent|dringend|sofort|срочно|немедленно|紧急|马上|立刻|inminente|plazo|embargo|sustraccion|abduction|entfuhrung|похищ|带离|secuestro|detencion|oede|extradicion|emergencia)/.test(q)) {
+      if (/(lo necesito ya|necesito ya|ya mismo|ahora mismo|hoy mismo|para hoy|cuanto antes|no puede esperar|sin espera|inmediat|asap|right now|immediately|urgente|urgencia|urgent|dringend|sofort|срочно|немедленно|紧急|马上|立刻|inminente|sustraccion|abduction|entfuhrung|похищ|带离|secuestro|emergencia|عاجل|مهلة وشيكة|فورا|enlevement d.enfant)/.test(q)) {
         return S.routes.urgent;
       }
-      if (/(divorcio|divorce|scheidung|развод|离婚|custodia|custody|sorgerecht|опек|监护|herencia|estate|erbfall|наслед|继承|sucesion|testamento|patrimonio|wealth|vermogen|капитал|财富|ganancial|cripto|crypto|empresa|company|unternehmen|компани|企业|socio|inversor|investor|contrato|contract|vertrag|контракт|合同|demanda|litigio|litigation|prozess|спор|诉讼|exequatur|sentencia|competencia|jurisdiccion|jurisdiction|管辖|reconducir|construir)/.test(q)) {
+      if (/(divorcio|divorce|scheidung|развод|离婚|custodia|custody|sorgerecht|опек|监护|herencia|estate|erbfall|наслед|继承|sucesion|testamento|patrimonio|wealth|vermogen|капитал|财富|ganancial|cripto|crypto|empresa|company|unternehmen|компани|企业|socio|inversor|investor|contrato|contract|vertrag|контракт|合同|demanda|litigio|litigation|prozess|спор|诉讼|exequatur|sentencia|competencia|jurisdiccion|jurisdiction|管辖|reconducir|construir|succession|garde d.un enfant|contrat|طلاق|حضانة|ميراث|تركة|عقد|نزاع)/.test(q)) {
         return S.routes.legal;
       }
       return S.routes.initial;
     }
 
-    function shouldShowBooking(query, turns, route) {
+    function shouldShowBooking(query: string, route: BookingRoute) {
       var q = normalize(query);
-      if (/(cita|agendar|reservar|precio|tarifa|honorario|cuanto cuesta|book|appointment|fee|price|termin|kosten|preis|consulta|запис|стоимост|预约|费用|价格)/.test(q)) {
+      if (/(\bcita\b|agendar|reservar|precio|tarifa|honorario|cuanto cuesta|book|appointment|fee|price|termin|kosten|preis|запис|стоимост|预约|费用|价格|rendez-vous|honoraires|combien|tarif|احجز|حجز|التكلفة|الرسوم|كم يكلف)/.test(q)) {
         return true;
       }
-      if (route && route.id === "urgent") return true;
-      return turns >= 2;
+      return route.id === "urgent";
     }
 
-    function escalateHeaderToUrgent() {
-      var headerCta = document.querySelector(".header-cta");
-      if (headerCta) {
-        headerCta.textContent = S.urgentHeader;
-        headerCta.setAttribute("data-urgent-direct", "true");
-        if (headerCta.tagName === "A") {
-          headerCta.setAttribute("href", cfg.calendly.urgent);
-          headerCta.setAttribute("target", "_blank");
-          headerCta.setAttribute("rel", "noopener noreferrer");
-        } else {
-          headerCta.onclick = function () {
-            window.open(cfg.calendly.urgent, "_blank", "noopener,noreferrer");
-          };
-        }
-      }
-    }
-
-    function retrieveArticles(query) {
-      if (!localizedPosts.length) return [];
-      var words = normalize(query).split(/[^a-z0-9\u0400-\u04ff\u4e00-\u9fff]+/).filter(function (w) { return w.length >= 2; });
-      if (!words.length) return [];
-      return localizedPosts
-        .map(function (p) {
-          var hay = normalize(p.title + " " + p.category + " " + p.excerpt);
-          var score = 0;
-          words.forEach(function (w) { if (hay.includes(w)) score += 3; });
-          return { post: p, score: score };
-        })
-        .filter(function (x) { return x.score > 0; })
-        .sort(function (a, b) { return b.score - a.score; })
-        .slice(0, 3)
-        .map(function (x) { return x.post; });
-    }
-
-    var liveEndpoint = null;
-    function detectLiveEndpoint() {
-      var candidates = ["/api/legal-intelligence/status"];
-      // El proxy local de desarrollo solo se prueba en local: en produccion no genera peticiones ni errores de consola.
-      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
-        candidates.push("http://127.0.0.1:8095/api/legal-intelligence/status");
-      }
-      function tryNext(idx) {
-        if (idx >= candidates.length) return;
-        fetch(candidates[idx])
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (st) {
-            if (st && st.connected) {
-              liveEndpoint = candidates[idx].replace("/status", "");
-              if (modeBadge) {
-                modeBadge.textContent = S.modeLive.replace("{provider}", "RRYP Global");
-                modeBadge.classList.add("is-live");
-              }
-              if (keyToggle) keyToggle.hidden = true;
-              if (keyPanel) keyPanel.setAttribute("hidden", "");
-            } else {
-              tryNext(idx + 1);
-            }
-          })
-          .catch(function () { tryNext(idx + 1); });
-      }
-      tryNext(0);
-    }
-    detectLiveEndpoint();
-
-    if (keyToggle && keyPanel) {
-      keyToggle.addEventListener("click", function () {
-        if (keyPanel.hasAttribute("hidden")) keyPanel.removeAttribute("hidden");
-        else keyPanel.setAttribute("hidden", "");
-      });
-    }
-
-    if (keySaveBtn && keyInput) {
-      keySaveBtn.addEventListener("click", function () {
-        var k = keyInput.value.trim();
-        var prov = providerSelect ? providerSelect.value : "groq";
-        sessionStorage.setItem("rryp_ai_provider", prov);
-        if (k) {
-          sessionStorage.setItem("rryp_ai_key", k);
-          if (modeBadge) {
-            modeBadge.textContent = S.modeLive.replace("{provider}", prov === "groq" ? "Groq GPT-OSS 120B" : "Gemini 2.5 Flash");
-          }
-        } else {
-          sessionStorage.removeItem("rryp_ai_key");
-          if (modeBadge) modeBadge.textContent = S.modeLocal;
-        }
-        if (keyPanel) keyPanel.setAttribute("hidden", "");
-      });
-    }
-
-    function renderMessage(role, text, refs, route) {
+    function renderMessage(role: "user" | "assistant", text: string, refs: EditorialSource[] = [], route?: BookingRoute) {
       var wrap = document.createElement("div");
       wrap.className = "ai-msg ai-msg--" + role;
       var html = String(text)
@@ -297,12 +218,16 @@ const aiConfig = JSON.stringify({
         .join("");
 
       if (role === "assistant" && refs && refs.length) {
-        html += '<div class="ai-citations"><p class="ai-citations-label">' + escapeHtml(S.citationsLabel) + '</p><ul class="ai-citations-list">';
-        refs.forEach(function (p) {
-          var isExt = String(p.url || "").indexOf("http") === 0;
-          html += '<li><a href="' + escapeHtml(p.url) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + escapeHtml(p.title) + (isExt ? " ↗" : " →") + "</a></li>";
+        html += '<div class="ai-citations"><p class="ai-citations-label">' + escapeHtml(S.citationsLabel) + '</p><ol class="ai-citations-list">';
+        refs.forEach((source) => {
+          if (source.lang !== cfg.lang && source.lang !== "es") return;
+          if (typeof source.url !== "string" || !source.url.startsWith(`/${source.lang}/`) || source.url.includes("\\")) return;
+          const href = new URL(source.url, location.origin);
+          if (href.origin !== location.origin || !href.pathname.startsWith(`/${source.lang}/`)) return;
+          const label = source.lang === cfg.lang ? "" : " (" + escapeHtml(source.lang.toUpperCase()) + ")";
+          html += '<li><a href="' + escapeHtml(href.pathname) + '" lang="' + escapeHtml(source.lang) + '" hreflang="' + escapeHtml(source.lang) + '">' + escapeHtml(source.title) + label + "</a></li>";
         });
-        html += "</ul></div>";
+        html += "</ol></div>";
       }
 
       if (role === "assistant" && route) {
@@ -319,97 +244,68 @@ const aiConfig = JSON.stringify({
 
       wrap.innerHTML =
         '<div class="ai-msg-role">' +
-        (role === "user" ? escapeHtml(S.userRole) : "RRYP Legal Intelligence AI") +
-        '</div><div class="ai-msg-body">' +
+        escapeHtml(role === "user" ? S.userRole : S.assistantRole) +
+        '</div><div class="ai-msg-body" dir="auto">' +
         html +
         "</div>";
-      threadEl.appendChild(wrap);
-      threadEl.scrollTop = threadEl.scrollHeight;
+      threadEl!.appendChild(wrap);
+      threadEl!.scrollTop = threadEl!.scrollHeight;
     }
 
-    async function callAi(query, refs, turns) {
-      if (liveEndpoint) {
+    async function callAi(query: string): Promise<{ reply: string; sources: EditorialSource[]; generated: boolean }> {
+      if (await assistantAvailable()) {
         try {
-          var res = await fetch(liveEndpoint, {
+          const response = await fetch("/api/legal-intelligence", {
             method: "POST",
+            signal: AbortSignal.timeout(14000),
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: query,
-              lang: cfg.lang,
-              history: history.slice(-8),
-              relevantArticles: refs.map(function (p) { return { title: p.title, url: p.url }; }),
-              userTurnCount: turns,
-            }),
+            body: JSON.stringify({ message: query, lang: cfg.lang, history }),
           });
-          if (res.ok) {
-            var data = await res.json();
-            if (data && data.reply) {
-              return {
-                reply: String(data.reply).replace(/\u00b7/g, ",").trim(),
-                sources: Array.isArray(data.sources) ? data.sources : [],
-              };
+          if (response.ok) {
+            const { reply, sources } = await response.json();
+            if (typeof reply === "string" && reply.trim()) {
+              return { reply, sources: Array.isArray(sources) ? sources : [], generated: true };
             }
           }
-        } catch (_) {}
+        } catch {}
       }
 
-      var key = (sessionStorage.getItem("rryp_ai_key") || "").trim();
-      var prov = sessionStorage.getItem("rryp_ai_provider") || "groq";
-      if (key && prov === "groq") {
-        try {
-          var gRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-            body: JSON.stringify({
-              model: "openai/gpt-oss-120b",
-              messages: [
-                { role: "system", content: "You are RRYP Legal Intelligence AI for RRYP Global. Reply strictly in locale '" + cfg.lang + "'. Never use middle dot." },
-                { role: "user", content: query },
-              ],
-              temperature: 0.35,
-              max_tokens: 700,
-            }),
-          });
-          if (gRes.ok) {
-            var gData = await gRes.json();
-            var txt = gData && gData.choices && gData.choices[0] && gData.choices[0].message && gData.choices[0].message.content;
-            if (txt) return { reply: String(txt).replace(/\u00b7/g, ",").trim(), sources: [] };
-          }
-        } catch (_) {}
-      }
-
-      return { reply: S.fallbackIntro + "\n\n" + S.fallbackFollowup, sources: [] };
+      const sources = await localSources(query);
+      return { reply: sources.length ? S.fallbackIntro : S.fallbackFollowup, sources, generated: false };
     }
 
-    async function handlePrompt(text) {
-      var clean = String(text || "").trim();
-      if (!clean) return;
+    async function handlePrompt(text: string) {
+      const clean = text.trim().slice(0, MAX_QUERY_LENGTH);
+      if (!clean || busy) return;
+      busy = true;
+      inputEl!.value = "";
+      submitBtn!.disabled = true;
       renderMessage("user", clean);
-      inputEl.value = "";
-      if (submitBtn) submitBtn.disabled = true;
+      const thinking = document.createElement("p");
+      thinking.className = "ai-msg--thinking";
+      thinking.textContent = S.thinking;
+      threadEl!.appendChild(thinking);
+      threadEl!.scrollTop = threadEl!.scrollHeight;
 
-      var thinking = document.createElement("div");
-      thinking.className = "ai-msg ai-msg--assistant ai-msg--thinking";
-      thinking.innerHTML = '<div class="ai-msg-role">RRYP Legal Intelligence AI</div><div class="ai-msg-body"><p>' + escapeHtml(S.thinking) + "</p></div>";
-      threadEl.appendChild(thinking);
-      threadEl.scrollTop = threadEl.scrollHeight;
-
-      var turns = history.filter(function (m) { return m.role === "user"; }).length + 1;
-      var refs = retrieveArticles(clean);
-      var route = detectRoute(clean);
-      var showBooking = shouldShowBooking(clean, turns, route);
-      if (route.id === "urgent") escalateHeaderToUrgent();
-
-      var aiResult = await callAi(clean, refs, turns);
-      var reply = aiResult.reply;
-      var mergedRefs = (aiResult.sources && aiResult.sources.length) ? aiResult.sources : refs;
-      thinking.remove();
-
-      history.push({ role: "user", text: clean });
-      history.push({ role: "assistant", text: reply });
-      renderMessage("assistant", reply, mergedRefs, showBooking ? route : null);
-      if (submitBtn) submitBtn.disabled = false;
-      inputEl.focus();
+      try {
+        const result = await callAi(clean);
+        if (modeBadge) {
+          modeBadge.textContent = result.generated ? S.modeLive : S.modeLocal;
+          modeBadge.classList.toggle("is-live", result.generated);
+        }
+        const route = detectRoute(clean);
+        if (result.generated) {
+          history.push({ role: "user", text: clean }, { role: "assistant", text: result.reply.slice(0, MAX_QUERY_LENGTH) });
+          if (history.length > 4) history.splice(0, history.length - 4);
+        }
+        thinking.remove();
+        renderMessage("assistant", result.reply, result.sources, shouldShowBooking(clean, route) ? route : undefined);
+      } finally {
+        thinking.remove();
+        busy = false;
+        submitBtn!.disabled = false;
+        inputEl!.focus();
+      }
     }
 
     formEl.addEventListener("submit", function (e) {
@@ -417,16 +313,19 @@ const aiConfig = JSON.stringify({
       handlePrompt(inputEl.value);
     });
 
-    document.querySelectorAll("[data-ai-prompt]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        handlePrompt(btn.getAttribute("data-ai-prompt") || btn.textContent || "");
+    submitBtn.disabled = false;
+    promptButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (busy) return;
+        inputEl.value = (button.dataset.aiPrompt || "").slice(0, MAX_QUERY_LENGTH);
+        inputEl.focus();
       });
     });
 
     // Prefill consulta cuando se llega desde un articulo, caso o especialidad (?ask=...)
     var askParam = new URLSearchParams(window.location.search).get("ask");
     if (askParam && inputEl) {
-      inputEl.value = askParam;
+      inputEl.value = askParam.slice(0, MAX_QUERY_LENGTH);
       inputEl.focus();
     }
   })();
