@@ -135,3 +135,15 @@ recibe importe y concepto. Tras cotejar importe y concepto con el extracto,
 registra el ingreso desde la consola privada D1:
 `UPDATE booking_payments SET received_at = unixepoch() WHERE replace(upper(booking_id), '-', '') = 'CONCEPTO' AND received_at IS NULL;`
 La conciliación y la confirmación de la cita son manuales.
+
+El calendario de la llamada inicial muestra los tramos publicados en D1. Para
+descontar también los compromisos de Gonzalo, configura GONZALO_CALENDAR_ID,
+GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REFRESH_TOKEN con acceso
+freeBusy autorizado por Gonzalo. La comprobación se repite al reservar.
+La reserva se registra en D1. La integración de disponibilidad es de lectura.
+
+Para tarjeta y Bizum aplica 0003.sql y configura REDSYS_MERCHANT,
+REDSYS_TERMINAL y REDSYS_SECRET. El entorno predeterminado es el de pruebas.
+Usa REDSYS_MODE=live únicamente con credenciales de producción y Bizum
+habilitado por la entidad. El banco debe poder alcanzar por HTTPS
+/api/booking-payment. La notificación bancaria firmada registra el ingreso.

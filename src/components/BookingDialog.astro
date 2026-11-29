@@ -21,11 +21,13 @@ const copy = english ? {
   <div class="booking-head"><button data-close type="button">{copy.close} ×</button>
   <h2 id="booking-title"></h2></div><div class="booking-body">
   <form>
+    <section data-days><h3></h3><div class="days"></div></section>
     <label data-slot>{copy.slot}<select name="startsAt"></select></label>
     <label>{copy.name}<input name="name" autocomplete="name" maxlength="160" required /></label>
     <label>{copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
     <label>{copy.language}<input name="language" maxlength="100" /></label>
-    <p data-method hidden>{english ? "Payment by bank transfer. Your appointment is confirmed separately." : "Pago por transferencia bancaria. El despacho confirmará la fecha de la consulta por separado."}</p>
+    <label data-method hidden>{english ? "Payment method" : "Forma de pago"}<select name="method"><option value="card">{english ? "Credit or debit card" : "Tarjeta de crédito o débito"}</option><option value="bizum">Bizum</option><option value="transfer">{english ? "Bank transfer" : "Transferencia bancaria"}</option></select></label>
+    <p hidden>{english ? "Payment by bank transfer. Your appointment is confirmed separately." : "Pago por transferencia bancaria. El despacho confirmará la fecha de la consulta por separado."}</p>
     <button class="btn btn--dark" type="submit">{copy.submit}</button>
   </form>
   <p role="status"></p>
@@ -33,6 +35,11 @@ const copy = english ? {
 </dialog>
 <style>
   dialog { width: min(37rem, 94vw); max-height: 90dvh; margin: auto; padding: 0; border: 0; background: #F7F4ED; color: #0E1211; font-family: var(--font-body); }
+  .days { display:grid; grid-template-columns:repeat(7,1fr); gap:.2rem; text-align:center; }
+  .days :global(strong) { grid-column:1/-1; margin:.6rem; font-family:var(--font-display); font-size:1.4rem; }
+  .days :global(button) { border:0; padding:.5rem; background:transparent; color:inherit; }
+  .days :global(button:disabled) { opacity:.3; }
+  .days :global([aria-pressed=true]) { color:white; background:#47202D; }
   dialog::backdrop { background: rgb(14 18 17 / .7); }
   .booking-head { background: #47202D; color: #F7F4ED; padding: 1.2rem clamp(1.25rem, 5vw, 2.5rem) 1.8rem; }
   h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: .8rem 0 0; }
@@ -49,7 +56,7 @@ const copy = english ? {
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#booking-dialog")!;
   const form = dialog.querySelector("form")!;
-  const select = dialog.querySelector("select")!;
+  const select = dialog.querySelector<HTMLSelectElement>("[name=startsAt]")!;
   const title = dialog.querySelector("h2")!;
   const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
   const status = dialog.querySelector("[role=status]")!;
@@ -64,8 +71,40 @@ const copy = english ? {
       const response = await fetch("/api/booking");
       if (!response.ok) throw new Error();
       const { slots } = await response.json();
-      const format = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "full", timeStyle: "short" });
-      for (const start of slots) select.add(new Option(format.format(start * 1000), start));
+      const days = dialog.querySelector<HTMLElement>(".days")!;
+      days.replaceChildren();
+      const dates: Date[] = slots.map((t:number) => new Date(t * 1000));
+      const months = [...new Set(dates.map(d => new Date(d.getFullYear(),d.getMonth(),1).getTime()))];
+      const locale = document.documentElement.lang;
+      function showDay(date: Date) {
+        select.replaceChildren();
+        for (const d of dates.filter(d => d.toDateString() === date.toDateString())) {
+          select.add(new Option(d.toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"}), String(d.getTime()/1000)));
+        }
+      }
+      for (const month of months) {
+        const first = new Date(month);
+        const heading = document.createElement("strong");
+        heading.textContent = first.toLocaleDateString(locale,{month:"long", year:"numeric"});
+        days.append(heading);
+        for(let i=0;i<7;i++){
+          const day = document.createElement("small");
+          day.textContent = new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:"short"});
+          days.append(day);
+        }
+        const count = new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+        for (let n=1;n<=count;n++){
+          const date = new Date(first.getFullYear(),first.getMonth(),n);
+          const button = document.createElement("button");
+          button.type="button"; button.textContent=String(n);
+          if(n===1) button.style.gridColumnStart=String((date.getDay()+6)%7+1);
+          button.disabled=!dates.some(d=>d.toDateString()===date.toDateString());
+          button.setAttribute("aria-label",date.toLocaleDateString(locale,{dateStyle:"full"}));
+          button.onclick=()=>{ days.querySelector("[aria-pressed=true]")?.removeAttribute("aria-pressed"); button.setAttribute("aria-pressed","true"); showDay(date); };
+          days.append(button);
+        }
+      }
+      days.querySelector<HTMLButtonElement>("button:enabled")?.click();
       submit.disabled = !slots.length;
       if (!slots.length) status.textContent = copy.unavailable;
     } catch {
@@ -82,6 +121,7 @@ const copy = english ? {
     form.hidden = false;
     form.querySelector<HTMLElement>("[data-method]")!.hidden = kind === "initial";
     form.reset();
+    dialog.querySelector<HTMLElement>("[data-days]")!.hidden = kind !== "initial";
     select.required = kind === "initial";
     select.closest("label")!.hidden = !select.required;
     submit.disabled = false;
@@ -110,7 +150,16 @@ const copy = english ? {
       }
       if (!response.ok) throw new Error();
       status.textContent = (kind === "initial" ? copy.confirm : copy.request) + " " + id;
-      const { payment } = await response.json();
+      const { payment, checkout, gateway, fields: bankFields } = await response.json();
+      if (gateway && bankFields) {
+        const bank = document.createElement("form");
+        bank.method="post"; bank.action=gateway;
+        for (const [name,value] of Object.entries(bankFields)) {
+          const input=document.createElement("input"); input.type="hidden"; input.name=name; input.value=String(value); bank.append(input);
+        }
+        document.body.append(bank); bank.submit(); return;
+      }
+      if (checkout) { location.assign(checkout); return; }
       if (payment) {
         const english = dialog.lang === "en";
         status.textContent = [
