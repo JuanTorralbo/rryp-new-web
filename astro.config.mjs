@@ -2,9 +2,10 @@ import { defineConfig } from "astro/config";
 import sitemap from "./scripts/sitemap.mjs";
 import fontPreloads from "./scripts/font-preloads.mjs";
 import searchIndex from "./scripts/search-index.mjs";
+import rtlNumbers from "./scripts/rtl-numbers.mjs";
 
 export default defineConfig({
-  integrations: [fontPreloads(), searchIndex(), sitemap()],
+  integrations: [fontPreloads(), rtlNumbers(), searchIndex(), sitemap()],
   site: "https://rrypglobal.com",
   trailingSlash: "always",
   compressHTML: true,

@@ -4357,3 +4357,9 @@ html.cc-pending #rryp-cookie-dialog[hidden] {
   .consult-popover[hidden] { opacity: 0; translate: 0 -4px; }
   @starting-style { .consult-popover:not([hidden]) { opacity: 0; translate: 0 -4px; } }
 }
+
+/* Árabe: teléfonos y enlaces de contacto siempre de izquierda a derecha */
+[dir="rtl"] a[href^="tel:"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
