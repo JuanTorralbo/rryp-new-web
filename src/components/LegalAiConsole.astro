@@ -1,14 +1,17 @@
 ---
 import "../styles/ai-console.css";
 import { FIRM } from "../data/firm";
-import { getDictionary, type Locale } from "../i18n";
+import { getAssistantCopy } from "../i18n/assistant-copy";
+import type { AssistantLocale } from "../i18n/assistant-locales";
 
 export interface Props {
-  lang: Locale;
+  lang: AssistantLocale;
+  embedded?: boolean;
 }
 
-const { lang } = Astro.props;
-const t = getDictionary(lang);
+const { lang, embedded = false } = Astro.props;
+const t = getAssistantCopy(lang);
+const Heading = embedded ? "h2" : "h1";
 
 const aiConfig = JSON.stringify({
   lang,
@@ -17,6 +20,7 @@ const aiConfig = JSON.stringify({
     modeLive: t.aiModeLive,
     modeLocal: t.aiModeLocal,
     userRole: t.aiUserRole,
+    assistantRole: t.aiTitle,
     thinking: t.aiThinking,
     citationsLabel: t.aiCitationsLabel,
     fallbackIntro: t.aiFallbackIntro,
@@ -62,7 +66,7 @@ const aiConfig = JSON.stringify({
     <div class="ai-console">
       <div class="ai-console-header">
         <div class="ai-console-title-wrap">
-          <h1 class="ai-console-title" id="ai-console-title">{t.aiTitle}</h1>
+          <Heading class="ai-console-title" id="ai-console-title">{t.aiTitle}</Heading>
           <span class="ai-mode-badge" id="ai-mode-badge">{t.aiModeLocal}</span>
         </div>
       </div>
@@ -86,7 +90,7 @@ const aiConfig = JSON.stringify({
 
       <div class="ai-chat-thread" id="ai-chat-thread" role="log" aria-label={t.aiTitle}>
         <div class="ai-msg ai-msg--assistant">
-          <div class="ai-msg-role">RRYP Legal Intelligence AI</div>
+          <div class="ai-msg-role">{t.aiTitle}</div>
           <div class="ai-msg-body">
             <p>{t.aiWelcome1}</p>
             <p>{t.aiWelcome2}</p>
@@ -99,6 +103,7 @@ const aiConfig = JSON.stringify({
           type="text"
           id="ai-chat-input"
           class="ai-chat-input"
+          dir="auto"
           placeholder={t.aiInputPlaceholder}
           aria-label={t.ariaAiInput}
           aria-describedby="ai-privacy-note"
@@ -126,7 +131,7 @@ const aiConfig = JSON.stringify({
     const history: { role: "user" | "assistant"; text: string }[] = [];
     let documentIndex: Promise<EditorialSource[]> | undefined;
     let busy = false;
-    let live = false;
+    let statusReady: Promise<boolean> | undefined;
 
     const threadEl = document.getElementById("ai-chat-thread");
     const formEl = document.getElementById("ai-chat-form");
@@ -136,16 +141,19 @@ const aiConfig = JSON.stringify({
     const promptButtons = document.querySelectorAll<HTMLButtonElement>("[data-ai-prompt]");
     if (!threadEl || !formEl || !inputEl || !submitBtn) return;
 
-    const statusReady = fetch("/api/legal-intelligence/status", { signal: AbortSignal.timeout(2500) })
-      .then((response) => response.ok ? response.json() : null)
-      .then((status) => {
-        live = status?.connected === true;
-        if (live && modeBadge) {
-          modeBadge.textContent = S.modeLive;
-          modeBadge.classList.add("is-live");
-        }
-      })
-      .catch(() => {});
+    function assistantAvailable() {
+      statusReady ??= fetch("/api/legal-intelligence/status", { signal: AbortSignal.timeout(2500) })
+        .then((response) => {
+          if (!response.ok) throw new Error("Status unavailable");
+          return response.json();
+        })
+        .then((status) => status?.connected === true)
+        .catch(() => {
+          statusReady = undefined;
+          return false;
+        });
+      return statusReady;
+    }
 
     async function localSources(query: string) {
       documentIndex ??= fetch(cfg.indexUrl)
@@ -176,16 +184,16 @@ const aiConfig = JSON.stringify({
     function normalize(str: string) {
       return String(str || "")
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        .normalize("NFKD")
+        .replace(/\p{Mark}/gu, "");
     }
 
     function detectRoute(query: string): BookingRoute {
       var q = normalize(query);
-      if (/(lo necesito ya|necesito ya|ya mismo|ahora mismo|hoy mismo|para hoy|cuanto antes|no puede esperar|sin espera|inmediat|asap|right now|immediately|urgente|urgencia|urgent|dringend|sofort|срочно|немедленно|紧急|马上|立刻|inminente|sustraccion|abduction|entfuhrung|похищ|带离|secuestro|emergencia)/.test(q)) {
+      if (/(lo necesito ya|necesito ya|ya mismo|ahora mismo|hoy mismo|para hoy|cuanto antes|no puede esperar|sin espera|inmediat|asap|right now|immediately|urgente|urgencia|urgent|dringend|sofort|срочно|немедленно|紧急|马上|立刻|inminente|sustraccion|abduction|entfuhrung|похищ|带离|secuestro|emergencia|عاجل|مهلة وشيكة|فورا|enlevement d.enfant)/.test(q)) {
         return S.routes.urgent;
       }
-      if (/(divorcio|divorce|scheidung|развод|离婚|custodia|custody|sorgerecht|опек|监护|herencia|estate|erbfall|наслед|继承|sucesion|testamento|patrimonio|wealth|vermogen|капитал|财富|ganancial|cripto|crypto|empresa|company|unternehmen|компани|企业|socio|inversor|investor|contrato|contract|vertrag|контракт|合同|demanda|litigio|litigation|prozess|спор|诉讼|exequatur|sentencia|competencia|jurisdiccion|jurisdiction|管辖|reconducir|construir)/.test(q)) {
+      if (/(divorcio|divorce|scheidung|развод|离婚|custodia|custody|sorgerecht|опек|监护|herencia|estate|erbfall|наслед|继承|sucesion|testamento|patrimonio|wealth|vermogen|капитал|财富|ganancial|cripto|crypto|empresa|company|unternehmen|компани|企业|socio|inversor|investor|contrato|contract|vertrag|контракт|合同|demanda|litigio|litigation|prozess|спор|诉讼|exequatur|sentencia|competencia|jurisdiccion|jurisdiction|管辖|reconducir|construir|succession|garde d.un enfant|contrat|طلاق|حضانة|ميراث|تركة|عقد|نزاع)/.test(q)) {
         return S.routes.legal;
       }
       return S.routes.initial;
@@ -193,7 +201,7 @@ const aiConfig = JSON.stringify({
 
     function shouldShowBooking(query: string, route: BookingRoute) {
       var q = normalize(query);
-      if (/(\bcita\b|agendar|reservar|precio|tarifa|honorario|cuanto cuesta|book|appointment|fee|price|termin|kosten|preis|запис|стоимост|预约|费用|价格)/.test(q)) {
+      if (/(\bcita\b|agendar|reservar|precio|tarifa|honorario|cuanto cuesta|book|appointment|fee|price|termin|kosten|preis|запис|стоимост|预约|费用|价格|rendez-vous|honoraires|combien|tarif|احجز|حجز|التكلفة|الرسوم|كم يكلف)/.test(q)) {
         return true;
       }
       return route.id === "urgent";
@@ -210,13 +218,16 @@ const aiConfig = JSON.stringify({
         .join("");
 
       if (role === "assistant" && refs && refs.length) {
-        html += '<div class="ai-citations"><p class="ai-citations-label">' + escapeHtml(S.citationsLabel) + '</p><ul class="ai-citations-list">';
-        refs.forEach(function (p) {
-          if (!/^\/(?:[a-z]{2})\/(?:legal-intelligence|casos|especialidades)\//.test(p.url)) return;
-          const label = p.lang === cfg.lang ? "" : " (" + escapeHtml(p.lang.toUpperCase()) + ")";
-          html += '<li><a href="' + escapeHtml(p.url) + '" lang="' + escapeHtml(p.lang) + '" hreflang="' + escapeHtml(p.lang) + '">' + escapeHtml(p.title) + label + "</a></li>";
+        html += '<div class="ai-citations"><p class="ai-citations-label">' + escapeHtml(S.citationsLabel) + '</p><ol class="ai-citations-list">';
+        refs.forEach((source) => {
+          if (source.lang !== cfg.lang && source.lang !== "es") return;
+          if (typeof source.url !== "string" || !source.url.startsWith(`/${source.lang}/`) || source.url.includes("\\")) return;
+          const href = new URL(source.url, location.origin);
+          if (href.origin !== location.origin || !href.pathname.startsWith(`/${source.lang}/`)) return;
+          const label = source.lang === cfg.lang ? "" : " (" + escapeHtml(source.lang.toUpperCase()) + ")";
+          html += '<li><a href="' + escapeHtml(href.pathname) + '" lang="' + escapeHtml(source.lang) + '" hreflang="' + escapeHtml(source.lang) + '">' + escapeHtml(source.title) + label + "</a></li>";
         });
-        html += "</ul></div>";
+        html += "</ol></div>";
       }
 
       if (role === "assistant" && route) {
@@ -233,8 +244,8 @@ const aiConfig = JSON.stringify({
 
       wrap.innerHTML =
         '<div class="ai-msg-role">' +
-        (role === "user" ? escapeHtml(S.userRole) : "RRYP Legal Intelligence AI") +
-        '</div><div class="ai-msg-body">' +
+        escapeHtml(role === "user" ? S.userRole : S.assistantRole) +
+        '</div><div class="ai-msg-body" dir="auto">' +
         html +
         "</div>";
       threadEl!.appendChild(wrap);
@@ -242,8 +253,7 @@ const aiConfig = JSON.stringify({
     }
 
     async function callAi(query: string): Promise<{ reply: string; sources: EditorialSource[]; generated: boolean }> {
-      await statusReady;
-      if (live) {
+      if (await assistantAvailable()) {
         try {
           const response = await fetch("/api/legal-intelligence", {
             method: "POST",
@@ -279,6 +289,10 @@ const aiConfig = JSON.stringify({
 
       try {
         const result = await callAi(clean);
+        if (modeBadge) {
+          modeBadge.textContent = result.generated ? S.modeLive : S.modeLocal;
+          modeBadge.classList.toggle("is-live", result.generated);
+        }
         const route = detectRoute(clean);
         if (result.generated) {
           history.push({ role: "user", text: clean }, { role: "assistant", text: result.reply.slice(0, MAX_QUERY_LENGTH) });

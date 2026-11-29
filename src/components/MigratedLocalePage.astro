@@ -4,6 +4,7 @@ import "../styles/editorial-doc.css";
 import "../styles/migrated-locales.css";
 import ResponsivePhoto from "./ResponsivePhoto.astro";
 import ContactIntake from "./ContactIntake.astro";
+import LegalAiConsole from "./LegalAiConsole.astro";
 import { FIRM } from "../data/firm";
 import { getEditorialMetadata, ORGANIZATION_ID } from "../data/editorial";
 import { migratedLanguageLinks, migratedRoute, type MigratedPage } from "../data/localized-routes";
@@ -28,14 +29,14 @@ const copy = rtl ? {
   main: "التنقل الرئيسي", languages: "اللغة", skip: "انتقل إلى المحتوى", family: "الأسرة", wealth: "الميراث والأموال", business: "الأعمال والنزاعات", penal: "القانون الجنائي والتسليم",
   about: "المكتب", contact: "اتصل بنا", legal: "التحليلات القانونية", cases: "قضايا مختارة", topics: "الموضوعات", articles: "المقالات", practice: "مجالات الممارسة", offices: "مكاتبنا في إسبانيا",
   hours: "نتواصل بالإسبانية والإنجليزية", welcome: "الخطوة الأولى", initial: "مكالمة أولية مجانية (15 دقيقة)", booking: "استشارة قانونية (350 €)", urgent: "استشارة عاجلة (500 €)",
-  search: "ابحث في المقالات", allArticles: "جميع المقالات", noResults: "لم نجد مقالات مطابقة.", send: "أرسل استفسارك",
+  ask: "اسأل المساعد عن هذا الموضوع", assistant: "المساعد القانوني", search: "ابحث في المقالات", allArticles: "جميع المقالات", noResults: "لم نجد مقالات مطابقة.", send: "أرسل استفسارك",
   phone: "الهاتف", mail: "البريد الإلكتروني", legalNotice: "الإشعار القانوني", privacy: "الخصوصية", terms: "شروط التعاقد", cookies: "ملفات تعريف الارتباط",
   imageAlt: "قاعة اجتماعات في مكتب RRYP Global في قرطبة", inSpanish: "النص الإسباني", more: "موارد ذات صلة",
 } : {
   main: "Navigation principale", languages: "Langue", skip: "Aller au contenu", family: "Famille", wealth: "Patrimoine", business: "Affaires et litiges", penal: "Droit pénal et extradition",
   about: "Le cabinet", contact: "Contact", legal: "Analyses juridiques", cases: "Affaires représentatives", topics: "Thèmes", articles: "Publications", practice: "Domaines d’intervention", offices: "Nos bureaux en Espagne",
   hours: "Consultations en espagnol et en anglais", welcome: "Premier contact", initial: "Appel initial gratuit (15 min)", booking: "Consultation juridique (350 €)", urgent: "Consultation urgente (500 €)",
-  search: "Rechercher dans les articles", allArticles: "Toutes les publications", noResults: "Aucune publication ne correspond à la recherche.", send: "Envoyer une demande",
+  ask: "Interroger l’assistant sur ce sujet", assistant: "Assistant juridique", search: "Rechercher dans les articles", allArticles: "Toutes les publications", noResults: "Aucune publication ne correspond à la recherche.", send: "Envoyer une demande",
   phone: "Téléphone", mail: "E-mail", legalNotice: "Mentions légales", privacy: "Confidentialité", terms: "Conditions générales", cookies: "Cookies",
   imageAlt: "Salle de réunion du cabinet RRYP Global à Cordoue", inSpanish: "Version espagnole", more: "Ressources associées",
 };
@@ -85,6 +86,7 @@ const allPages = (rtl ? arabicPages : frenchPages) as MigratedPage[];
 const visibleArticles = archive ? allPages.filter(({ kind, wp }) => kind === "post" && wp !== "/blog-de-rryp-global/") : [];
 const sections = topicIndex ? allPages.filter(({ kind }) => kind === "category") : [];
 const description = page.description || page.heading;
+const assistantHref = link("/es/legal-intelligence/");
 const schema = {
   "@context": "https://schema.org",
   "@type": article ? "BlogPosting" : "WebPage",
@@ -148,6 +150,8 @@ const schema = {
             <h1>{page.heading}</h1>
             {page.description && <p class="migrated-lead">{page.description}</p>}
             {localizedDate && <p class="migrated-byline"><time datetime={article?.published}>{localizedDate}</time> <bdi>{page.author}</bdi></p>}
+            {article && <a class="btn btn--outline-dark btn--compact" href={`${assistantHref}?ask=${encodeURIComponent(page.heading)}#asistente-ia`}>{copy.ask}</a>}
+            {topicIndex && <a class="btn btn--outline-dark btn--compact" href="#asistente-ia">{copy.assistant}</a>}
             {home && <div class="migrated-actions">
               <a class="btn btn--lime" href={link("/es/contacto/")}>{copy.contact}</a>
               <a class="btn btn--outline-dark" href="#practices">{copy.practice}</a>
@@ -174,6 +178,8 @@ const schema = {
       ) : (
         page.html && !archive && !contact && <section class="migrated-section"><div class="container"><div class="doc-prose migrated-prose" set:html={page.html} /></div></section>
       )}
+
+      {topicIndex && <LegalAiConsole lang={lang} embedded />}
 
       {archive && (
         <section class="migrated-section">

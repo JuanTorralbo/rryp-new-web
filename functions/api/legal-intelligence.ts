@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from "../../src/i18n/config";
+import { ASSISTANT_LOCALES, type AssistantLocale } from "../../src/i18n/assistant-locales";
 import { MAX_QUERY_LENGTH, rankDocuments, spanishSearchTerms, type EditorialSource } from "../../src/lib/document-search";
 
 interface Env {
@@ -8,19 +8,19 @@ interface Env {
 
 type ChatTurn = { role: "user" | "assistant"; text: string };
 
-const languageNames: Record<Locale, string> = {
-  es: "Spanish", en: "English", de: "German", pt: "Portuguese", ru: "Russian", zh: "Simplified Chinese",
+const languageNames: Record<AssistantLocale, string> = {
+  es: "Spanish", en: "English", de: "German", pt: "Portuguese", ru: "Russian", zh: "Simplified Chinese", fr: "French", ar: "Arabic",
 };
 const model = "openai/gpt-oss-120b";
-const indexes = new Map<Locale, Promise<EditorialSource[]>>();
+const indexes = new Map<AssistantLocale, Promise<EditorialSource[]>>();
 
 const instruction = `Eres el asistente informativo de RRYP Global, un despacho en España.
 Da orientación general y distingue qué depende del país, de los hechos o de la revisión de un abogado.
-Usa las referencias proporcionadas para fundamentar lo que expliques. Si no bastan, di qué falta.
+Usa las referencias proporcionadas para fundamentar lo que expliques. Si usas una referencia, indícala con su número entre corchetes. Si no bastan, di qué falta.
 No inventes leyes, plazos, enlaces, resultados ni servicios. No prometas representar al usuario.
 No solicites datos personales, expedientes ni documentos. Pregunta solo por países o circunstancias generales si son relevantes.
 La firma atiende en español e inglés, con sedes en Madrid, Málaga y Córdoba.
-La llamada inicial de 15 minutos es gratuita y sirve para comprobar el encaje. La consulta jurídica cuesta 350 EUR IVA incluido y la atención urgente 500 EUR.
+La llamada inicial de 15 minutos es gratuita y sirve para comprobar el encaje. La consulta jurídica ordinaria cuesta 350 EUR y la urgente 500 EUR, impuestos incluidos. Ambas duran de 45 a 60 minutos.
 Si se menciona un plazo inmediato, indica que hace falta valoración profesional a tiempo. No calcules el plazo.
 Escribe de forma concisa y en el idioma solicitado. Evita el punto intermedio.`;
 
@@ -28,7 +28,7 @@ function json(body: object, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function loadIndex(request: Request, env: Env, lang: Locale): Promise<EditorialSource[]> {
+function loadIndex(request: Request, env: Env, lang: AssistantLocale): Promise<EditorialSource[]> {
   const cached = indexes.get(lang);
   if (cached) return cached;
   const url = new URL(`/data/rag-${lang}.json`, request.url);
@@ -71,12 +71,16 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const query = typeof message === "string" ? message.trim() : "";
   if (!query || query.length > MAX_QUERY_LENGTH) return json({ error: "Invalid question" }, 400);
 
-  const lang = LOCALES.find((locale) => locale === requestedLanguage) ?? "es";
+  const lang = ASSISTANT_LOCALES.find((locale) => locale === requestedLanguage) ?? "es";
   const history = Array.isArray(sentHistory) ? sentHistory.slice(-4).filter(isTurn) : [];
-  const context = [...history.filter(({ role }) => role === "user").slice(-1).map(({ text }) => text.slice(0, 500)), query].join("\n");
-  let sources = rankDocuments(context, await loadIndex(request, env, lang), 4);
+  const previousQuery = history.findLast(({ role }) => role === "user")?.text.slice(0, 500);
+  const documents = await loadIndex(request, env, lang);
+  let sources = rankDocuments(query, documents, 4);
+  if (!sources.length && previousQuery) sources = rankDocuments(previousQuery, documents, 4);
   if (!sources.length && lang !== "es") {
-    sources = rankDocuments(spanishSearchTerms(context), await loadIndex(request, env, "es"), 4);
+    const spanishDocuments = await loadIndex(request, env, "es");
+    sources = rankDocuments(spanishSearchTerms(query), spanishDocuments, 4);
+    if (!sources.length && previousQuery) sources = rankDocuments(spanishSearchTerms(previousQuery), spanishDocuments, 4);
   }
   const references = sources.map(({ title, excerpt }, index) =>
     `[${index + 1}] ${title}: ${excerpt?.slice(0, 450) ?? ""}`,

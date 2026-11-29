@@ -198,11 +198,11 @@ for (const [source, destination] of redirects) {
   if (!source.includes("*") && targetExists(source)) redirectIssues.push(`${source}: shadows a built page`);
 }
 
-const locales = ["es", "en", "de", "pt", "ru", "zh"];
+const nativeLocales = ["es", "en", "de", "pt", "ru", "zh"];
 const missingSearchJson = [];
 const editorialIndexIssues = [];
-for (const locale of locales) {
-  if (!fs.existsSync(path.join(DIST, "data", `search-${locale}.json`))) missingSearchJson.push(locale);
+for (const locale of [...nativeLocales, "fr", "ar"]) {
+  if (nativeLocales.includes(locale) && !fs.existsSync(path.join(DIST, "data", `search-${locale}.json`))) missingSearchJson.push(locale);
   const dataPath = path.join(DIST, "data", `rag-${locale}.json`);
   if (!fs.existsSync(dataPath)) {
     editorialIndexIssues.push(`Missing rag-${locale}.json`);

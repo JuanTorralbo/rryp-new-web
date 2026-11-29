@@ -11,7 +11,9 @@ const stopWords = new Set(
    "what how who when where which for from the and can could should would about with have a an at to in of " +
    "was wie wer wann wo welche welcher und oder der die das ein eine mit von fur ist im zu " +
    "qual quais quem onde porque para que uma um em nao dos das sobre " +
-   "что как кто когда где какие для или при про это можно можете мой мои мне").split(" "),
+   "что как кто когда где какие для или при про это можно можете мой мои мне " +
+   "dans avec pour quel quelle quelles quels quoi est les des aux par une sur entre peut pouvez comment quand voici " +
+   "كيف ماذا متى اين الذي التي يمكن يجوز اذا هذا هذه عند على الى عن بين مع هل").split(" "),
 );
 
 const spanishEquivalents: Record<string, string> = {
@@ -22,6 +24,10 @@ const spanishEquivalents: Record<string, string> = {
   extradition: "extradicion", auslieferung: "extradicion", extradicao: "extradicion", экстрадиция: "extradicion", 引渡: "extradicion",
   contract: "contrato", vertrag: "contrato", контракт: "contrato", 合同: "contrato",
   insolvency: "insolvencia concurso", insolvenz: "insolvencia", банкротство: "insolvencia", 破产: "insolvencia",
+  garde: "custodia", succession: "herencia sucesiones", enlevement: "sustraccion menores",
+  contrat: "contrato", litige: "litigio", insolvabilite: "insolvencia",
+  طلاق: "divorcio", الطلاق: "divorcio", حضانة: "custodia", الحضانة: "custodia",
+  ميراث: "herencia", الميراث: "herencia", تركة: "herencia", عقد: "contrato", العقد: "contrato", تسليم: "extradicion",
 };
 
 let chinese: Intl.Segmenter | undefined;

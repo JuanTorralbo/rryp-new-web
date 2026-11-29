@@ -164,12 +164,17 @@
 }
 
 .ai-citations-list {
-  list-style: none;
+  list-style: decimal;
   margin: 0;
   padding: 0;
+  padding-inline-start: 1.6em;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.ai-citations-list li::marker {
+  color: var(--rryp-gold);
 }
 
 .ai-citations-list a {
