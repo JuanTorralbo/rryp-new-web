@@ -147,6 +147,10 @@ const schema = {
     <meta property="og:url" content={canonical} />
     {!rtl && <meta property="og:locale" content="fr_FR" />}
     <meta property="og:image" content={`${FIRM.siteUrl}/assets/og-rryp-global.png`} />
+    {/* Las tres fuentes que estas páginas pintan siempre: precargadas no cuentan como bloqueantes del primer pintado. */}
+    <link rel="preload" href="/assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
   </head>
   <body class="migrated-locale">
