@@ -1,0 +1,268 @@
+---
+import "../styles/global.css";
+import "../styles/editorial-doc.css";
+import "../styles/migrated-locales.css";
+import ResponsivePhoto from "./ResponsivePhoto.astro";
+import ContactIntake from "./ContactIntake.astro";
+import { FIRM } from "../data/firm";
+import { getEditorialMetadata, ORGANIZATION_ID } from "../data/editorial";
+import { migratedLanguageLinks, migratedRoute, type MigratedPage } from "../data/localized-routes";
+import frenchPages from "../data/locale-migration/fr.json";
+import arabicPages from "../data/locale-migration/ar.json";
+import { LOCALES, LOCALE_LABELS, localizedPath } from "../i18n/config";
+
+interface Props { page: MigratedPage }
+
+const { page } = Astro.props;
+const { lang, es } = page;
+const rtl = lang === "ar";
+const ownHome = `/${lang}/`;
+const canonical = `${FIRM.siteUrl}${page.path}`;
+const article = page.kind === "post" ? getEditorialMetadata(page.wp.slice(1, -1)) : undefined;
+const localizedDate = article ? new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.published)) : undefined;
+const archive = page.wp === "/rryp-legal-intelligence/" || page.wp === "/blog-de-rryp-global/";
+const topicIndex = page.wp === "/rryp-legal-intelligence/";
+const home = es === "/";
+const contact = es === "/es/contacto/";
+const copy = rtl ? {
+  main: "التنقل الرئيسي", languages: "اللغة", skip: "انتقل إلى المحتوى", family: "الأسرة", wealth: "الميراث والأموال", business: "الأعمال والنزاعات", penal: "القانون الجنائي والتسليم",
+  about: "المكتب", contact: "اتصل بنا", legal: "التحليلات القانونية", cases: "قضايا مختارة", topics: "الموضوعات", articles: "المقالات", practice: "مجالات الممارسة", offices: "مكاتبنا في إسبانيا",
+  hours: "نتواصل بالإسبانية والإنجليزية", welcome: "الخطوة الأولى", initial: "مكالمة أولية مجانية (15 دقيقة)", booking: "استشارة قانونية (350 €)", urgent: "استشارة عاجلة (500 €)",
+  search: "ابحث في المقالات", allArticles: "جميع المقالات", noResults: "لم نجد مقالات مطابقة.", send: "أرسل استفسارك",
+  phone: "الهاتف", mail: "البريد الإلكتروني", legalNotice: "الإشعار القانوني", privacy: "الخصوصية", terms: "شروط التعاقد", cookies: "ملفات تعريف الارتباط",
+  imageAlt: "قاعة اجتماعات في مكتب RRYP Global في قرطبة", inSpanish: "النص الإسباني", more: "موارد ذات صلة",
+} : {
+  main: "Navigation principale", languages: "Langue", skip: "Aller au contenu", family: "Famille", wealth: "Patrimoine", business: "Affaires et litiges", penal: "Droit pénal et extradition",
+  about: "Le cabinet", contact: "Contact", legal: "Analyses juridiques", cases: "Affaires représentatives", topics: "Thèmes", articles: "Publications", practice: "Domaines d’intervention", offices: "Nos bureaux en Espagne",
+  hours: "Consultations en espagnol et en anglais", welcome: "Premier contact", initial: "Appel initial gratuit (15 min)", booking: "Consultation juridique (350 €)", urgent: "Consultation urgente (500 €)",
+  search: "Rechercher dans les articles", allArticles: "Toutes les publications", noResults: "Aucune publication ne correspond à la recherche.", send: "Envoyer une demande",
+  phone: "Téléphone", mail: "E-mail", legalNotice: "Mentions légales", privacy: "Confidentialité", terms: "Conditions générales", cookies: "Cookies",
+  imageAlt: "Salle de réunion du cabinet RRYP Global à Cordoue", inSpanish: "Version espagnole", more: "Ressources associées",
+};
+const link = (spanish: string) => migratedRoute(lang, spanish) ?? spanish;
+const practices = [
+  { label: copy.family, href: link("/es/private-clients/") },
+  { label: copy.wealth, href: link("/es/private-wealth/") },
+  { label: copy.business, href: link("/es/business-disputes/") },
+  { label: copy.penal, href: link("/es/penal-economico-extradicion/") },
+];
+const navigation = [
+  ...practices.slice(0, 3),
+  { label: copy.legal, href: link("/es/legal-intelligence/") },
+  { label: copy.about, href: link("/es/la-firma/") },
+  { label: copy.contact, href: link("/es/contacto/") },
+];
+const legalLinks = [
+  { label: copy.legalNotice, href: link("/es/legal/aviso-legal/") },
+  { label: copy.privacy, href: link("/es/legal/privacidad/") },
+  { label: copy.terms, href: link("/es/legal/condiciones/") },
+  { label: copy.cookies, href: link("/es/legal/cookies/") },
+];
+const consentHref = link("/es/legal/privacidad/");
+const form = rtl ? {
+  formName: "الاسم", formEmail: "البريد الإلكتروني", formPhone: "الهاتف", formCountry: "البلد", formMessage: "الرسالة",
+  formConsentHtml: `قرأت <a href="${consentHref}">سياسة الخصوصية</a> وأوافق عليها.`,
+  formSubmit: "إرسال الاستفسار", formError: "يرجى إكمال الحقول المطلوبة والموافقة على سياسة الخصوصية.",
+  formEmailInvalid: "يرجى إدخال عنوان بريد إلكتروني صالح.", formSuccess: "وصلنا استفسارك.",
+  formDirectSendNote: "تعذر إرسال النموذج. يمكنك إرسال رسالتك بالبريد الإلكتروني أو التواصل معنا عبر واتساب.",
+  formSendEmailBtn: "أرسل بريداً إلكترونياً", formSendWaBtn: "واتساب",
+} : {
+  formName: "Nom", formEmail: "E-mail", formPhone: "Téléphone", formCountry: "Pays", formMessage: "Message",
+  formConsentHtml: `J’ai lu et j’accepte la <a href="${consentHref}">politique de confidentialité</a>.`,
+  formSubmit: "Envoyer la demande", formError: "Remplissez les champs obligatoires et acceptez la politique de confidentialité.",
+  formEmailInvalid: "Saisissez une adresse e-mail valide.", formSuccess: "Nous avons bien reçu votre demande.",
+  formDirectSendNote: "L’envoi du formulaire a échoué. Vous pouvez envoyer votre message par e-mail ou nous contacter sur WhatsApp.",
+  formSendEmailBtn: "Envoyer par e-mail", formSendWaBtn: "WhatsApp",
+};
+const languages = [
+  ...LOCALES.map((locale) => ({
+    locale, native: LOCALE_LABELS[locale].native,
+    href: locale === "es" ? es : localizedPath(locale),
+  })),
+  ...migratedLanguageLinks(es),
+];
+const allPages = (rtl ? arabicPages : frenchPages) as MigratedPage[];
+const visibleArticles = archive ? allPages.filter(({ kind, wp }) => kind === "post" && wp !== "/blog-de-rryp-global/") : [];
+const sections = topicIndex ? allPages.filter(({ kind }) => kind === "category") : [];
+const description = page.description || page.heading;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": article ? "BlogPosting" : "WebPage",
+  "@id": `${canonical}#${article ? "article" : "webpage"}`,
+  url: canonical,
+  name: page.heading,
+  description,
+  inLanguage: lang,
+  ...(article ? {
+    headline: page.heading,
+    datePublished: article.published,
+    publisher: { "@type": "Organization", "@id": ORGANIZATION_ID, name: FIRM.brand, url: `${FIRM.siteUrl}/` },
+    author: page.author === FIRM.brand ? { "@id": ORGANIZATION_ID } : { "@type": "Person", name: page.author },
+    translationOfWork: { "@id": `${FIRM.siteUrl}${es}#article` },
+  } : {}),
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={rtl ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{page.title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0E1211" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/assets/logos/favicon.png" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {!rtl && <meta property="og:locale" content="fr_FR" />}
+    <meta property="og:image" content={`${FIRM.siteUrl}/assets/og-rryp-global.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
+  </head>
+  <body class="migrated-locale">
+    <a href="#content" class="skip-link">{copy.skip}</a>
+    <header class="migrated-header">
+      <div class="container migrated-header-inner">
+        <a href={ownHome} aria-label="RRYP Global">
+          <img src="/assets/logos/rryp-logo-gold-320w.webp" alt="RRYP Global" width="110" height="40" />
+        </a>
+        <nav class="migrated-nav" aria-label={copy.main}>
+          {navigation.map(({ href, label }) => <a href={href} aria-current={href === page.path ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <details class="migrated-switcher">
+          <summary>{copy.languages}</summary>
+          <ul>
+            {languages.map(({ href, locale, native }) => <li><a href={href} data-migrated-language={locale} hreflang={locale} lang={locale} aria-current={locale === lang ? "page" : undefined}>{native}</a></li>)}
+          </ul>
+        </details>
+      </div>
+    </header>
+    <main id="content">
+      <section class="migrated-hero">
+        <div class:list={["container", { "migrated-hero-grid": home }]}>
+          <div>
+            <p class="eyebrow">RRYP Global</p>
+            <h1>{page.heading}</h1>
+            {page.description && <p class="migrated-lead">{page.description}</p>}
+            {localizedDate && <p class="migrated-byline"><time datetime={article?.published}>{localizedDate}</time> <bdi>{page.author}</bdi></p>}
+            {home && <div class="migrated-actions">
+              <a class="btn btn--lime" href={link("/es/contacto/")}>{copy.contact}</a>
+              <a class="btn btn--outline-dark" href="#practices">{copy.practice}</a>
+            </div>}
+          </div>
+          {home && <div class="migrated-photo">
+            <ResponsivePhoto base={FIRM.photos.heroBase} widths={FIRM.photos.heroWidths} sizes="(max-width: 800px) 92vw, 44vw"
+              alt={copy.imageAlt} width={1920} height={1080} eager={true} />
+          </div>}
+        </div>
+      </section>
+
+      {home ? (
+        <section class="migrated-section" id="practices">
+          <div class="container">
+            <h2 class="section-title">{copy.practice}</h2>
+            <div class="migrated-cards">
+              {practices.map(({ label, href }) => <a href={href}>{label}</a>)}
+              <a href={link("/es/casos/")}>{copy.cases}</a>
+              <a href={link("/es/legal-intelligence/")}>{copy.legal}</a>
+            </div>
+          </div>
+        </section>
+      ) : (
+        page.html && !archive && !contact && <section class="migrated-section"><div class="container"><div class="doc-prose migrated-prose" set:html={page.html} /></div></section>
+      )}
+
+      {archive && (
+        <section class="migrated-section">
+          <div class="container">
+            {sections.length > 0 && <>
+              <h2 class="section-title">{copy.topics}</h2>
+              <div class="migrated-cards">
+                {sections.map(({ heading, path }) => <a href={path}>{heading}</a>)}
+              </div>
+            </>}
+            <h2 class="section-title migrated-publications-title">{copy.articles}</h2>
+            <div class="migrated-archive-search" id="locale-archive">
+              <label for="locale-archive-input" hidden>{copy.search}</label>
+              <input type="search" id="locale-archive-input" aria-controls="locale-archive-list" maxlength="120" hidden />
+              <p id="locale-archive-empty" role="status" hidden>{copy.noResults}</p>
+              <ul class="migrated-article-list" data-archive-initial>
+                {visibleArticles.slice(0, 12).map(({ heading, path }) => <li><a href={path}>{heading}</a></li>)}
+              </ul>
+              <details id="locale-archive-list">
+                <summary>{copy.allArticles} ({visibleArticles.length})</summary>
+                <ul class="migrated-article-list">
+                  {visibleArticles.map(({ heading, path }) => <li><a href={path}>{heading}</a></li>)}
+                </ul>
+              </details>
+            </div>
+            <script is:inline>
+              (() => {
+                const archive = document.getElementById("locale-archive");
+                const input = archive.querySelector("input");
+                const list = archive.querySelector("details");
+                const initial = archive.querySelector("[data-archive-initial]");
+                const empty = document.getElementById("locale-archive-empty");
+                const normalize = (value) => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "");
+                const items = Array.from(list.querySelectorAll("li"), (element) => ({ element, name: normalize(element.textContent) }));
+                archive.querySelector("label").hidden = false;
+                input.hidden = false;
+                input.addEventListener("input", () => {
+                  const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+                  let count = 0;
+                  for (const { element, name } of items) {
+                    element.hidden = !words.every((word) => name.includes(word));
+                    if (!element.hidden) count++;
+                  }
+                  initial.hidden = words.length > 0;
+                  empty.hidden = count > 0;
+                  list.open = words.length > 0;
+                });
+              })();
+            </script>
+          </div>
+        </section>
+      )}
+
+      {contact && (
+        <section class="migrated-section">
+          <div class="container">
+            <h2 class="section-title">{copy.send}</h2>
+            <div class="migrated-form"><ContactIntake t={form} /></div>
+          </div>
+        </section>
+      )}
+
+      <section class="migrated-consult">
+        <div class="container">
+          <h2 class="section-title">{copy.welcome}</h2>
+          <p>{copy.hours}</p>
+          <div class="migrated-actions">
+            <a class="btn btn--lime" href={FIRM.calendly.initial}>{copy.initial}</a>
+            <a class="btn btn--outline-dark" href={FIRM.calendly.legal}>{copy.booking}</a>
+            <a class="btn btn--outline-dark" href={FIRM.calendly.urgent}>{copy.urgent}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="migrated-footer">
+      <div class="container">
+        <address>
+          <span>{copy.phone} <a href={FIRM.phoneHref}><bdi>{FIRM.phone}</bdi></a></span>
+          <span>{copy.mail} <a href={FIRM.emailHref}><bdi>{FIRM.email}</bdi></a></span>
+        </address>
+        <p class="migrated-footer-label">{copy.offices}</p>
+        <ul class="migrated-footer-links">
+          {FIRM.offices.map((office) => <li><a href={link(`/es/${office.slug}/`)}><bdi>{office.fullAddress}</bdi></a></li>)}
+        </ul>
+        <ul class="migrated-footer-links">
+          {legalLinks.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+          <li><a href={es} hreflang="es">{copy.inSpanish}</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

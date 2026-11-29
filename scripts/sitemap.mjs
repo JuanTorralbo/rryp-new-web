@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extendLocalizedAlternates } from "./localized-alternates.mjs";
 
 export function walkHtml(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -33,8 +34,9 @@ export default function sitemap() {
       "astro:build:done": ({ dir, logger }) => {
         const directory = fileURLToPath(dir);
         const pages = walkHtml(directory).sort()
-          .map((file) => pageMetadata(fs.readFileSync(file, "utf8")))
+          .map((file) => ({ file, ...pageMetadata(fs.readFileSync(file, "utf8")) }))
           .filter(({ canonical, noindex }) => canonical && !noindex);
+        extendLocalizedAlternates(pages);
         const entries = pages.map(({ canonical, alternates, updated }) => [
           "  <url>",
           `    <loc>${escapeXml(canonical)}</loc>`,

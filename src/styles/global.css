@@ -265,9 +265,10 @@ body {
 /* Accesibilidad */
 
 .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
+  position: fixed;
+  inset-inline-start: 16px;
+  inset-block-start: 16px;
+  transform: translateY(calc(-100% - 16px));
   z-index: 100;
   background-color: var(--rryp-lime);
   color: var(--rryp-black);
@@ -280,8 +281,7 @@ body {
 }
 
 .skip-link:focus {
-  left: 16px;
-  top: 16px;
+  transform: none;
 }
 
 section[id],
@@ -4244,9 +4244,12 @@ html.is-scrolled .site-header {
 
 .footer-honeypot {
   position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
   opacity: 0;
   pointer-events: none;
 }

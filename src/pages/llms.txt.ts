@@ -41,6 +41,8 @@ export const GET: APIRoute = () => {
     "",
     "## Idiomas de la web",
     ...LOCALES.map((locale) => link(LOCALE_LABELS[locale].native, localizedPath(locale))),
+    link("Français", "/fr/"),
+    link("العربية", "/ar/"),
     "",
     "## Optional",
     link("Sitemap XML", "/sitemap.xml"),

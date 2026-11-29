@@ -1,13 +1,13 @@
 # RRYP Global: web oficial (Astro 7 + TypeScript)
 
-Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pilares (**Private Clients**, **Private Wealth**, **Business Disputes**), con 6 árboles de idioma estáticos, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
+Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pilares (**Private Clients**, **Private Wealth**, **Business Disputes**), con ocho ediciones estáticas, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
 
 ## Qué incluye
 
-1. **6 idiomas en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/` y `/zh/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`.
-   - Paridad de traducciones comprobada en cada build: **768 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
+1. **Ocho ediciones en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/`, `/zh/`, `/fr/` y `/ar/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`. Francés y árabe conservan las rutas canónicas traducidas de la web anterior y el árabe usa `dir="rtl"`.
+   - Paridad de los seis diccionarios de la plantilla original comprobada en cada build: **768 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
 2. **RRYP Legal Intelligence (blog + IA):**
-   - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). El resto de idiomas sirve solo los artículos traducidos (36 por idioma ahora mismo), sin mezclar texto en español.
+   - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). Inglés, alemán, portugués, ruso y chino tienen 36 artículos traducidos por edición. Francés y árabe incluyen los 429 artículos de las ediciones públicas, con buscador propio.
    - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
    - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) consulta índices por idioma generados a partir del contenido publicado. Si no hay acceso al proveedor, el navegador carga el índice en la primera consulta y muestra referencias del archivo.
 3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
@@ -20,6 +20,7 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 | --- | --- |
 | `src/pages/[lang]/` | Páginas por idioma (pilares, sedes, casos, especialidades, artículos, legales) |
 | `src/pages/index.astro` | Portada española en `/` |
+| `src/data/locale-migration/` | Contenido editorial francés y árabe migrado desde las ediciones públicas del 29 de noviembre de 2026, con enlaces adaptados a Astro. `wp` registra la ruta de origen, `path` la canónica local y `es` su equivalente español |
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
 | `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
@@ -63,7 +64,7 @@ Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con
 
 El sitemap público de WordPress del 29 de noviembre de 2026 enumera 523 URLs únicas entre páginas, entradas, categorías y autores. El inventario de migración cubre esas rutas. Las variantes localizadas del sitio en producción se anuncian además mediante `hreflang`. Se han preparado equivalentes en inglés y alemán para las páginas y artículos con destino comprobado.
 
-La web pública también ofrece francés y árabe. Este repositorio incluye español, inglés, alemán, portugués, ruso y chino. Para conservar la cobertura actual al cambiar el dominio, faltan las ediciones francesa y árabe y sus rutas históricas. Conviene contrastar también los backlinks, las URLs con tráfico de Search Console y las rutas de archivos fuera de los sitemaps.
+Se han reconstruido las ediciones francesa y árabe desde el inventario público de WordPress, con sus canónicas, alternancias y redirecciones. El archivo editorial y el contacto funcionan en ambos idiomas. El asistente conversacional sigue disponible en las seis ediciones originales. Antes de publicar, revise las traducciones jurídicas heredadas del sitio público y contraste con Search Console los archivos paginados, enlaces entrantes y otras rutas fuera de los sitemaps.
 
 Antes de conectar el dominio, valide también el envío en Resend, el asistente en Groq y la configuración real de proveedores. La política de cookies importada describe GA4 y Google Ads. Si se mantienen, verifique la continuidad de la medición y del consentimiento con las propiedades de RRYP y ajuste la política a la configuración definitiva.
 

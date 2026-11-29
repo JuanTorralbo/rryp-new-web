@@ -62,12 +62,14 @@ for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
   totalBytes += Buffer.byteLength(html, "utf8");
   const metadata = pageMetadata(html);
-  const expectedUrl = `${SITE_ORIGIN}/${rel.replace(/index\.html$/, "")}`;
+  const expectedPath = "/" + rel.replace(/index\.html$/, "");
+  const expectedUrl = SITE_ORIGIN + expectedPath;
   if (!metadata.noindex) {
-    if (metadata.canonical !== expectedUrl) {
+    if (!metadata.canonical?.startsWith(SITE_ORIGIN + "/") ||
+      decodeURIComponent(new URL(metadata.canonical).pathname) !== decodeURIComponent(expectedPath)) {
       indexingIssues.push(`${rel}: canonical ${metadata.canonical}, expected ${expectedUrl}`);
     }
-    pageIndex.set(expectedUrl, metadata);
+    if (metadata.canonical) pageIndex.set(metadata.canonical, metadata);
   }
 
   if (html.includes("\u00B7")) {
