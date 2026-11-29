@@ -1,0 +1,58 @@
+---
+import "../styles/editorial-doc.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { BlogPost } from "../data/blog";
+import { localizedPath } from "../i18n/config";
+
+interface Props {
+  title: string;
+  description: string;
+  posts: BlogPost[];
+  profile?: Record<string, unknown>;
+}
+
+const { title, description, posts, profile } = Astro.props;
+const hub = localizedPath("es", "legal-intelligence");
+const breadcrumbs = [
+  { name: "Inicio", url: "/" },
+  { name: "RRYP Legal Intelligence", url: hub },
+  { name: title },
+];
+---
+
+<BaseLayout
+  lang="es"
+  standalone
+  langFallbackSlug="legal-intelligence"
+  title={`${title} | RRYP Legal Intelligence`}
+  description={description}
+  activeNav="intel"
+  breadcrumbs={breadcrumbs}
+  jsonLdExtra={profile ? [profile] : []}
+>
+  <section class="doc-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a><span>/</span><a href={hub}>RRYP Legal Intelligence</a>
+      </nav>
+      <h1 class="doc-title">{title}</h1>
+      <p class="doc-lead">{description}</p>
+    </div>
+  </section>
+  <section class="section-cream">
+    <div class="container">
+      <h2 class="section-title">Publicaciones ({posts.length})</h2>
+      <div class="blog-archive-grid">
+        {posts.map((post) => (
+          <article class="intel-card">
+            <div>
+              <div class="intel-meta"><time datetime={post.date}>{post.date}</time></div>
+              <h3 class="intel-title"><a href={post.url}>{post.title}</a></h3>
+              <p class="intel-excerpt">{post.excerpt}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

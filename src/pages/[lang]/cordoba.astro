@@ -15,13 +15,14 @@ const office = FIRM.offices[2];
 
 const localSchema = {
   "@type": "LegalService",
+  "@id": `${FIRM.siteUrl}/es/cordoba/#office`,
   name: "RRYP Global Córdoba",
   url: `${FIRM.siteUrl}${localizedPath(lang, "cordoba")}`,
   image: `${FIRM.siteUrl}${office.photo.split("?")[0]}`,
   telephone: FIRM.phone,
   email: FIRM.email,
   priceRange: "350 € - 500 €",
-  knowsLanguage: [...LOCALES],
+  knowsLanguage: ["es", "en"],
   hasMap: office.mapsUrl,
   parentOrganization: { "@id": `${FIRM.siteUrl}/#organization` },
   address: {

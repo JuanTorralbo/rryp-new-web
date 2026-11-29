@@ -18,5 +18,5 @@ export function isLocale(value: string | undefined): value is Locale {
 
 export function localizedPath(locale: Locale, slug = ""): string {
   const clean = slug.replace(/^\/+|\/+$/g, "");
-  return clean ? `/${locale}/${clean}/` : `/${locale}/`;
+  return clean ? `/${locale}/${clean}/` : locale === "es" ? "/" : `/${locale}/`;
 }

@@ -1,36 +1,36 @@
-# RRYP Global: web oficial (Astro 5 + TypeScript)
+# RRYP Global: web oficial (Astro 7 + TypeScript)
 
 Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pilares (**Private Clients**, **Private Wealth**, **Business Disputes**), con 6 árboles de idioma estáticos, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
 
 ## Qué incluye
 
-1. **6 idiomas en rutas estáticas reales:** `/es/`, `/en/`, `/de/`, `/pt/`, `/ru/`, `/zh/`, con `hreflang` recíproco y `x-default` en `/en/`. El build genera **1019 páginas HTML** en unos 2 segundos.
-   - Paridad de traducciones comprobada en cada build: **766 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
+1. **6 idiomas en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/` y `/zh/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`.
+   - Paridad de traducciones comprobada en cada build: **770 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
 2. **RRYP Legal Intelligence (blog + IA):**
    - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). El resto de idiomas sirve solo los artículos traducidos (36 por idioma ahora mismo), sin mezclar texto en español.
-   - 28 casos y 17 especialidades en los 6 idiomas.
+   - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
    - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) con recuperación sobre `public/data/rag-index.json` (474 documentos).
-3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Si el proveedor no está configurado, el formulario ofrece email y WhatsApp prellenados.
+3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
 4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`), bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`).
-5. **SEO:** `public/sitemap.xml`, `public/rss.xml`, `public/llms.txt` y `llms-full.txt`, JSON-LD por página y `public/_redirects` con 505 redirecciones 301 desde las URLs de WordPress.
+5. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
 
 ## Estructura
 
 | Ruta | Qué es |
 | --- | --- |
 | `src/pages/[lang]/` | Páginas por idioma (pilares, sedes, casos, especialidades, artículos, legales) |
-| `src/pages/index.astro` | Raíz `/`: selector de idiomas para rastreadores y redirección por JavaScript de respaldo |
+| `src/pages/index.astro` | Portada española en `/` |
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
-| `functions/index.ts` | Redirección de `/` en el borde según cookie `rryp_lang` o `Accept-Language` (los bots reciben la página estática) |
+| `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
 | `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`) y contacto |
 | `public/_headers` | Cabeceras de seguridad (CSP, HSTS) y caché |
-| `scripts/audit-dist.mjs` | Auditoría post-build: enlaces, hreflang, JSON-LD, IDs, `alt`, dimensiones de imagen, jerarquía de encabezados |
+| `scripts/audit-dist.mjs` | Auditoría post-build: enlaces, canónicas, sitemap, hreflang recíproco, redirecciones, JSON-LD, IDs, `alt`, dimensiones de imagen, jerarquía de encabezados |
 | `sanity/` | Esquemas de Sanity preparados (fotos de la firma y artículos). **No está conectado:** el build no lo usa y el contenido sale de `src/data/`. Para activarlo hay que crear el proyecto en Sanity, poner `SANITY_PROJECT_ID` y leer desde la API en lugar de los JSON |
 
 ## Trabajar en local
 
-Requisitos: **Git**, **Node.js 22** (fijado en `.node-version`) y, opcionalmente, **Python 3** para la previsualización con IA.
+Requisitos: **Git**, **Node.js 24** (fijado en `.node-version`) y, opcionalmente, **Python 3** para la previsualización con IA.
 
 ```bash
 git clone https://github.com/JuanTorralbo/rryp-new-web.git
@@ -44,19 +44,28 @@ npm run check    # traducciones + TypeScript
 npm run build    # compila a dist/
 npm run audit    # auditoría técnica del build
 
-# Previsualización completa (redirección de / + IA) en http://127.0.0.1:4321/
-python3 scripts/serve-preview.py
+# Previsualización local con redirecciones y Functions de Cloudflare
+npx wrangler pages dev dist --ip 127.0.0.1 --port 4321
 ```
 
-Desarrollo con recarga en caliente (sin IA): `npm run dev`.
+Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con Wrangler, configure `GROQ_API_KEY` en un archivo local `.dev.vars` excluido de Git. El servidor Python sigue disponible con `python3 scripts/serve-preview.py` y lee `.env`.
 
 ## Despliegue (Cloudflare Pages)
 
-- `Build command: npm run build`, `Output directory: dist`. Cloudflare toma `functions/` de la raíz del repositorio.
+- Use `npm run build && npm run audit` como comando de build, `dist` como directorio de salida y Node.js 24. Cloudflare toma `functions/` de la raíz del repositorio.
 - Variables secretas, solo en el panel de Cloudflare:
   - `GROQ_API_KEY` para el asistente IA.
   - `RESEND_API_KEY` para el formulario; opcionales `CONTACT_TO_EMAIL` (por defecto `info@rrypglobal.com`) y `CONTACT_FROM_EMAIL`.
-- `public/_redirects` contiene las 301 desde WordPress y `public/_headers` la CSP y la caché (fuentes, fotos y `/_astro/` inmutables durante un año; cuando se sustituye un recurso de `public/assets/` hay que cambiarle el nombre o el `?v=`).
+- En `public/_redirects`, coloque las reglas estáticas antes de las que contienen comodines. Cloudflare puede procesar como dinámicas las reglas que queden después del primer comodín.
+- `public/_headers` contiene la CSP y la política de caché. Al sustituir un recurso de `public/assets/`, cambie su nombre o su parámetro de versión.
+
+### Antes del cambio de dominio
+
+El sitemap público de WordPress del 29 de noviembre de 2026 enumera 523 URLs únicas entre páginas, entradas, categorías y autores. El inventario de migración cubre esas rutas. Las variantes localizadas del sitio en producción se anuncian además mediante `hreflang`. Se han preparado equivalentes en inglés y alemán para las páginas y artículos con destino comprobado.
+
+La web pública también ofrece francés y árabe. Este repositorio incluye español, inglés, alemán, portugués, ruso y chino. Para conservar la cobertura actual al cambiar el dominio, faltan las ediciones francesa y árabe y sus rutas históricas. Conviene contrastar también los backlinks, las URLs con tráfico de Search Console y las rutas de archivos fuera de los sitemaps.
+
+Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde la infraestructura pública, envíe `/sitemap.xml` a Search Console y pruebe el formulario y el asistente con las credenciales de producción.
 
 ## Rendimiento
 

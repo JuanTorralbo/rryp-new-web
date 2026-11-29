@@ -14,6 +14,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { pageMetadata, walkHtml } from "./sitemap.mjs";
 
 const DIST = path.resolve(process.cwd(), "dist");
 const SITE_ORIGIN = "https://rrypglobal.com";
@@ -21,15 +22,6 @@ const SITE_ORIGIN = "https://rrypglobal.com";
 if (!fs.existsSync(DIST)) {
   console.error("ERROR: dist/ does not exist. Run `npm run build` first.");
   process.exit(1);
-}
-
-function walkHtml(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walkHtml(full, out);
-    else if (entry.name.endsWith(".html")) out.push(full);
-  }
-  return out;
 }
 
 function targetExists(rawUrl) {
@@ -61,11 +53,22 @@ let duplicateIds = [];
 let imgsNoAlt = [];
 let imgsNoDim = [];
 let headingSkips = [];
+const pageIndex = new Map();
+const indexingIssues = [];
+const redirectIssues = [];
 
 for (const file of htmlFiles) {
   const rel = path.relative(DIST, file);
   const html = fs.readFileSync(file, "utf8");
   totalBytes += Buffer.byteLength(html, "utf8");
+  const metadata = pageMetadata(html);
+  const expectedUrl = `${SITE_ORIGIN}/${rel.replace(/index\.html$/, "")}`;
+  if (!metadata.noindex) {
+    if (metadata.canonical !== expectedUrl) {
+      indexingIssues.push(`${rel}: canonical ${metadata.canonical}, expected ${expectedUrl}`);
+    }
+    pageIndex.set(expectedUrl, metadata);
+  }
 
   if (html.includes("\u00B7")) {
     middleDots.push(rel);
@@ -114,19 +117,11 @@ for (const file of htmlFiles) {
     }
   }
 
-  // Internal <a href> checks
-  for (const m of cleanHtml.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"/gi)) {
-    const href = m[1];
-    if (!href.startsWith("//") && !targetExists(href)) {
+  // Check both root-relative and absolute links on the production host.
+  for (const [, href] of cleanHtml.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+    const localHref = href.replace(/^https?:\/\/(?:www\.)?rrypglobal\.com(?=\/|$)/i, "");
+    if (localHref.startsWith("/") && !localHref.startsWith("//") && !targetExists(localHref)) {
       brokenLinks.push(`${rel} -> ${href}`);
-    }
-  }
-
-  // hreflang checks
-  for (const m of html.matchAll(/<link\b[^>]*rel="alternate"[^>]*hreflang="[^"]+"[^>]*href="([^"]+)"/gi)) {
-    const href = m[1];
-    if (!targetExists(href)) {
-      brokenHreflangs.push(`${rel} -> ${href}`);
     }
   }
 
@@ -140,6 +135,67 @@ for (const file of htmlFiles) {
   }
 }
 
+const sitemapPath = path.join(DIST, "sitemap.xml");
+const sitemap = new Map();
+if (!fs.existsSync(sitemapPath)) {
+  indexingIssues.push("Missing sitemap.xml");
+} else {
+  const xml = fs.readFileSync(sitemapPath, "utf8");
+  for (const [, entry] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    if (!loc || sitemap.has(loc)) {
+      indexingIssues.push(`Invalid or repeated sitemap URL: ${loc}`);
+      continue;
+    }
+    sitemap.set(loc, new Map(Array.from(
+      entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g),
+      ([, language, href]) => [language, href],
+    )));
+  }
+}
+
+for (const [url, { alternates }] of pageIndex) {
+  const declared = sitemap.get(url);
+  if (!declared || declared.size !== alternates.size) {
+    indexingIssues.push(`${url}: sitemap missing or alternate count differs`);
+  }
+  const locale = [...alternates].find(([language, href]) => language !== "x-default" && href === url)?.[0];
+  if (alternates.size && !locale) brokenHreflangs.push(`${url}: no self-reference`);
+
+  for (const [language, href] of alternates) {
+    const target = pageIndex.get(href);
+    if (!target || (locale && target.alternates.get(locale) !== url)) {
+      brokenHreflangs.push(`${url} -> ${href}: missing, noindex or nonreciprocal`);
+    }
+    if (language !== "x-default" && target?.alternates.get(language) !== href) {
+      brokenHreflangs.push(`${url} -> ${href}: mismatched alternate language ${language}`);
+    }
+    if (declared?.get(language) !== href) indexingIssues.push(`${url}: sitemap alternate mismatch for ${language}`);
+  }
+}
+for (const url of sitemap.keys()) {
+  if (!pageIndex.has(url)) indexingIssues.push(`${url}: sitemap URL has no indexable page`);
+}
+
+const redirectLines = fs.readFileSync(path.join(DIST, "_redirects"), "utf8").split("\n");
+const redirects = new Map();
+let reachedDynamicRules = false;
+for (const line of redirectLines) {
+  if (!line.startsWith("/")) continue;
+  const [source, destination, status] = line.trim().split(/\s+/);
+  const dynamic = /\*|(?:^|\/):[a-z]/i.test(source);
+  if (!dynamic && reachedDynamicRules) redirectIssues.push(`${source}: static rule listed after a dynamic rule`);
+  reachedDynamicRules ||= dynamic;
+  if (redirects.has(source)) redirectIssues.push(`${source}: repeated redirect`);
+  if (status !== "301") redirectIssues.push(`${source}: expected a permanent 301 redirect`);
+  redirects.set(source, destination);
+}
+for (const [source, destination] of redirects) {
+  if (!targetExists(destination)) redirectIssues.push(`${source}: missing destination ${destination}`);
+  if (redirects.has(destination)) redirectIssues.push(`${source}: redirect chain through ${destination}`);
+  if (!source.includes("*") && targetExists(source)) redirectIssues.push(`${source}: shadows a built page`);
+}
+
 // Verify static search indexes for all 6 locales
 const missingSearchJson = ["es", "en", "de", "pt", "ru", "zh"].filter(
   (loc) => !fs.existsSync(path.join(DIST, "data", `search-${loc}.json`))
@@ -151,6 +207,8 @@ const report = [
   ["Broken internal links", brokenLinks.length],
   ["Broken local assets", brokenAssets.length],
   ["Broken hreflang links", brokenHreflangs.length],
+  ["Sitemap and canonical issues", indexingIssues.length],
+  ["Migration redirect issues", redirectIssues.length],
   ["Invalid JSON-LD blocks", invalidJsonLd.length],
   ["Middle dot (U+00B7) leaks", middleDots.length],
   ["Duplicate HTML IDs", duplicateIds.length],
@@ -169,6 +227,8 @@ const failures = [
   ["brokenLinks", brokenLinks],
   ["brokenAssets", brokenAssets],
   ["brokenHreflangs", brokenHreflangs],
+  ["indexingIssues", indexingIssues],
+  ["redirectIssues", redirectIssues],
   ["invalidJsonLd", invalidJsonLd],
   ["middleDots", middleDots],
   ["duplicateIds", duplicateIds],

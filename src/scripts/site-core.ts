@@ -313,6 +313,7 @@ function initIntakeForm() {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (submitBtn?.disabled) return;
     const name = document.getElementById("f-name") as HTMLInputElement | null;
     const email = document.getElementById("f-email") as HTMLInputElement | null;
     const phone = document.getElementById("f-phone") as HTMLInputElement | null;
@@ -362,6 +363,7 @@ function initIntakeForm() {
       country: country ? country.value.trim() : "",
       message: msg.value.trim(),
       website: website ? website.value.trim() : "",
+      consent: consent.checked,
     };
 
     const summary = [
@@ -394,18 +396,20 @@ function initIntakeForm() {
       if (submitBtn) submitBtn.disabled = false;
     }
 
-    fb.textContent = form.getAttribute("data-msg-success") || "";
-    if (directBox && !sentViaEdge) {
+    if (sentViaEdge) {
+      fb.textContent = form.dataset.msgSuccess || "";
+      form.reset();
+      return;
+    }
+
+    fb.textContent = form.dataset.msgDirect || "";
+    if (directBox) {
       const mailHref =
-        `mailto:info@rrypglobal.com?subject=${encodeURIComponent(`Consulta jurídica RRYP Global - ${payload.name}`)}` +
+        `${form.dataset.email}?subject=${encodeURIComponent("RRYP Global")}` +
         `&body=${encodeURIComponent(summary)}`;
-      const waHref = `https://wa.me/34957858952?text=${encodeURIComponent(summary)}`;
+      const waHref = form.dataset.whatsapp || "";
 
       directBox.innerHTML = "";
-      const note = document.createElement("p");
-      note.className = "footer-form-direct-note";
-      note.textContent = form.getAttribute("data-msg-direct") || "";
-
       const links = document.createElement("div");
       links.className = "footer-form-direct-links";
 
@@ -423,12 +427,11 @@ function initIntakeForm() {
 
       links.appendChild(aMail);
       links.appendChild(aWa);
-      directBox.appendChild(note);
       directBox.appendChild(links);
       directBox.hidden = false;
     }
-    form.reset();
   });
+  if (submitBtn) submitBtn.disabled = false;
 }
 
 function initNavDropdowns() {

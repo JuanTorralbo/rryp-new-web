@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { FIRM } from "../data/firm";
+import { MAR_GAMEZ_ID, ORGANIZATION_ID } from "../data/editorial";
 import { getPrimaryNav, type NavActiveKey } from "../data/nav-menu";
 import CookieConsent from "../components/CookieConsent.astro";
 import SiteWidgets from "../components/SiteWidgets.astro";
@@ -27,6 +28,9 @@ export interface Props {
   urgentHeaderCta?: boolean;
   fullFooter?: boolean;
   noindex?: boolean;
+  standalone?: boolean;
+  articleDates?: { published: string; updated?: string };
+  reviewedBy?: { "@id": string };
   availableLocales?: readonly Locale[];
   langFallbackSlug?: string;
   breadcrumbLabel?: string;
@@ -48,6 +52,9 @@ const {
   urgentHeaderCta = false,
   fullFooter = false,
   noindex = false,
+  standalone = false,
+  articleDates,
+  reviewedBy,
   availableLocales,
   langFallbackSlug = "",
   breadcrumbLabel,
@@ -62,122 +69,71 @@ const preloadAvifSrcset =
 
 const t = getDictionary(lang);
 const cleanSlug = slug.replace(/^\/+|\/+$/g, "");
-const validLocales = availableLocales && availableLocales.length > 0 ? availableLocales : LOCALES;
+const validLocales = standalone ? [lang] : availableLocales ?? LOCALES;
 const langSwitchHref = (loc: Locale) =>
-  localizedPath(loc, validLocales.includes(loc) ? cleanSlug : langFallbackSlug);
-const currentPath = localizedPath(lang, cleanSlug);
+  loc === lang && standalone ? Astro.url.pathname : localizedPath(loc, validLocales.includes(loc) ? cleanSlug : langFallbackSlug);
+const currentPath = Astro.url.pathname;
 const canonicalUrl = `${FIRM.siteUrl}${currentPath}`;
-const xDefaultLocale = validLocales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : validLocales[0];
-const xDefaultUrl = `${FIRM.siteUrl}${localizedPath(xDefaultLocale, cleanSlug)}`;
+const xDefaultLocale = !cleanSlug ? "es" : validLocales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : validLocales[0];
+const xDefaultUrl = xDefaultLocale ? `${FIRM.siteUrl}${localizedPath(xDefaultLocale, cleanSlug)}` : undefined;
 const ogImageUrl = ogImage.startsWith("http") ? ogImage : `${FIRM.siteUrl}${ogImage}`;
 
-const orgNode = {
-  "@type": "LegalService",
-  "@id": `${FIRM.siteUrl}/#organization`,
-  name: FIRM.brand,
-  legalName: FIRM.legalName,
-  alternateName: "RRYP Global International Legal Boutique",
-  url: `${FIRM.siteUrl}/`,
-  logo: `${FIRM.siteUrl}/assets/logos/rryp-logo-gold.webp`,
-  image: `${FIRM.siteUrl}/assets/photos/editorial-cordoba-1280w.webp`,
-  description: t.metaHomeDesc,
-  telephone: FIRM.phone,
-  email: FIRM.email,
-  priceRange: "350 € - 500 €",
-  knowsLanguage: [...LOCALES],
-  sameAs: FIRM.socials.map((s) => s.url),
-  founder: [
-    { "@type": "Person", name: "Mar Gámez", jobTitle: t.roleMarGamez },
-    { "@type": "Person", name: "Mar Ramírez", jobTitle: t.roleMarRamirez },
-  ],
-  employee: FIRM.team.map((m) => ({
-    "@type": "Person",
-    name: m.name,
-    jobTitle: t[m.roleKey],
-  })),
-  location: FIRM.offices.map((o) => ({
-    "@type": "Place",
-    name: `RRYP Global ${o.city}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: o.street,
-      postalCode: o.postalCode,
-      addressLocality: o.city,
-      addressCountry: "ES",
-    },
-  })),
-  areaServed: ["España", "Madrid", "Málaga", "Marbella", "Costa del Sol", "Córdoba", ...t.crossborderCountries],
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-      opens: "09:00",
-      closes: "14:00",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-      opens: "16:00",
-      closes: "19:15",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Friday"],
-      opens: "08:00",
-      closes: "15:00",
-    },
-  ],
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: t.entryEyebrow,
-    itemListElement: [
-      {
-        "@type": "Offer",
-        name: `${t.e1Title} (${t.e1Dur})`,
-        price: "0",
-        priceCurrency: "EUR",
-        url: FIRM.calendly.initial,
-      },
-      {
-        "@type": "Offer",
-        name: `${t.e2Title} (${t.e2Dur})`,
-        price: "350",
-        priceCurrency: "EUR",
-        url: FIRM.calendly.legal,
-      },
-      {
-        "@type": "Offer",
-        name: `${t.e3Title} (${t.e3Dur})`,
-        price: "500",
-        priceCurrency: "EUR",
-        url: FIRM.calendly.urgent,
-      },
-    ],
-  },
-};
+const websiteId = `${FIRM.siteUrl}/#website`;
+const pageId = `${canonicalUrl}#webpage`;
+const mainEntity = jsonLdExtra.find((node) => typeof node["@id"] === "string");
 
-const websiteNode = {
-  "@type": "WebSite",
-  "@id": `${FIRM.siteUrl}/#website`,
-  url: `${FIRM.siteUrl}/`,
-  name: FIRM.brand,
-  publisher: { "@id": `${FIRM.siteUrl}/#organization` },
-  inLanguage: [...LOCALES],
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${FIRM.siteUrl}${localizedPath(lang, "legal-intelligence")}?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
+const graphNodes: Record<string, unknown>[] = [
+  {
+    "@type": "WebPage",
+    "@id": pageId,
+    url: canonicalUrl,
+    name: title,
+    description,
+    inLanguage: lang,
+    isPartOf: { "@id": websiteId },
+    reviewedBy,
+    ...(mainEntity && { mainEntity: { "@id": mainEntity["@id"] } }),
+    ...((breadcrumbs?.length || breadcrumbLabel) && { breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` } }),
   },
-};
-
-const graphNodes: Record<string, unknown>[] = [orgNode, websiteNode];
+  {
+    "@type": "WebSite",
+    "@id": websiteId,
+    url: `${FIRM.siteUrl}/`,
+    name: FIRM.brand,
+    publisher: { "@id": ORGANIZATION_ID },
+    inLanguage: [...LOCALES],
+  },
+  {
+    "@type": "Organization",
+    "@id": ORGANIZATION_ID,
+    name: FIRM.brand,
+    legalName: FIRM.legalName,
+    url: `${FIRM.siteUrl}/`,
+    logo: `${FIRM.siteUrl}/assets/logos/rryp-logo-gold.webp`,
+    telephone: FIRM.phone,
+    email: FIRM.email,
+    sameAs: FIRM.socials.map((profile) => profile.url),
+    founder: [{ "@id": MAR_GAMEZ_ID, "@type": "Person", name: "Mar Gámez Ramírez" }, { "@type": "Person", name: "Mar Ramírez" }],
+    location: FIRM.offices.map((office) => ({
+      "@type": "Place",
+      name: `${FIRM.brand} ${office.city}`,
+      "@id": `${FIRM.siteUrl}${localizedPath("es", office.slug)}#office`,
+      url: `${FIRM.siteUrl}${localizedPath("es", office.slug)}`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: office.street,
+        postalCode: office.postalCode,
+        addressLocality: office.city,
+        addressCountry: "ES",
+      },
+    })),
+  },
+];
 
 if (breadcrumbs && breadcrumbs.length > 0) {
   graphNodes.push({
     "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
     itemListElement: breadcrumbs.map((b, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -188,6 +144,7 @@ if (breadcrumbs && breadcrumbs.length > 0) {
 } else if (breadcrumbLabel) {
   graphNodes.push({
     "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
     itemListElement: [
       {
         "@type": "ListItem",
@@ -212,7 +169,7 @@ for (const extra of jsonLdExtra) {
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": graphNodes,
-});
+}).replaceAll("<", "\\u003c");
 
 const hasLocalEntryRoutes =
   activeNav === "home" ||
@@ -261,12 +218,14 @@ const primaryNav = getPrimaryNav(lang);
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="RRYP Legal Intelligence RSS" href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
-    {validLocales.map((loc) => (
+    {!noindex && !standalone && validLocales.map((loc) => (
       <link rel="alternate" hreflang={loc} href={`${FIRM.siteUrl}${localizedPath(loc, cleanSlug)}`} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
+    {!noindex && !standalone && xDefaultUrl && <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={articleDates ? "article" : "website"} />
+    {articleDates && <meta property="article:published_time" content={articleDates.published} />}
+    {articleDates?.updated && <meta property="article:modified_time" content={articleDates.updated} />}
     <meta property="og:site_name" content={FIRM.brand} />
     <meta property="og:locale" content={LOCALE_LABELS[lang].og} />
     {validLocales.filter((loc) => loc !== lang).map((loc) => (
@@ -276,8 +235,8 @@ const primaryNav = getPrimaryNav(lang);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!Astro.props.ogImage && <meta property="og:image:width" content="1200" />}
+    {!Astro.props.ogImage && <meta property="og:image:height" content="630" />}
     <meta property="og:image:alt" content="RRYP Global International Legal Boutique" />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -567,10 +526,13 @@ const primaryNav = getPrimaryNav(lang);
             <form
               class="footer-form"
               id="footer-intake-form"
+              method="post"
               data-msg-error={t.formError}
               data-msg-email={t.formEmailInvalid}
               data-msg-success={t.formSuccess}
               data-msg-direct={t.formDirectSendNote}
+              data-email={FIRM.emailHref}
+              data-whatsapp={FIRM.whatsappUrl}
               data-btn-email={t.formSendEmailBtn}
               data-btn-wa={t.formSendWaBtn}
               novalidate
@@ -586,32 +548,33 @@ const primaryNav = getPrimaryNav(lang);
               />
               <div class="footer-field">
                 <label for="f-name">{t.formName}</label>
-                <input id="f-name" name="name" type="text" required autocomplete="name" />
+                <input id="f-name" name="name" type="text" maxlength="160" required autocomplete="name" />
               </div>
               <div class="footer-field">
                 <label for="f-email">{t.formEmail}</label>
-                <input id="f-email" name="email" type="email" required autocomplete="email" />
+                <input id="f-email" name="email" type="email" maxlength="254" required autocomplete="email" />
               </div>
               <div class="footer-field">
                 <label for="f-phone">{t.formPhone}</label>
-                <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+                <input id="f-phone" name="phone" type="tel" maxlength="60" autocomplete="tel" />
               </div>
               <div class="footer-field">
                 <label for="f-country">{t.formCountry}</label>
-                <input id="f-country" name="country" type="text" autocomplete="country-name" />
+                <input id="f-country" name="country" type="text" maxlength="100" autocomplete="country-name" />
               </div>
               <div class="footer-field footer-field--full">
                 <label for="f-message">{t.formMessage}</label>
-                <textarea id="f-message" name="message" required></textarea>
+                <textarea id="f-message" name="message" maxlength="5000" required></textarea>
               </div>
               <label class="footer-consent">
                 <input type="checkbox" id="f-consent" required />
                 <span set:html={t.formConsentHtml} />
               </label>
               <div class="footer-form-actions">
-                <button type="submit" class="btn btn--lime btn--compact">
+                <button type="submit" class="btn btn--lime btn--compact" disabled>
                   {t.formSubmit}
                 </button>
+                <noscript><a href={FIRM.emailHref}>{t.formSendEmailBtn}</a></noscript>
                 <p class="footer-form-feedback" id="footer-form-feedback" role="status" aria-live="polite"></p>
                 <div class="footer-form-direct" id="footer-form-direct" hidden></div>
               </div>
@@ -644,9 +607,9 @@ const primaryNav = getPrimaryNav(lang);
           <div>
             <p class="footer-heading">{t.footerAreasHead}</p>
             <ul class="footer-links">
-              <li><a href={localizedPath(lang, "private-wealth")}>{primaryNav[0].label} ↗</a></li>
-              <li><a href={localizedPath(lang, "business-disputes")}>{primaryNav[1].label} ↗</a></li>
-              <li><a href={localizedPath(lang, "private-clients")}>{primaryNav[2].label} ↗</a></li>
+              {primaryNav.filter((group) => ["clients", "wealth", "disputes"].includes(group.activeKey)).map((group) => (
+                <li><a href={group.href}>{group.label} ↗</a></li>
+              ))}
               <li><a href={localizedPath(lang, "casos")}>{t.footerLinkCases}</a></li>
               <li><a href={localizedPath(lang, "la-firma")}>{t.footerLinkFirm}</a></li>
               <li><a href={localizedPath(lang, "historia")}>{t.footerLinkHist}</a></li>
@@ -692,8 +655,7 @@ const primaryNav = getPrimaryNav(lang);
               {LOCALES.map((loc) => (
                 <li>
                   <a href={langSwitchHref(loc)} hreflang={loc} data-set-lang={loc}>
-                    /{loc}/ <span lang={loc}>{LOCALE_LABELS[loc].native}</span>
-                    {loc === DEFAULT_LOCALE ? " (x-default)" : ""}
+                    <span lang={loc}>{LOCALE_LABELS[loc].native}</span>
                   </a>
                 </li>
               ))}

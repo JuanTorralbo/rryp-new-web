@@ -1,0 +1,19 @@
+---
+import EditorialArchive from "../../components/EditorialArchive.astro";
+import { CATEGORY_ARCHIVES, postsInCategory } from "../../data/archives";
+
+export function getStaticPaths() {
+  return CATEGORY_ARCHIVES.map(([path, title]) => ({
+    params: { path },
+    props: { title, posts: postsInCategory(path) },
+  }));
+}
+
+const { title, posts } = Astro.props;
+---
+
+<EditorialArchive
+  title={title}
+  description={`Artículos de RRYP Global sobre ${title.toLocaleLowerCase("es")}. Consulte análisis y recursos sobre asuntos con dimensión internacional.`}
+  posts={posts}
+/>

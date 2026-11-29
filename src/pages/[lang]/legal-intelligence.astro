@@ -3,6 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import LegalAiConsole from "../../components/LegalAiConsole.astro";
 import SocialEcosystem from "../../components/SocialEcosystem.astro";
 import { FIRM } from "../../data/firm";
+import { CATEGORY_ARCHIVES } from "../../data/archives";
+import { LEGAL_RESOURCES } from "../../data/editorial";
 import { getLocalizedPosts, getPillarLabel } from "../../data/blog";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
@@ -128,6 +130,21 @@ const blogUiConfig = JSON.stringify({
       )}
     </div>
   </section>
+
+  {lang === "es" && (
+    <section class="section-cream" aria-labelledby="editorial-topics">
+      <div class="container">
+        <h2 class="section-title" id="editorial-topics">Temas y fuentes jurídicas</h2>
+        <nav class="blog-filters" aria-labelledby="editorial-topics">
+          <a class="filter-pill" href={LEGAL_RESOURCES.library}>Biblioteca normativa internacional</a>
+          <a class="filter-pill" href={LEGAL_RESOURCES.institutions}>Instituciones jurídicas internacionales</a>
+          {CATEGORY_ARCHIVES.map(([path, title]) => (
+            <a class="filter-pill" href={`/category/${path}/`}>{title}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+  )}
 
   <SocialEcosystem lang={lang} surface="dark" />
 </BaseLayout>

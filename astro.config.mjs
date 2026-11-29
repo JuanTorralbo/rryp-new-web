@@ -1,6 +1,8 @@
 import { defineConfig } from "astro/config";
+import sitemap from "./scripts/sitemap.mjs";
 
 export default defineConfig({
+  integrations: [sitemap()],
   site: "https://rrypglobal.com",
   trailingSlash: "always",
   compressHTML: true,

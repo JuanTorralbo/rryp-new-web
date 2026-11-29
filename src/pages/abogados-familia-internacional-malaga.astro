@@ -1,0 +1,79 @@
+---
+import "../styles/editorial-doc.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ResponsivePhoto from "../components/ResponsivePhoto.astro";
+import EntryRoutes from "../components/EntryRoutes.astro";
+import { FIRM } from "../data/firm";
+import { ORGANIZATION_ID } from "../data/editorial";
+
+const title = "Abogados de familia internacional en Málaga";
+const description = "RRYP Global asesora en divorcios, custodia y sustracción internacional de menores con conexión con Málaga y la Costa del Sol.";
+const office = FIRM.offices[1];
+const url = `${FIRM.siteUrl}/abogados-familia-internacional-malaga/`;
+const services = [
+  { name: "Divorcio internacional", href: "/es/especialidades/divorcio-internacional-malaga/", text: "Matrimonios con distinta nacionalidad, residencias en varios países o sentencias de divorcio dictadas en el extranjero." },
+  { name: "Custodia internacional", href: "/es/especialidades/custodia-internacional-malaga/", text: "Asuntos sobre cuidado y residencia de menores cuando sus progenitores viven en países diferentes o se plantea un traslado." },
+  { name: "Sustracción internacional de menores", href: "/es/especialidades/sustraccion-menores/", text: "Traslados o retenciones de menores entre países que requieren valorar con rapidez las vías de actuación." },
+];
+---
+
+<BaseLayout
+  lang="es"
+  standalone
+  langFallbackSlug="private-clients"
+  title={`${title} | RRYP Global`}
+  description={description}
+  ogImage={office.photo}
+  preloadBase={office.photoBase}
+  preloadWidths={office.photoWidths}
+  preloadSizes="(max-width: 1160px) 92vw, 48vw"
+  activeNav="clients"
+  breadcrumbs={[{ name: "Inicio", url: "/" }, { name: "Málaga", url: "/es/malaga/" }, { name: title }]}
+  jsonLdExtra={[{
+    "@type": "Service", "@id": `${url}#service`, url, name: title, description,
+    provider: { "@id": ORGANIZATION_ID }, areaServed: ["Málaga", "Costa del Sol"],
+  }]}
+>
+  <section class="subhero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a><span>/</span><a href="/es/malaga/">Málaga</a>
+      </nav>
+      <div class="subhero-grid">
+        <div>
+          <h1 class="hero-title">{title}</h1>
+          <p class="hero-lead">{description}</p>
+          <div class="hero-cta-group"><a href="#vias-de-entrada" class="btn btn--lime">Consultar con RRYP</a></div>
+        </div>
+        <div class="photo-slot photo-slot--16x9 has-photo">
+          <ResponsivePhoto
+            base={office.photoBase}
+            widths={office.photoWidths}
+            sizes="(max-width: 1160px) 92vw, 48vw"
+            alt="Sala de reuniones de RRYP Global en Málaga"
+            width={office.photoWidth}
+            height={office.photoHeight}
+            eager={true}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="doc-section">
+    <div class="container">
+      <div class="doc-prose">
+        <h2>Asuntos de familia con conexión con Málaga</h2>
+        {services.map((service) => (
+          <section>
+            <h3><a href={service.href}>{service.name}</a></h3>
+            <p>{service.text}</p>
+          </section>
+        ))}
+        <h2>Cómo plantear su asunto</h2>
+        <p>Indique en qué países viven las partes, dónde residen los menores y si ya existe una resolución o un plazo próximo. Esa información ayuda al equipo a valorar cuál es la vía de consulta adecuada.</p>
+        <p><a href="/es/malaga/">Sede de RRYP Global en Málaga</a><br />{office.fullAddress}.</p>
+      </div>
+    </div>
+  </section>
+  <EntryRoutes lang="es" />
+</BaseLayout>

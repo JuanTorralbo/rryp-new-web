@@ -48,7 +48,7 @@ Reglas obligatorias:
    - Pilares: Private Clients, Private Wealth y Business Disputes, construccion estrategica del caso y reconduccion de casos de maxima complejidad.
    - Sedes reales (solo 3): Madrid (Pº de la Castellana 40, 8ª, 28046), Malaga (C/ Martinez Campos 16, 3D, 29001; Marbella y Costa del Sol son area de servicio atendida desde Malaga) y Cordoba (Avda. Sta. Mª de Trassierra 98, 14011).
    - Contacto: +34 957 858 952, info@rrypglobal.com. Horario (Europe/Madrid): L-J 09:00-14:00 y 16:00-19:15; V 08:00-15:00.
-   - Vias de entrada: Llamada inicial (30 min, 0 EUR), Primera reunion juridica (350 EUR IVA incl.) y Atencion urgente (500 EUR).
+   - Vias de entrada: Llamada inicial (15 min, 0 EUR), Primera reunion juridica (350 EUR IVA incl.) y Atencion urgente (500 EUR).
 4. En los primeros 1-2 mensajes ayuda con orientacion practica y 1-2 preguntas concretas sin presionar a reservar (salvo urgencia inminente o consulta sobre tarifas/citas).`;
 
 function norm(s: string): string {

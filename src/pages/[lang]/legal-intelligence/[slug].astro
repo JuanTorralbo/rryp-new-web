@@ -4,7 +4,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../../components/EntryRoutes.astro";
 import DocShareBar from "../../../components/DocShareBar.astro";
 import { FIRM } from "../../../data/firm";
-import { getLocalizedPosts, getPillarLabel, type BlogPost, type PillarId } from "../../../data/blog";
+import { articleAuthor, getEditorialMetadata, LEGAL_RESOURCES, MAR_GAMEZ_ID, ORGANIZATION_ID } from "../../../data/editorial";
+import { getLocalizedPosts, getPillarLabel, type BlogPost } from "../../../data/blog";
 import { WP_ARTICLES, getBestMatchingCase, getBestMatchingSpecialty, getLocalizedArticleBody, type WpArticle } from "../../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
@@ -53,7 +54,7 @@ const { post, full, availableLocales } = Astro.props as {
 const t = getDictionary(lang);
 const localizedBody = getLocalizedArticleBody(full, lang);
 
-const pillarLabel = post.pillar === "seo-audit" ? t.blogFilterSeo : getPillarLabel(post.pillar as PillarId, lang);
+const pillarLabel = getPillarLabel(post.pillar, lang);
 const canonicalArticleUrl = `${FIRM.siteUrl}${localizedPath(lang, `legal-intelligence/${post.slug}`)}`;
 const related = getLocalizedPosts(lang, post.pillar === "seo-audit" ? undefined : post.pillar)
   .filter((p) => p.slug !== post.slug)
@@ -61,27 +62,36 @@ const related = getLocalizedPosts(lang, post.pillar === "seo-audit" ? undefined 
 const matchedCase = getBestMatchingCase(full, lang);
 const matchedSpecialty = getBestMatchingSpecialty(full, lang);
 
-const isMarAuthor = full.author === "Mar Gámez";
-
-const articleSchema = {
-  "@type": "Article",
-  headline: post.title,
-  description: post.excerpt,
-  image: `${FIRM.siteUrl}/assets/og-rryp-global.png`,
-  datePublished: post.date,
-  dateModified: post.date,
-  inLanguage: lang,
-  author: isMarAuthor
-    ? {
-        "@type": "Person",
-        "@id": `${FIRM.siteUrl}/es/equipo/mar-gamez/#person`,
-        name: "Mar Gámez Ramírez",
-        url: `${FIRM.siteUrl}${localizedPath(lang, "equipo/mar-gamez")}`,
-      }
-    : { "@type": "Person", name: full.author },
-  publisher: { "@id": `${FIRM.siteUrl}/#organization` },
-  mainEntityOfPage: `${FIRM.siteUrl}${localizedPath(lang, `legal-intelligence/${post.slug}`)}`,
+const author = articleAuthor(full.author, lang);
+const sourceMetadata = getEditorialMetadata(post.slug);
+const verifiedReview = lang === "es" && sourceMetadata?.reviewedByMar;
+const dates = {
+  published: sourceMetadata?.published ?? post.date,
+  updated: lang === "es" ? sourceMetadata?.updated : undefined,
 };
+const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
+const publishedLabel = dateFormat.format(new Date(dates.published));
+const updatedLabel = dates.updated ? dateFormat.format(new Date(dates.updated)) : undefined;
+const pageTitle = (lang === "es" && sourceMetadata?.title) || `${post.title} | RRYP Legal Intelligence`;
+const description = (lang === "es" && sourceMetadata?.description) || post.excerpt;
+const articleSchema = {
+  "@type": "BlogPosting",
+  "@id": `${canonicalArticleUrl}#article`,
+  url: canonicalArticleUrl,
+  headline: post.title,
+  description,
+  datePublished: dates.published,
+  dateModified: dates.updated,
+  inLanguage: lang,
+  author: full.author === FIRM.brand ? { "@id": ORGANIZATION_ID } : author,
+  articleSection: post.category,
+  publisher: { "@id": ORGANIZATION_ID },
+  mainEntityOfPage: { "@id": `${canonicalArticleUrl}#webpage` },
+  ...(lang !== "es" && {
+    translationOfWork: { "@id": `${FIRM.siteUrl}${localizedPath("es", `legal-intelligence/${post.slug}`)}#article` },
+  }),
+};
+
 ---
 
 <BaseLayout
@@ -89,8 +99,10 @@ const articleSchema = {
   slug={`legal-intelligence/${post.slug}`}
   availableLocales={availableLocales}
   langFallbackSlug="legal-intelligence"
-  title={`${post.title} | RRYP Legal Intelligence`}
-  description={post.excerpt}
+  title={pageTitle}
+  description={description}
+  articleDates={dates}
+  reviewedBy={verifiedReview ? { "@id": MAR_GAMEZ_ID } : undefined}
   activeNav="intel"
   noindex={lang !== "es" && !localizedBody.isTranslated}
   breadcrumbs={[
@@ -113,18 +125,24 @@ const articleSchema = {
       <div class="doc-hero-inner">
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{pillarLabel}</span>
-          <span class="doc-meta-muted">{post.date}</span>
+          <time class="doc-meta-muted" datetime={dates.published}>{publishedLabel}</time>
+          {dates.updated && <span class="doc-meta-muted">Actualizado el <time datetime={dates.updated}>{updatedLabel}</time></span>}
           <span class="doc-meta-muted">{full.readingMin} {t.docReadingMin}</span>
-          {isMarAuthor ? (
-            <a href={localizedPath(lang, "equipo/mar-gamez")} class="doc-meta-muted" style="text-decoration: underline;">
-              {full.author} ({t.cvIcamLabel})
+          {author.url ? (
+            <a href={author.url.replace(FIRM.siteUrl, "")} class="doc-meta-muted" style="text-decoration: underline;">
+              {author.name}
             </a>
           ) : (
-            <span class="doc-meta-muted">{full.author}</span>
+            <span class="doc-meta-muted">{author.name}</span>
           )}
         </div>
         <h1 class="doc-title">{post.title}</h1>
-        <p class="doc-lead">{post.excerpt}</p>
+        <p class="doc-lead">{description}</p>
+        {verifiedReview && (
+          <p class="doc-meta-muted">
+            Revisión jurídica: <a href={localizedPath(lang, "equipo/mar-gamez")}>Mar Gámez Ramírez (ICAM 137007)</a>
+          </p>
+        )}
         <div class="doc-hero-actions">
           <a href={localizedPath(lang, "legal-intelligence")} class="btn btn--outline-dark btn--compact">
             {t.docBackToIntel}
@@ -144,19 +162,15 @@ const articleSchema = {
     <div class="container">
       <div class="doc-layout">
         <div>
-          {localizedBody.isTranslated ? (
-            <article class="doc-prose" set:html={localizedBody.html} />
-          ) : (
-            <div>
-              <article class="doc-prose">
-                <p>{post.excerpt}</p>
-              </article>
-              <p class="doc-lang-note">{t.docSpanishFullNote}</p>
-              <details class="doc-orig-details">
-                <summary>{full.title} (ES)</summary>
-                <article class="doc-prose" set:html={full.html} />
-              </details>
-            </div>
+          <article class="doc-prose" set:html={localizedBody.html} />
+          {lang === "es" && (
+            <section class="doc-prose">
+              <h2>Fuentes y conceptos jurídicos</h2>
+              <ul>
+                <li><a href={LEGAL_RESOURCES.library}>Biblioteca normativa internacional</a></li>
+                <li><a href={LEGAL_RESOURCES.institutions}>Instituciones jurídicas internacionales</a></li>
+              </ul>
+            </section>
           )}
         </div>
 
