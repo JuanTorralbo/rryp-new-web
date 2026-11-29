@@ -1,56 +1,111 @@
 ---
 import { FIRM } from "../data/firm";
-const labels = {
-  es: ["Abrir en Calendly", "Cerrar"],
-  en: ["Open in Calendly", "Close"],
-  fr: ["Ouvrir dans Calendly", "Fermer"],
-  de: ["In Calendly öffnen", "Schließen"],
-  pt: ["Abrir no Calendly", "Fechar"],
-  ru: ["Открыть в Calendly", "Закрыть"],
-  ar: ["فتح في Calendly", "إغلاق"],
-  zh: ["在 Calendly 中打开", "关闭"],
+const english = Astro.props.lang !== "es";
+const copy = english ? {
+  titles: ["Book a free 30-minute call with Gonzalo", "Request a legal consultation (€350)", "Request an urgent consultation (€500)"],
+  name: "Name", email: "Email", language: "Preferred language", slot: "Available times (your local time)",
+  close: "Close", submit: "Submit", confirm: "Your call is booked.", request: "Your request was registered. The appointment and payment are pending.",
+  unavailable: "No times are available. Contact RRYP Global to arrange a call.",
+  error: "We could not complete your request. Please try again or contact RRYP Global.",
+} : {
+  titles: ["Reservar llamada gratuita de 30 minutos con Gonzalo", "Solicitar consulta jurídica (350 €)", "Solicitar consulta urgente (500 €)"],
+  name: "Nombre", email: "Correo electrónico", language: "Idioma preferido", slot: "Horas disponibles (tu hora local)",
+  close: "Cerrar", submit: "Enviar", confirm: "Tu llamada está reservada.", request: "Hemos registrado tu solicitud. La cita y el pago están pendientes.",
+  unavailable: "No hay horas disponibles. Contacta con RRYP Global para concertar una llamada.",
+  error: "No pudimos completar tu solicitud. Inténtalo de nuevo o contacta con RRYP Global.",
 };
-const { lang } = Astro.props as { lang: keyof typeof labels };
-const [external, close] = labels[lang];
 ---
-<dialog id="booking-dialog" aria-labelledby="booking-title" data-events={JSON.stringify(Object.values(FIRM.calendly))}>
-  <header>
-    <strong id="booking-title">Calendly</strong>
-    <button type="button" autofocus>{close}</button>
-  </header>
-  <a data-external target="_blank" rel="noopener noreferrer">{external} ↗</a>
-  <iframe title="Calendly"></iframe>
+{Object.values(FIRM.booking).map(hash => <span id={hash.slice(1)} hidden></span>)}
+<noscript><a href={FIRM.emailHref}>{FIRM.email}</a></noscript>
+<dialog id="booking-dialog" aria-labelledby="booking-title" data-copy={JSON.stringify(copy)} data-events={JSON.stringify(FIRM.booking)} lang={english ? "en" : "es"} dir="ltr">
+  <button data-close type="button">{copy.close}</button>
+  <h2 id="booking-title"></h2>
+  <form>
+    <label data-slot>{copy.slot}<select name="startsAt"></select></label>
+    <label>{copy.name}<input name="name" autocomplete="name" maxlength="160" required /></label>
+    <label>{copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+    <label>{copy.language}<input name="language" maxlength="100" /></label>
+    <button type="submit">{copy.submit}</button>
+  </form>
+  <p role="status"></p>
+  <a href={FIRM.emailHref}>{FIRM.email}</a>
 </dialog>
 <style>
-  dialog { width: min(60rem, 96vw); max-height: 94dvh; margin: auto; padding: 1rem; border: 0; border-radius: .5rem; background: white; color: #222; }
+  dialog { width: min(30rem, 94vw); max-height: 90dvh; margin: auto; padding: 1.25rem; border: 0; border-radius: .5rem; background: white; color: #222; }
   dialog::backdrop { background: rgb(0 0 0 / .65); }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  button { cursor: pointer; padding: .5rem; }
-  a { display: inline-block; margin-block: .5rem; text-decoration: underline; }
-  iframe { display: block; width: 100%; height: min(44rem, 70dvh); border: 0; }
+  form, label { display: grid; gap: .5rem; }
+  form { margin-block: 1rem; }
+  [hidden] { display: none; }
+  a { text-decoration: underline; }
+  button, input, select { padding: .5rem; }
 </style>
 <script>
-  const dialog = document.querySelector<HTMLDialogElement>("#booking-dialog");
-  if (dialog && typeof dialog.showModal === "function") {
-    const events = new Set<string>(JSON.parse(dialog.dataset.events || "[]"));
-    const frame = dialog.querySelector("iframe")!;
-    const direct = dialog.querySelector<HTMLAnchorElement>("[data-external]")!;
-    const title = dialog.querySelector("strong")!;
-    document.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const link = event.target instanceof Element && event.target.closest("a");
-      if (!link || link === direct || !events.has(link.href)) return;
-      event.preventDefault();
-      direct.href = link.href;
-      title.textContent = link.textContent?.trim() || "Calendly";
-      frame.title = title.textContent;
-      const url = new URL(link.href);
-      url.searchParams.set("embed_domain", location.hostname);
-      url.searchParams.set("embed_type", "Inline");
-      frame.src = url.href;
-      dialog.showModal();
-    });
-    dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => frame.removeAttribute("src"));
+  const dialog = document.querySelector<HTMLDialogElement>("#booking-dialog")!;
+  const form = dialog.querySelector("form")!;
+  const select = dialog.querySelector("select")!;
+  const title = dialog.querySelector("h2")!;
+  const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+  const status = dialog.querySelector("[role=status]")!;
+  const copy = JSON.parse(dialog.dataset.copy!);
+  const events = Object.entries(JSON.parse(dialog.dataset.events!));
+  let kind = "";
+  let id = "";
+  async function loadSlots() {
+    submit.disabled = true;
+    select.replaceChildren();
+    try {
+      const response = await fetch("/api/booking");
+      if (!response.ok) throw new Error();
+      const { slots } = await response.json();
+      const format = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "full", timeStyle: "short" });
+      for (const start of slots) select.add(new Option(format.format(start * 1000), start));
+      submit.disabled = !slots.length;
+      if (!slots.length) status.textContent = copy.unavailable;
+    } catch {
+      status.textContent = copy.error;
+    }
   }
+  function open() {
+    const index = events.findIndex(([, hash]) => hash === location.hash);
+    if (index < 0 || dialog.open) return;
+    kind = events[index][0];
+    id = crypto.randomUUID();
+    title.textContent = copy.titles[index];
+    status.textContent = "";
+    form.hidden = false;
+    form.reset();
+    select.required = kind === "initial";
+    select.closest("label")!.hidden = !select.required;
+    submit.disabled = false;
+    dialog.showModal();
+    if (select.required) void loadSlots();
+  }
+  dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (events.some(([, hash]) => hash === location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  });
+  window.addEventListener("hashchange", open);
+  open();
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    const fields = Object.fromEntries(new FormData(form));
+    try {
+      const response = await fetch("/api/booking", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fields, startsAt: Number(fields.startsAt), kind, id }),
+      });
+      if (response.status === 409 && kind === "initial") {
+        status.textContent = copy.error;
+        await loadSlots();
+        return;
+      }
+      if (!response.ok) throw new Error();
+      status.textContent = (kind === "initial" ? copy.confirm : copy.request) + " " + id;
+      form.hidden = true;
+    } catch {
+      status.textContent = copy.error;
+      submit.disabled = false;
+    }
+  });
 </script>

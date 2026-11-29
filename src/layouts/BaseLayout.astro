@@ -395,13 +395,13 @@ const primaryNav = getPrimaryNav(lang);
           <div class="mobile-nav-consult">
             <p class="consult-eyebrow">{t.mobileConsultLabel}</p>
             <div class="mobile-nav-consult-grid">
-              <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="btn btn--lime btn--compact">
+              <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
                 {t.e2Title} ({t.e2Fee})
               </a>
-              <a href={FIRM.calendly.initial} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact">
+              <a href={FIRM.booking.initial} class="btn btn--outline-dark btn--compact">
                 {t.e1Title} ({t.e1Fee})
               </a>
-              <a href={FIRM.calendly.urgent} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact">
+              <a href={FIRM.booking.urgent} class="btn btn--outline-dark btn--compact">
                 {t.e3Title} ({t.e3Fee})
               </a>
             </div>
@@ -424,9 +424,7 @@ const primaryNav = getPrimaryNav(lang);
 
           {urgentHeaderCta ? (
             <a
-              href={FIRM.calendly.urgent}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={FIRM.booking.urgent}
               class="btn btn--lime btn--compact header-cta"
             >
               {t.penalUrgentCta}
@@ -447,15 +445,15 @@ const primaryNav = getPrimaryNav(lang);
                 <p class="consult-eyebrow">{t.consultEyebrow}</p>
                 <p class="consult-heading">{t.consultHeading}</p>
                 <div class="consult-options">
-                  <a href={FIRM.calendly.initial} target="_blank" rel="noopener noreferrer" class="consult-option">
+                  <a href={FIRM.booking.initial} class="consult-option">
                     <strong>{t.e1Title}</strong>
                     <span>{t.consultOpt1Meta}</span>
                   </a>
-                  <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="consult-option consult-option--featured">
+                  <a href={FIRM.booking.legal} class="consult-option consult-option--featured">
                     <strong>{t.e2Title}</strong>
                     <span>{t.consultOpt2Meta}</span>
                   </a>
-                  <a href={FIRM.calendly.urgent} target="_blank" rel="noopener noreferrer" class="consult-option">
+                  <a href={FIRM.booking.urgent} class="consult-option">
                     <strong>{t.e3Title}</strong>
                     <span>{t.consultOpt3Meta}</span>
                   </a>

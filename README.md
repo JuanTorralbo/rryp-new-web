@@ -111,3 +111,19 @@ Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde
 - Fraunces e Inter recortadas a los ejes que se usan (Fraunces: pesos 400 a 700, SOFT 0 a 24, cursiva a 400; Inter: 400 a 700). Son 122 KB menos en el primer pintado sin cambiar ningún estilo.
 - Precarga de la imagen principal y las fuentes del primer pintado en todas las ediciones; la cursiva solo donde el titular la usa. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
 - Móvil sin desbordes horizontales: comprobado en 612 combinaciones de página y ancho (360, 412 y 768 px).
+
+## Reservas propias
+
+La vista previa de reservas necesita una base D1 con el binding
+`BOOKING_DB`. Aplica `migrations/booking/0001.sql` a esa base. Publica
+la disponibilidad de Gonzalo insertando en `booking_slots.starts_at`
+el inicio de cada tramo de 30 minutos en segundos Unix (UTC, múltiplo de
+1800). Para cerrar un tramo sin borrar su historial, marca `enabled = 0`.
+La web muestra cada hora en la zona del visitante.
+
+Las llamadas reservadas y las solicitudes de 350 € y 500 € se guardan en
+`bookings`, que debe consultarse desde el acceso de administración de D1.
+Las solicitudes de pago no fijan una cita ni cobran al cliente. Esta versión
+no sincroniza calendarios externos, envía confirmaciones por correo ni
+gestiona cancelaciones de clientes. Usa una base separada con datos ficticios
+para la vista previa.

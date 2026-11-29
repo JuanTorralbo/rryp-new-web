@@ -18,10 +18,10 @@ export const FIRM = {
     { label: "YouTube", url: "https://www.youtube.com/@RRYPGlobal_PodcastAbogados" },
     { label: "Substack", url: "https://relacionateypunto.substack.com/" },
   ],
-  calendly: {
-    initial: "https://calendly.com/rrypglobal-equipo/admision-de-clientes-rryp-global",
-    legal: "https://calendly.com/rryp/consulta-legal",
-    urgent: "https://calendly.com/rryp/consulta_legal_urgente",
+  booking: {
+    initial: "#reserva-inicial",
+    legal: "#reserva-juridica",
+    urgent: "#reserva-urgente",
   },
   legalLinks: {
     notice: "https://rrypglobal.com/aviso-legal-y-terminos-de-uso/",
