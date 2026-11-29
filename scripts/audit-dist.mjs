@@ -196,10 +196,24 @@ for (const [source, destination] of redirects) {
   if (!source.includes("*") && targetExists(source)) redirectIssues.push(`${source}: shadows a built page`);
 }
 
-// Verify static search indexes for all 6 locales
-const missingSearchJson = ["es", "en", "de", "pt", "ru", "zh"].filter(
-  (loc) => !fs.existsSync(path.join(DIST, "data", `search-${loc}.json`))
-);
+const locales = ["es", "en", "de", "pt", "ru", "zh"];
+const missingSearchJson = [];
+const editorialIndexIssues = [];
+for (const locale of locales) {
+  if (!fs.existsSync(path.join(DIST, "data", `search-${locale}.json`))) missingSearchJson.push(locale);
+  const dataPath = path.join(DIST, "data", `rag-${locale}.json`);
+  if (!fs.existsSync(dataPath)) {
+    editorialIndexIssues.push(`Missing rag-${locale}.json`);
+    continue;
+  }
+  const entries = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+  if (!entries.length) editorialIndexIssues.push(`Empty corpus for ${locale}`);
+  for (const entry of entries) {
+    if (entry.lang !== locale || !entry.url.startsWith(`/${locale}/`) || !pageIndex.has(SITE_ORIGIN + entry.url)) {
+      editorialIndexIssues.push(`Invalid ${locale} source: ${entry.url}`);
+    }
+  }
+}
 
 const report = [
   ["HTML files audited", htmlFiles.length],
@@ -216,6 +230,7 @@ const report = [
   ["<img> missing width/height", imgsNoDim.length],
   ["Heading hierarchy skips", headingSkips.length],
   ["Missing search JSON indexes", missingSearchJson.length],
+  ["Editorial index issues", editorialIndexIssues.length],
 ];
 
 console.log("\n=== RRYP GLOBAL POST-BUILD AUDIT ===");
@@ -236,6 +251,7 @@ const failures = [
   ["imgsNoDim", imgsNoDim],
   ["headingSkips", headingSkips],
   ["missingSearchJson", missingSearchJson],
+  ["editorialIndexIssues", editorialIndexIssues],
 ].filter(([, list]) => list.length > 0);
 
 if (failures.length > 0) {

@@ -5,11 +5,11 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 ## Qué incluye
 
 1. **6 idiomas en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/` y `/zh/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`.
-   - Paridad de traducciones comprobada en cada build: **770 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
+   - Paridad de traducciones comprobada en cada build: **768 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
 2. **RRYP Legal Intelligence (blog + IA):**
    - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). El resto de idiomas sirve solo los artículos traducidos (36 por idioma ahora mismo), sin mezclar texto en español.
    - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
-   - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) con recuperación sobre `public/data/rag-index.json` (474 documentos).
+   - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) consulta índices por idioma generados a partir del contenido publicado. Si no hay acceso al proveedor, el navegador carga el índice en la primera consulta y muestra referencias del archivo.
 3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
 4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`), bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`).
 5. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
@@ -48,7 +48,7 @@ npm run audit    # auditoría técnica del build
 npx wrangler pages dev dist --ip 127.0.0.1 --port 4321
 ```
 
-Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con Wrangler, configure `GROQ_API_KEY` en un archivo local `.dev.vars` excluido de Git. El servidor Python sigue disponible con `python3 scripts/serve-preview.py` y lee `.env`.
+Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con Wrangler, configure `GROQ_API_KEY` en un archivo local `.dev.vars` excluido de Git. `python3 scripts/serve-preview.py` arranca el mismo entorno de Wrangler y usa `.env` si existe.
 
 ## Despliegue (Cloudflare Pages)
 
@@ -65,11 +65,13 @@ El sitemap público de WordPress del 29 de noviembre de 2026 enumera 523 URLs ú
 
 La web pública también ofrece francés y árabe. Este repositorio incluye español, inglés, alemán, portugués, ruso y chino. Para conservar la cobertura actual al cambiar el dominio, faltan las ediciones francesa y árabe y sus rutas históricas. Conviene contrastar también los backlinks, las URLs con tráfico de Search Console y las rutas de archivos fuera de los sitemaps.
 
-Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde la infraestructura pública, envíe `/sitemap.xml` a Search Console y pruebe el formulario y el asistente con las credenciales de producción.
+Antes de conectar el dominio, valide también el envío en Resend, el asistente en Groq y la configuración real de proveedores. La política de cookies importada describe GA4 y Google Ads. Si se mantienen, verifique la continuidad de la medición y del consentimiento con las propiedades de RRYP y ajuste la política a la configuración definitiva.
+
+Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde la infraestructura pública y envíe `/sitemap.xml` a Search Console.
 
 ## Rendimiento
 
 - Fuentes WOFF2 autoalojadas con `unicode-range` y fuentes de reserva calibradas (`Inter Fallback`, `Fraunces Fallback`, `Glacial Fallback`) para que el cambio de fuente no desplace el contenido.
 - Fotos en AVIF y WebP con `srcset`; logotipos de cabecera y pie a 320 px con la proporción exacta del original.
-- Precarga de la imagen principal y de las fuentes del primer pantallazo (Inter, Fraunces y Glacial), `speculationrules` para precargar al pasar el ratón y anchos de lectura en `em` (no dependen de que cargue la fuente).
+- Precarga de la imagen principal y las fuentes críticas según la plantilla y el idioma. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
 - Móvil sin desbordes horizontales: comprobado en 612 combinaciones de página y ancho (360, 412 y 768 px).

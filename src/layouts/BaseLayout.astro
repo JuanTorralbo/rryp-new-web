@@ -256,28 +256,10 @@ const primaryNav = getPrimaryNav(lang);
     ) : (
       preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
     )}
-    <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/GlacialIndifference-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    {lang !== "zh" && <link rel="preload" href={lang === "ru" ? "/assets/fonts/inter-cyrillic-wght-normal.woff2" : "/assets/fonts/inter-latin-wght-normal.woff2"} as="font" type="font/woff2" crossorigin />}
+    {preloadBase && lang !== "ru" && lang !== "zh" && <link rel="preload" href="/assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />}
 
     <script type="application/ld+json" set:html={jsonLd} />
-    <script
-      type="speculationrules"
-      set:html={JSON.stringify({
-        prefetch: [
-          {
-            where: {
-              and: [
-                { href_matches: `/${lang}/*` },
-                { not: { href_matches: "/api/*" } },
-              ],
-            },
-            eagerness: "moderate",
-          },
-        ],
-      })}
-    />
   </head>
   <body data-locale={lang}>
     <a href="#inicio" class="skip-link">{t.skipLink}</a>

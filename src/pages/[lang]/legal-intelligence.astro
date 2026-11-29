@@ -37,6 +37,7 @@ const blogUiConfig = JSON.stringify({
   showingTmpl: t.blogShowing,
   loadMoreTmpl: t.blogLoadMore,
   noResults: t.blogNoResults,
+  loadError: t.blogLoadError,
   readFull: t.blogReadFull,
   seoLabel: t.blogFilterSeo,
   pillarLabels: {
@@ -70,7 +71,7 @@ const blogUiConfig = JSON.stringify({
             placeholder={t.blogSearchPlaceholder}
             aria-label={t.ariaBlogSearch}
           />
-          <span class="blog-count-label" id="blog-count-label">
+          <span class="blog-count-label" id="blog-count-label" role="status">
             {t.blogShowing
               .replace("{shown}", String(initialPosts.length))
               .replace("{total}", String(countAll))}
@@ -162,6 +163,7 @@ const blogUiConfig = JSON.stringify({
 
     var cfg = JSON.parse(cfgEl.textContent || "{}");
     var allPosts = [];
+    var request;
     var params = new URLSearchParams(window.location.search);
     var activeFilter = params.get("pilar") || "all";
     var searchTerm = params.get("q") || "";
@@ -240,14 +242,27 @@ const blogUiConfig = JSON.stringify({
       });
     }
 
-    fetch(cfg.feedUrl)
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (data) {
-        allPosts = Array.isArray(data) ? data : [];
-        syncFilterButtons();
-        if (activeFilter !== "all" || searchTerm) render();
-      })
-      .catch(function () {});
+    function updateArchive() {
+      if (!request) {
+        request = fetch(cfg.feedUrl)
+          .then(function (response) {
+            if (!response.ok) throw new Error("Archive unavailable");
+            return response.json();
+          })
+          .then(function (data) {
+            if (!Array.isArray(data)) throw new Error("Archive unavailable");
+            allPosts = data;
+          });
+      }
+      var pending = request;
+      pending.then(render).catch(function () {
+        if (request === pending) request = undefined;
+        if (countLabel) countLabel.textContent = cfg.loadError;
+      });
+    }
+
+    syncFilterButtons();
+    if (activeFilter !== "all" || searchTerm) updateArchive();
 
     document.querySelectorAll(".filter-pill[data-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -260,7 +275,7 @@ const blogUiConfig = JSON.stringify({
           else nextUrl.searchParams.set("pilar", activeFilter);
           window.history.replaceState(null, "", nextUrl.toString());
         }
-        render();
+        updateArchive();
       });
     });
 
@@ -268,14 +283,14 @@ const blogUiConfig = JSON.stringify({
       searchInput.addEventListener("input", function () {
         searchTerm = searchInput.value || "";
         visibleCount = 18;
-        render();
+        updateArchive();
       });
     }
 
     if (loadMoreBtn) {
       loadMoreBtn.addEventListener("click", function () {
         visibleCount += 18;
-        render();
+        updateArchive();
       });
     }
   })();
