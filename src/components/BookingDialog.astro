@@ -40,7 +40,14 @@ const copy = english ? {
   .days :global(button) { border:0; padding:.5rem; background:transparent; color:inherit; }
   .days :global(button:disabled) { opacity:.3; }
   .days :global([aria-pressed=true]) { color:white; background:#47202D; }
-  dialog::backdrop { background: rgb(14 18 17 / .7); }
+  dialog::backdrop { background: rgb(14 18 17 / .48); backdrop-filter: blur(4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog { transition: opacity 150ms, transform 150ms, display 150ms allow-discrete, overlay 150ms allow-discrete; opacity: 0; transform: translateY(5px); }
+    dialog[open] { opacity: 1; transform: none; }
+    dialog::backdrop { opacity: 0; transition: opacity 150ms, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+    dialog[open]::backdrop { opacity: 1; }
+    @starting-style { dialog[open] { opacity: 0; transform: translateY(5px); } dialog[open]::backdrop { opacity: 0; } }
+  }
   .booking-head { background: #47202D; color: #F7F4ED; padding: 1.2rem clamp(1.25rem, 5vw, 2.5rem) 1.8rem; }
   h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: .8rem 0 0; }
   [data-close] { display: block; margin-inline-start: auto; background: transparent; color: inherit; border: 0; padding: .5rem; cursor: pointer; }
@@ -68,7 +75,7 @@ const copy = english ? {
     submit.disabled = true;
     select.replaceChildren();
     try {
-      const response = await fetch("/api/booking");
+      const response = await fetch("/api/booking?kind=" + kind);
       if (!response.ok) throw new Error();
       const { slots } = await response.json();
       const days = dialog.querySelector<HTMLElement>(".days")!;
@@ -121,14 +128,21 @@ const copy = english ? {
     form.hidden = false;
     form.querySelector<HTMLElement>("[data-method]")!.hidden = kind === "initial";
     form.reset();
-    dialog.querySelector<HTMLElement>("[data-days]")!.hidden = kind !== "initial";
-    select.required = kind === "initial";
+    dialog.querySelector<HTMLElement>("[data-days]")!.hidden = kind === "legal";
+    select.required = kind !== "legal";
     select.closest("label")!.hidden = !select.required;
     submit.disabled = false;
     dialog.showModal();
     if (select.required) void loadSlots();
   }
   dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+  function outside(event: PointerEvent | MouseEvent) {
+    const box = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  }
+  let startedOutside = false;
+  dialog.addEventListener("pointerdown", event => { startedOutside = outside(event); });
+  dialog.addEventListener("click", event => { if (startedOutside && outside(event)) dialog.close(); });
   dialog.addEventListener("close", () => {
     if (events.some(([, hash]) => hash === location.hash)) history.replaceState(null, "", location.pathname + location.search);
   });
@@ -143,7 +157,7 @@ const copy = english ? {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...fields, startsAt: Number(fields.startsAt), kind, id }),
       });
-      if (response.status === 409 && kind === "initial") {
+      if (response.status === 409 && kind !== "legal") {
         status.textContent = copy.error;
         await loadSlots();
         return;

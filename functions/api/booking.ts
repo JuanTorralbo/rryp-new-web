@@ -18,12 +18,15 @@ export type Env = CalendarEnv & {
 type Context = { request: Request; env: Env };
 const slots = `SELECT starts_at FROM booking_slots
   WHERE enabled = 1 AND starts_at > unixepoch()
-  AND NOT EXISTS (SELECT 1 FROM bookings WHERE bookings.starts_at = booking_slots.starts_at)`;
+  AND NOT EXISTS (SELECT 1 FROM bookings WHERE bookings.starts_at = booking_slots.starts_at OR booking_slots.starts_at IN (bookings.urgent_start, bookings.urgent_start + 1800))`;
 
-export async function onRequestGet({ env }: Context) {
+const urgentSlots = `WITH free AS (${slots}) SELECT starts_at FROM free WHERE starts_at + 1800 IN (SELECT starts_at FROM free)`;
+
+export async function onRequestGet({ request, env }: Context) {
   if (!env.BOOKING_DB) return apiJson({ error: "unavailable" }, 503);
-  const { results } = await env.BOOKING_DB.prepare(slots + " ORDER BY starts_at LIMIT 1000").all();
-  try { return apiJson({ slots: await availableSlots(env, results.map(row => row.starts_at)) }, 200); }
+  const urgent = new URL(request.url).searchParams.get("kind") === "urgent";
+  const { results } = await env.BOOKING_DB.prepare((urgent ? urgentSlots : slots) + " ORDER BY starts_at LIMIT 1000").all();
+  try { return apiJson({ slots: await availableSlots(env, results.map(row => row.starts_at), urgent ? 3600 : 1800) }, 200); }
   catch { return apiJson({ error: "calendar" }, 503); }
 }
 
@@ -38,7 +41,7 @@ export async function onRequestPost({ request, env }: Context) {
   const language = String(payload.body.language ?? "").trim();
   if (
     (kind !== "initial" && kind !== "legal" && kind !== "urgent") ||
-    (kind === "initial" && !Number.isSafeInteger(startsAt)) ||
+    (kind !== "legal" && !Number.isSafeInteger(startsAt)) ||
     typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id) ||
     !name || name.length > 160 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     language.length > 100
@@ -50,23 +53,23 @@ export async function onRequestPost({ request, env }: Context) {
   const checkout = kind !== "initial" && (method === "card" || method === "bizum") ? links[method] : undefined;
   const terminalReady = env.REDSYS_SECRET && env.REDSYS_MERCHANT && env.REDSYS_TERMINAL && (method === "card" || method === "bizum");
   if (kind !== "initial" && method !== "transfer" && !terminalReady && !checkout?.startsWith("https://")) return apiJson({error:"payment_unavailable"},503);
-  if (kind === "initial" && env.GONZALO_CALENDAR_ID) {
-    const existing = await db.prepare("SELECT starts_at FROM bookings WHERE id=? AND starts_at=?").bind(id,startsAt).all();
+  if (kind !== "legal" && env.GONZALO_CALENDAR_ID) {
+    const existing = await db.prepare("SELECT starts_at FROM bookings WHERE id=? AND COALESCE(starts_at,urgent_start)=?").bind(id,startsAt).all();
     if (!existing.results.length) {
-      try { if (!(await availableSlots(env,[Number(startsAt)])).length) return apiJson({error:"taken"},409); }
+      try { if (!(await availableSlots(env,[Number(startsAt)],kind === "urgent" ? 3600 : 1800)).length) return apiJson({error:"taken"},409); }
       catch { return apiJson({error:"calendar"},503); }
     }
   }
-  const query = kind === "initial"
-    ? `INSERT OR IGNORE INTO bookings (id, kind, name, email, language, starts_at)
-       SELECT ?, ?, ?, ?, ?, starts_at FROM (${slots}) WHERE starts_at = ?`
+  const query = kind !== "legal"
+    ? `INSERT OR IGNORE INTO bookings (id, kind, name, email, language, ${kind === "urgent" ? "urgent_start" : "starts_at"})
+       SELECT ?, ?, ?, ?, ?, starts_at FROM (${kind === "urgent" ? urgentSlots : slots}) WHERE starts_at = ?`
     : "INSERT OR IGNORE INTO bookings (id, kind, name, email, language) VALUES (?, ?, ?, ?, ?)";
   const fields = [id, kind, name, email, language];
-  const result = await db.prepare(query).bind(...fields, ...(kind === "initial" ? [startsAt] : [])).run();
+  const result = await db.prepare(query).bind(...fields, ...(kind !== "legal" ? [startsAt] : [])).run();
   if (!result.meta.changes) {
     const { results } = await db.prepare(
-      "SELECT starts_at FROM bookings WHERE id = ? AND kind = ? AND name = ? AND email = ? AND language = ? AND starts_at IS ?",
-    ).bind(...fields, kind === "initial" ? startsAt : null).all();
+      "SELECT starts_at FROM bookings WHERE id = ? AND kind = ? AND name = ? AND email = ? AND language = ? AND COALESCE(starts_at,urgent_start) IS ?",
+    ).bind(...fields, kind !== "legal" ? startsAt : null).all();
     if (!results.length) return apiJson({ error: "taken" }, 409);
   }
   if (kind !== "initial" && terminalReady) {
