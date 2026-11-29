@@ -45,19 +45,19 @@ const triageConfig = JSON.stringify({
       badge: `${t.e1Title} (${t.e1Fee})`,
       title: `${t.e1Title} — ${t.e1Dur}`,
       desc: t.e1Desc,
-      calendly: FIRM.calendly.initial,
+      calendly: FIRM.booking.initial,
     },
     legal: {
       badge: `${t.e2Title} (${t.e2Fee})`,
       title: `${t.e2Title} — ${t.e2Dur}`,
       desc: t.e2Desc,
-      calendly: FIRM.calendly.legal,
+      calendly: FIRM.booking.legal,
     },
     urgent: {
       badge: `${t.e3Title} (${t.e3Fee})`,
       title: `${t.e3Title} — ${t.e3Dur}`,
       desc: t.e3Desc,
-      calendly: FIRM.calendly.urgent,
+      calendly: FIRM.booking.urgent,
     },
   },
   casesByPillar,
@@ -162,7 +162,7 @@ const contactSchema = {
           <p class="triage-res-desc" id="triage-res-desc"></p>
 
           <div class="triage-res-actions">
-            <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="btn btn--lime btn--compact" id="triage-btn-book">
+            <a href={FIRM.booking.legal} class="btn btn--lime btn--compact" id="triage-btn-book">
               {c.recBtnBook}
             </a>
             <a href={FIRM.whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact" id="triage-btn-wa">

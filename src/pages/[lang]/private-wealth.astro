@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../components/EntryRoutes.astro";
 import { FIRM } from "../../data/firm";
 import { getLocalizedPosts } from "../../data/blog";
-import { getSpecialtiesByPillar } from "../../data/wp";
+import { getCaseBySlug, getSpecialtyBySlug, getSpecialtiesByPillar } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 import { routeParams, routedPaths } from "../../i18n/route";
@@ -21,6 +21,14 @@ const t = getDictionary(lang);
 const posts = getLocalizedPosts(lang, "private-wealth").slice(0, 6);
 const totalCount = getLocalizedPosts(lang, "private-wealth").length;
 const specialties = getSpecialtiesByPillar("private-wealth", lang);
+
+const featuredCases = [
+  "impugnacion-de-testamento-de-elevado-patrimonio-otorgado-en-espana-por-causante-extranjero",
+  "liquidacion-de-bienes-conyugales-en-estados-unidos-y-espana",
+  "liquidacion-internacional-de-gananciales-por-importe-superior-a-4-000-000e",
+  "liquidacion-de-gananciales-con-bienes-en-francia-y-espana",
+].map(slug => getCaseBySlug(slug, lang)!);
+const disputeRoutes = ["sucesiones-internacionales", "liquidacion-bienes-conyugales"].map(slug => getSpecialtyBySlug(slug, lang)!);
 
 const serviceSchema = {
   "@type": "Service",
@@ -75,18 +83,18 @@ const listSchema = {
           <h1 class="hero-title hero-anim hero-anim--d1" set:html={t.pwHeroTitle} />
           <p class="hero-lead hero-anim hero-anim--d2">{t.pwHeroLead}</p>
           <div class="hero-cta-group hero-anim hero-anim--d3">
-            <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="btn btn--lime">
-              {t.pCta350}
+            <a href={FIRM.booking.initial} class="btn btn--lime">
+              {t.e1Btn}
             </a>
-            <a href={`${localizedPath(lang, "legal-intelligence")}?pilar=private-wealth`} class="btn btn--outline-dark">
-              {t.pwAllBtn}
+            <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--outline-dark">
+              {t.pCta350}
             </a>
           </div>
         </div>
 
         <aside class="subhero-aside hero-anim hero-anim--d4">
-          <p class="subhero-aside-label">{t.pwAsideLabel}</p>
-          <p>{t.pwAsideText}</p>
+          <p class="subhero-aside-label">{t.e1Title}</p>
+          <p>{t.e1Desc}</p>
         </aside>
       </div>
     </div>
@@ -102,6 +110,9 @@ const listSchema = {
         <p class="section-intro">{t.pwScopeIntro}</p>
       </div>
 
+      <ul>
+        {disputeRoutes.map(sp => <li><a href={localizedPath(lang, `especialidades/${sp.slug}`)}>{sp.title}</a></li>)}
+      </ul>
       <div class="scope-grid" data-reveal>
         <article class="scope-item">
           <h3>{t.pwS1T}</h3>
@@ -158,22 +169,12 @@ const listSchema = {
       </div>
 
       <div class="cases-list" data-reveal>
-        <div class="case-row">
-          <span class="case-pillar-tag">{t.pwCase1Tag}</span>
-          <p class="case-row-title">{t.pwCase1Title}</p>
-        </div>
-        <div class="case-row">
-          <span class="case-pillar-tag">{t.pwCase2Tag}</span>
-          <p class="case-row-title">{t.pwCase2Title}</p>
-        </div>
-        <div class="case-row">
-          <span class="case-pillar-tag">{t.pwCase3Tag}</span>
-          <p class="case-row-title">{t.pwCase3Title}</p>
-        </div>
-        <div class="case-row">
-          <span class="case-pillar-tag">{t.pwCase4Tag}</span>
-          <p class="case-row-title">{t.pwCase4Title}</p>
-        </div>
+        {featuredCases.map(item => (
+          <div class="case-row">
+            <span class="case-pillar-tag">{item.pillarLabel}</span>
+            <a class="case-row-title" href={localizedPath(lang, `casos/${item.slug}`)}>{item.title}</a>
+          </div>
+        ))}
       </div>
     </div>
   </section>
