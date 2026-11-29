@@ -50,7 +50,7 @@ if (dicts.es) {
       }
     }
   }
-  console.log(`OK: 6 diccionarios verificados (${baseKeys.length} claves por idioma, paridad 100%).`);
+  console.log(`OK: ${LOCALES.length} diccionarios verificados (${baseKeys.length} claves por idioma, paridad 100%).`);
 }
 
 // 3. Cero puntos intermedios en src/ y public/
