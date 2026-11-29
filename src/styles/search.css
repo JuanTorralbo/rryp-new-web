@@ -49,8 +49,8 @@ html.rs-lock body {
     radial-gradient(120% 80% at 0% 0%, rgba(184, 155, 94, 0.09), transparent 55%),
     linear-gradient(rgba(247, 244, 237, 0.022), rgba(247, 244, 237, 0.022)),
     var(--rs-bg);
-  border: 1px solid var(--rs-line);
-  border-radius: 6px;
+  border: var(--panel-border);
+  border-radius: var(--radius-arch);
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   opacity: 0;

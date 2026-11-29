@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Puerta de calidad obligatoria antes de cada build de RRYP Global:
- * 1. Verifica paridad del 100% de claves en los 6 diccionarios (es, en, de, pt, ru, zh).
+ * 1. Verifica paridad del 100% de claves en los 8 diccionarios (es, en, de, pt, ru, zh, fr, ar).
  * 2. Verifica 0 valores vacios.
  * 3. Verifica 0 puntos intermedios (U+00B7) en todo src/ y public/.
  * 4. Verifica que src/styles/global.css solo utiliza los 5 colores oficiales exactos.
@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const LOCALES = ["es", "en", "de", "pt", "ru", "zh"];
+const LOCALES = ["es", "en", "de", "pt", "ru", "zh", "fr", "ar"];
 const OFFICIAL_HEX = ["#0E1211", "#47202D", "#B89B5E", "#E1ED63", "#F7F4ED"];
 
 let failed = false;

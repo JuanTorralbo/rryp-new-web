@@ -564,9 +564,9 @@ main {
   background-color: rgba(14, 18, 17, 0.9);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid rgba(184, 155, 94, 0.28);
+  border: var(--panel-border);
   border-radius: var(--radius-arch);
-  box-shadow: 0 22px 48px rgba(14, 18, 17, 0.56);
+  box-shadow: var(--panel-shadow);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2455,7 +2455,7 @@ main {
    Responsive
    ========================================================================== */
 
-@media (max-width: 1160px) {
+@media (max-width: 1440px) { /* cabecera: el menú completo necesita ~1.425 px en inglés */
   .main-nav {
     display: none;
   }
@@ -2642,6 +2642,9 @@ main {
   --radius-arch: 4px;
   --shadow-dark-elevated: 0 16px 36px rgba(14, 18, 17, 0.34);
   --shadow-cream-card: 0 6px 18px rgba(14, 18, 17, 0.055);
+  /* Paneles flotantes (desplegables, idioma, consulta, buscador y reservas): un solo filo dorado fino. */
+  --panel-border: 1px solid rgba(184, 155, 94, 0.45);
+  --panel-shadow: 0 22px 48px rgba(14, 18, 17, 0.56);
 }
 
 ::selection {
@@ -3093,11 +3096,11 @@ html.is-scrolled .site-header {
   background-color: rgba(14, 18, 17, 0.9);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid var(--rryp-gold);
+  border: var(--panel-border);
   border-radius: var(--radius-arch);
   padding: 20px;
   color: var(--rryp-cream);
-  box-shadow: var(--shadow-dark-elevated);
+  box-shadow: var(--panel-shadow);
   z-index: 55;
 }
 
@@ -3765,9 +3768,9 @@ html.cc-pending #rryp-cookie-dialog[hidden] {
   background-color: rgba(14, 18, 17, 0.9);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid var(--rryp-gold);
+  border: var(--panel-border);
   border-radius: var(--radius-arch);
-  box-shadow: var(--shadow-dark-elevated);
+  box-shadow: var(--panel-shadow);
   flex-direction: column;
   gap: 2px;
   z-index: 60;
@@ -3848,7 +3851,7 @@ html.cc-pending #rryp-cookie-dialog[hidden] {
   padding-bottom: 84px;
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1440px) { /* cabecera: el menú completo necesita ~1.425 px en inglés */
   .main-nav.is-open {
     max-height: calc(100vh - 76px);
     overflow-y: auto;
