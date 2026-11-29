@@ -1,8 +1,9 @@
 import { defineConfig } from "astro/config";
 import sitemap from "./scripts/sitemap.mjs";
+import fontPreloads from "./scripts/font-preloads.mjs";
 
 export default defineConfig({
-  integrations: [sitemap()],
+  integrations: [fontPreloads(), sitemap()],
   site: "https://rrypglobal.com",
   trailingSlash: "always",
   compressHTML: true,

@@ -1,4 +1,6 @@
 import paths from "./locale-migration/paths.json";
+import { SANITY } from "./sanity";
+import { sanityMigratedRoutes } from "./sanity-client";
 
 export const MIGRATED_LOCALES = {
   fr: { code: "FR", native: "Français" },
@@ -7,8 +9,11 @@ export const MIGRATED_LOCALES = {
 
 export type MigratedLocale = keyof typeof MIGRATED_LOCALES;
 
+// Traducciones fr y ar publicadas en Sanity (vacío si Sanity no está configurado).
+const SANITY_ROUTES = sanityMigratedRoutes(SANITY, paths as Record<MigratedLocale, Record<string, string>>);
+
 export function migratedRoute(locale: MigratedLocale, spanishPath: string): string | undefined {
-  return (paths[locale] as Record<string, string>)[spanishPath];
+  return (paths[locale] as Record<string, string>)[spanishPath] ?? SANITY_ROUTES[locale][spanishPath];
 }
 
 export function migratedLanguageLinks(spanishPath: string) {

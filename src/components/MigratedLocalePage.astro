@@ -5,11 +5,12 @@ import "../styles/migrated-locales.css";
 import ResponsivePhoto from "./ResponsivePhoto.astro";
 import ContactIntake from "./ContactIntake.astro";
 import LegalAiConsole from "./LegalAiConsole.astro";
+import CookieConsent, { type CookieCopy } from "./CookieConsent.astro";
+import { CONSENT_PENDING_SNIPPET } from "../data/consent-snippet";
 import { FIRM } from "../data/firm";
 import { getEditorialMetadata, ORGANIZATION_ID } from "../data/editorial";
 import { migratedLanguageLinks, migratedRoute, type MigratedPage } from "../data/localized-routes";
-import frenchPages from "../data/locale-migration/fr.json";
-import arabicPages from "../data/locale-migration/ar.json";
+import { MIGRATED_PAGES } from "../data/migrated-pages";
 import { LOCALES, LOCALE_LABELS, localizedPath } from "../i18n/config";
 
 interface Props { page: MigratedPage }
@@ -75,6 +76,29 @@ const form = rtl ? {
   formDirectSendNote: "L’envoi du formulaire a échoué. Vous pouvez envoyer votre message par e-mail ou nous contacter sur WhatsApp.",
   formSendEmailBtn: "Envoyer par e-mail", formSendWaBtn: "WhatsApp",
 };
+// Gestor de consentimiento con los mismos textos que Complianz mostraba en rrypglobal.com.
+const cookieCopy: CookieCopy = rtl ? {
+  cookieTitle: "إدارة الموافقة", cookieClose: "إغلاق نافذة ملفات تعريف الارتباط",
+  cookieBody: "لتقديم أفضل التجارب، نستخدم تقنيات مثل ملفات تعريف الارتباط لتخزين معلومات الجهاز و/أو الوصول إليها. ستسمح لنا الموافقة على هذه التقنيات بمعالجة البيانات مثل سلوك التصفح أو المعرفات الفريدة على هذا الموقع. قد يؤثر عدم الموافقة أو سحب الموافقة سلبًا على بعض الميزات والوظائف.",
+  cookieCatFuncTitle: "وظيفية", cookieAlwaysActive: "نشطة دائمًا",
+  cookieCatFuncDesc: "التخزين أو الوصول التقني ضروري تمامًا للغرض المشروع المتمثل في تمكين استخدام خدمة محددة طلبها المشترك أو المستخدم صراحةً، أو لغرض وحيد هو نقل اتصال عبر شبكة اتصالات إلكترونية.",
+  cookieCatPrefTitle: "التفضيلات", cookieCatPrefDesc: "التخزين أو الوصول التقني ضروري للغرض المشروع المتمثل في تخزين تفضيلات لم يطلبها المشترك أو المستخدم.",
+  cookieCatStatTitle: "الإحصائيات", cookieCatStatDesc: "التخزين أو الوصول التقني الذي يُستخدم حصريًا لأغراض إحصائية.",
+  cookieCatMktTitle: "التسويق", cookieCatMktDesc: "التخزين أو الوصول التقني مطلوب لإنشاء ملفات تعريف للمستخدمين لإرسال الإعلانات، أو لتتبع المستخدم على موقع ويب أو عبر عدة مواقع ويب لأغراض تسويقية مماثلة.",
+  cookieAccept: "قبول", cookieDeny: "رفض", cookieViewPrefs: "عرض التفضيلات", cookieSavePrefs: "حفظ التفضيلات", cookieManagePill: "إدارة الموافقة",
+  legalCookies: copy.cookies, legalPrivacy: copy.privacy, legalNotice: copy.legalNotice,
+} : {
+  cookieTitle: "Gérer le consentement", cookieClose: "Fermer la fenêtre des cookies",
+  cookieBody: "Pour offrir les meilleures expériences, nous utilisons des technologies telles que les cookies pour stocker et/ou accéder aux informations des appareils. Le fait de consentir à ces technologies nous permettra de traiter des données telles que le comportement de navigation ou les ID uniques sur ce site. Le fait de ne pas consentir ou de retirer son consentement peut avoir un effet négatif sur certaines caractéristiques et fonctions.",
+  cookieCatFuncTitle: "Fonctionnel", cookieAlwaysActive: "Toujours activé",
+  cookieCatFuncDesc: "Le stockage ou l’accès technique est strictement nécessaire dans la finalité d’intérêt légitime de permettre l’utilisation d’un service spécifique explicitement demandé par l’abonné ou l’utilisateur, ou dans le seul but d’effectuer la transmission d’une communication sur un réseau de communications électroniques.",
+  cookieCatPrefTitle: "Préférences", cookieCatPrefDesc: "Le stockage ou l’accès technique est nécessaire dans la finalité d’intérêt légitime de stocker des préférences qui ne sont pas demandées par l’abonné ou la personne utilisant le service.",
+  cookieCatStatTitle: "Statistiques", cookieCatStatDesc: "Le stockage ou l’accès technique qui est utilisé exclusivement à des fins statistiques.",
+  cookieCatMktTitle: "Marketing", cookieCatMktDesc: "Le stockage ou l’accès technique est nécessaire pour créer des profils d’internautes afin d’envoyer des publicités, ou pour suivre l’internaute sur un site web ou sur plusieurs sites web ayant des finalités marketing similaires.",
+  cookieAccept: "Accepter", cookieDeny: "Refuser", cookieViewPrefs: "Voir les préférences", cookieSavePrefs: "Enregistrer les préférences", cookieManagePill: "Gérer le consentement",
+  legalCookies: copy.cookies, legalPrivacy: copy.privacy, legalNotice: copy.legalNotice,
+};
+const cookieLinks = { cookies: link("/es/legal/cookies/"), privacy: link("/es/legal/privacidad/"), notice: link("/es/legal/aviso-legal/") };
 const languages = [
   ...LOCALES.map((locale) => ({
     locale, native: LOCALE_LABELS[locale].native,
@@ -82,7 +106,7 @@ const languages = [
   })),
   ...migratedLanguageLinks(es),
 ];
-const allPages = (rtl ? arabicPages : frenchPages) as MigratedPage[];
+const allPages = MIGRATED_PAGES[lang];
 const visibleArticles = archive ? allPages.filter(({ kind, wp }) => kind === "post" && wp !== "/blog-de-rryp-global/") : [];
 const sections = topicIndex ? allPages.filter(({ kind }) => kind === "category") : [];
 const description = page.description || page.heading;
@@ -110,6 +134,7 @@ const schema = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline set:html={CONSENT_PENDING_SNIPPET} />
     <title>{page.title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -270,5 +295,6 @@ const schema = {
         </ul>
       </div>
     </footer>
+    <CookieConsent lang={lang} copy={cookieCopy} links={cookieLinks} />
   </body>
 </html>

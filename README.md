@@ -10,9 +10,18 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
    - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). Inglés, alemán, portugués, ruso y chino tienen 36 artículos traducidos por edición. Francés y árabe incluyen los 429 artículos de las ediciones públicas, con buscador propio.
    - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
    - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) consulta índices por idioma generados a partir del contenido publicado. Si no hay acceso al proveedor, el navegador carga el índice en la primera consulta y muestra referencias del archivo.
-3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
-4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`), bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`).
-5. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
+3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Solo acepta envíos desde la propia web (cabecera `Origin`) y, si hay `TURNSTILE_SECRET_KEY`, exige un token válido de Cloudflare Turnstile (acción `contact`). Turnstile va en modo *interaction-only* y su script solo se descarga cuando la persona empieza a rellenar el formulario. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
+4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`) en las ocho ediciones, bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`). El banner se pinta con el primer render (sin esperar al JavaScript).
+5. **Medición (GA4 y Google Ads):** `src/scripts/analytics.ts` con Consent Mode v2. Sin consentimiento no se descarga nada de Google; con Estadísticas o Marketing se carga la etiqueta de Google (`GT-55BQQMD`, la de rrypglobal.com) y Ads (`AW-315405986`) después de la carga, en un momento ocioso. Eventos:
+
+   | Evento | Cuándo |
+   | --- | --- |
+   | `generate_lead` y `contact` | El servidor confirma el envío del formulario (`contact` es el nombre que usaba Site Kit, para no romper el histórico) |
+   | `click_phone`, `click_email`, `click_whatsapp` | Clic en `tel:`, `mailto:` o WhatsApp, con `link_location` (header, footer, main o widget) |
+   | `click_calendly` | Clic en un enlace de Calendly, con `calendly_event` |
+
+   Marque esos eventos como clave en GA4 e impórtelos en Google Ads. Si retira el consentimiento, se borran las cookies `_ga` y `_gcl`.
+6. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
 
 ## Estructura
 
@@ -24,10 +33,14 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
 | `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
-| `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`) y contacto |
+| `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`), contacto y webhook de Sanity |
 | `public/_headers` | Cabeceras de seguridad (CSP, HSTS) y caché |
 | `scripts/audit-dist.mjs` | Auditoría post-build: enlaces, canónicas, sitemap, hreflang recíproco, redirecciones, JSON-LD, IDs, `alt`, dimensiones de imagen, jerarquía de encabezados |
-| `sanity/` | Esquemas de Sanity preparados (fotos de la firma y artículos). **No está conectado:** el build no lo usa y el contenido sale de `src/data/`. Para activarlo hay que crear el proyecto en Sanity, poner `SANITY_PROJECT_ID` y leer desde la API en lugar de los JSON |
+| `sanity/` | Sanity Studio (fotos de la firma y artículos de Legal Intelligence en 8 idiomas). Ver la sección Sanity |
+| `src/data/sanity-client.ts`, `src/data/sanity.ts` | Lectura de Sanity en el build (GROQ por HTTP y Portable Text a HTML, sin dependencias) |
+| `src/data/migrated-pages.ts` | Páginas francesas y árabes: las migradas más las traducciones de Sanity |
+| `src/scripts/analytics.ts`, `src/data/analytics.ts` | Medición de Google con consentimiento |
+| `scripts/font-preloads.mjs` | Precarga la Fraunces cursiva solo en las páginas cuyo titular la usa |
 
 ## Trabajar en local
 
@@ -60,10 +73,26 @@ Después de compilar se puede volver a correr solo esa prueba con `npm run test:
 - Use `npm run build && npm run audit` como comando de build, `dist` como directorio de salida y Node.js 24. Cloudflare toma `functions/` de la raíz del repositorio.
 - Variables secretas, solo en el panel de Cloudflare:
   - `GROQ_API_KEY` para el asistente IA.
-  - `RESEND_API_KEY` para el formulario; opcionales `CONTACT_TO_EMAIL` (por defecto `info@rrypglobal.com`) y `CONTACT_FROM_EMAIL`.
+  - `RESEND_API_KEY` para el formulario; opcionales `CONTACT_TO_EMAIL` (por defecto `info@rrypglobal.com`), `CONTACT_FROM_EMAIL` y `CONTACT_ALLOWED_ORIGINS`.
+  - `TURNSTILE_SECRET_KEY` para Turnstile.
+  - `SANITY_WEBHOOK_SECRET` y `CF_PAGES_DEPLOY_HOOK_URL` para el webhook de publicación.
+- Variables de build (también en el panel): `PUBLIC_TURNSTILE_SITE_KEY`, `SANITY_PROJECT_ID`, `SANITY_DATASET` y, con dataset privado, `SANITY_API_READ_TOKEN`. Opcionales `PUBLIC_GOOGLE_TAG_ID`, `PUBLIC_GOOGLE_ADS_ID` y las etiquetas de conversión (ver `.env.example`).
 - En `public/_redirects`, coloque las reglas estáticas antes de las que contienen comodines. Cloudflare puede procesar como dinámicas las reglas que queden después del primer comodín.
 - `public/_routes.json` aplica Pages Functions únicamente a `/api/*`. El HTML, los assets y las redirecciones se sirven como recursos estáticos.
 - `public/_headers` contiene la CSP y la política de caché. Los ficheros con hash de `/_astro/` son inmutables durante un año. Los assets con nombre estable tienen caché de un día y las guías PDF de una semana. Cada política sustituye a la regla general.
+
+### Sanity
+
+1. Cree el proyecto en sanity.io, ponga su ID en `SANITY_PROJECT_ID` (y `SANITY_DATASET`) y despliegue el Studio: `cd sanity && npm install && SANITY_PROJECT_ID=... npx sanity deploy`.
+2. En Cloudflare Pages cree un deploy hook (Settings > Builds > Deploy hooks) y guárdelo como `CF_PAGES_DEPLOY_HOOK_URL`. Invente un secreto largo y guárdelo como `SANITY_WEBHOOK_SECRET`.
+3. En Sanity (API > Webhooks) cree un webhook `POST https://rrypglobal.com/api/sanity-webhook`, con el filtro `_type == "legalArticle"`, los eventos crear, actualizar y borrar, y el mismo secreto. Cada publicación lanza un nuevo build.
+
+Funcionamiento:
+- Solo llegan a la web los artículos con estado «Publicado». Uno con el slug de un artículo de WordPress lo sustituye y uno nuevo se añade.
+- Las traducciones indican en «Traducción de» el slug del artículo en español. En las ediciones de diccionario usan la misma URL que el español con su prefijo. En francés y árabe conservan la URL de la edición anterior o usan `/fr/<slug>/` y `/ar/<slug>/`.
+- Listados, buscador, asistente, sitemap, RSS, `hreflang` y `llms.txt` se generan desde las páginas, así que los incluyen.
+- Si hay un artículo publicado con datos incompletos o una traducción sin artículo base, el build falla con un mensaje claro y Cloudflare mantiene la versión anterior.
+- Sin `SANITY_PROJECT_ID` el build es idéntico al de los JSON de `src/data/`. Las fotos de la firma del Studio todavía no están conectadas a la web.
 
 ### Antes del cambio de dominio
 
@@ -71,7 +100,7 @@ El sitemap público de WordPress del 29 de noviembre de 2026 enumera 523 URLs ú
 
 Se han reconstruido las ediciones francesa y árabe desde el inventario público de WordPress, con sus canónicas, alternancias y redirecciones. El archivo editorial, el contacto y el asistente conversacional funcionan también en francés y árabe. El asistente comprueba la conexión con el proveedor únicamente al enviar la primera pregunta. Antes de publicar, revise las traducciones jurídicas heredadas del sitio público y contraste con Search Console los archivos paginados, enlaces entrantes y otras rutas fuera de los sitemaps.
 
-Antes de conectar el dominio, valide también el envío en Resend, el asistente en Groq y la configuración real de proveedores. La política de cookies importada describe GA4 y Google Ads. Si se mantienen, verifique la continuidad de la medición y del consentimiento con las propiedades de RRYP y ajuste la política a la configuración definitiva.
+Antes de conectar el dominio, valide también el envío en Resend, el asistente en Groq y la configuración real de proveedores. La política de cookies importada describe GA4 y Google Ads, que la web mide con consentimiento. Compruebe en GA4 (DebugView) y en Google Ads que llegan los eventos y que el estado de consentimiento es correcto, y ajuste la política a la configuración definitiva.
 
 Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde la infraestructura pública y envíe `/sitemap.xml` a Search Console.
 
@@ -79,5 +108,6 @@ Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde
 
 - Fuentes WOFF2 autoalojadas con `unicode-range` y fuentes de reserva calibradas (`Inter Fallback`, `Fraunces Fallback`, `Glacial Fallback`) para que el cambio de fuente no desplace el contenido.
 - Fotos en AVIF y WebP con `srcset`; logotipos de cabecera y pie a 320 px con la proporción exacta del original.
-- Precarga de la imagen principal y las fuentes críticas según la plantilla y el idioma. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
+- Fraunces e Inter recortadas a los ejes que se usan (Fraunces: pesos 400 a 700, SOFT 0 a 24, cursiva a 400; Inter: 400 a 700). Son 122 KB menos en el primer pintado sin cambiar ningún estilo.
+- Precarga de la imagen principal y las fuentes del primer pintado en todas las ediciones; la cursiva solo donde el titular la usa. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
 - Móvil sin desbordes horizontales: comprobado en 612 combinaciones de página y ancho (360, 412 y 768 px).

@@ -2,6 +2,9 @@
  * Gestor de consentimiento RGPD / LSSI (replica fiel de Complianz) compilado por Vite.
  */
 
+// La medición de Google escucha el consentimiento desde el primer momento.
+import "./analytics";
+
 export interface ConsentState {
   functional: boolean;
   preferences: boolean;
@@ -122,6 +125,8 @@ function initCookieConsent() {
     dialog.hidden = false;
     manageBtn.hidden = true;
   }
+
+  document.documentElement.classList.remove("cc-pending");
 
   acceptBtn?.addEventListener("click", () => {
     persistConsent({ preferences: true, statistics: true, marketing: true });

@@ -2,6 +2,7 @@ import rawPosts from "./blog-posts.json";
 import rawTranslations from "./blog-translations.json";
 import { WP_ARTICLES, extractSlugFromUrl, hasLocalizedArticle } from "./wp";
 import { getDictionary } from "../i18n";
+import { SANITY } from "./sanity";
 import type { Locale } from "../i18n/config";
 
 export type PillarId = "private-clients" | "private-wealth" | "business-disputes" | "seo-audit";
@@ -34,8 +35,54 @@ interface TranslatedEntry {
 }
 
 const ARTICLES_BY_SLUG = new Map(WP_ARTICLES.map((article) => [article.slug, article]));
-const ALL_POSTS = rawPosts as RawPost[];
-const TRANSLATIONS = rawTranslations as unknown as Record<string, Record<string, TranslatedEntry>>;
+
+/** Identificador numérico estable para artículos nuevos de Sanity (no choca con los de WordPress). */
+function sanityPostId(slug: string): number {
+  let hash = 0;
+  for (const character of slug) hash = (Math.imul(hash, 31) + character.codePointAt(0)!) >>> 0;
+  return 1_000_000_000 + (hash % 1_000_000_000);
+}
+
+/** Listados con Sanity: un slug existente conserva su id y toma los datos de Sanity; uno nuevo se añade. */
+function buildPosts(): { posts: RawPost[]; translations: Record<string, Record<string, TranslatedEntry>> } {
+  const posts = rawPosts as RawPost[];
+  const translations = rawTranslations as unknown as Record<string, Record<string, TranslatedEntry>>;
+  if (!SANITY.enabled || SANITY.articles.length === 0) return { posts, translations };
+
+  const bySlug = new Map(posts.map((post) => [extractSlugFromUrl(post.url), post]));
+  const ids = new Map<string, number>();
+  const updated = new Map<number, RawPost>();
+  const added: RawPost[] = [];
+  for (const article of SANITY.articles) {
+    const existing = bySlug.get(article.slug);
+    const id = existing?.id ?? sanityPostId(article.slug);
+    ids.set(article.slug, id);
+    const post: RawPost = {
+      id,
+      date: article.date,
+      title: article.title,
+      excerpt: article.excerpt,
+      url: `https://rrypglobal.com/${article.slug}/`,
+      pillar: article.pillar,
+      category: article.category,
+    };
+    if (existing) updated.set(id, post);
+    else added.push(post);
+  }
+  const merged = [...added, ...posts.map((post) => updated.get(post.id) ?? post)]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+  const localized: Record<string, Record<string, TranslatedEntry>> = {};
+  for (const [lang, entries] of Object.entries(translations)) localized[lang] = { ...entries };
+  for (const tr of SANITY.translations) {
+    const id = ids.get(tr.baseSlug);
+    if (id === undefined || tr.lang === "fr" || tr.lang === "ar") continue;
+    localized[tr.lang] = { ...localized[tr.lang], [String(id)]: { t: tr.title, e: tr.excerpt, ...(tr.category ? { c: tr.category } : {}) } };
+  }
+  return { posts: merged, translations: localized };
+}
+
+const { posts: ALL_POSTS, translations: TRANSLATIONS } = buildPosts();
 
 function toLocalPost(post: RawPost, locale: Locale, overrides?: Partial<Pick<BlogPost, "title" | "excerpt" | "category">>): BlogPost {
   const slug = extractSlugFromUrl(post.url);

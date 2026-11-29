@@ -4,8 +4,7 @@ import { getLocalizedCase, getLocalizedSpecialty, WP_CASES, WP_SPECIALTIES } fro
 import { localizedPath } from "../../i18n/config";
 import { ASSISTANT_LOCALES, type AssistantLocale } from "../../i18n/assistant-locales";
 import type { MigratedPage } from "../../data/localized-routes";
-import frenchPages from "../../data/locale-migration/fr.json";
-import arabicPages from "../../data/locale-migration/ar.json";
+import { MIGRATED_PAGES } from "../../data/migrated-pages";
 import type { EditorialSource } from "../../lib/document-search";
 
 export function getStaticPaths() {
@@ -30,7 +29,7 @@ function migratedSources(pages: MigratedPage[]): EditorialSource[] {
 
 export const GET: APIRoute<{ lang: AssistantLocale }> = ({ props: { lang } }) => {
   if (lang === "fr" || lang === "ar") {
-    return Response.json(migratedSources((lang === "fr" ? frenchPages : arabicPages) as MigratedPage[]));
+    return Response.json(migratedSources(MIGRATED_PAGES[lang]));
   }
 
   const articles: EditorialSource[] = getLocalizedPosts(lang).map(({ title, excerpt, category, url }) => ({

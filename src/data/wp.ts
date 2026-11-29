@@ -29,6 +29,7 @@ import dictionaryPtRaw from "./wp/dictionary-i18n/pt.json";
 import dictionaryRuRaw from "./wp/dictionary-i18n/ru.json";
 import dictionaryZhRaw from "./wp/dictionary-i18n/zh.json";
 import { localizedPath, type Locale } from "../i18n/config";
+import { SANITY } from "./sanity";
 
 export interface TocItem {
   id: string;
@@ -121,7 +122,24 @@ export const WP_SPECIALTIES = (specialtiesRaw as WpSpecialty[]).map((s) => ({
   ...s,
   html: normalizeHeadingLevels(s.html),
 }));
-export const WP_ARTICLES = (articlesRaw as WpArticle[]).map((a) => ({
+/**
+ * Artículos de Sanity (si está configurado): un slug que ya existe sustituye al de
+ * WordPress y uno nuevo se añade. Sin Sanity, la lista es exactamente la de articles.json.
+ */
+function mergeSanityArticles(base: WpArticle[]): WpArticle[] {
+  if (!SANITY.enabled || SANITY.articles.length === 0) return base;
+  const fromSanity = new Map(SANITY.articles.map((article) => [article.slug, article]));
+  const merged = base.map((article) => {
+    const replacement = fromSanity.get(article.slug);
+    if (!replacement) return article;
+    fromSanity.delete(article.slug);
+    return { ...replacement, categories: [replacement.category] };
+  });
+  const added = [...fromSanity.values()].map((article) => ({ ...article, categories: [article.category] }));
+  return [...added, ...merged].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export const WP_ARTICLES = mergeSanityArticles(articlesRaw as WpArticle[]).map((a) => ({
   ...a,
   html: normalizeHeadingLevels(a.html),
 }));
@@ -289,6 +307,12 @@ const ARTICLES_I18N: Partial<Record<Locale, Record<string, ArticleBodyTranslatio
   ru: articlesRuRaw as Record<string, ArticleBodyTranslation>,
   zh: articlesZhRaw as Record<string, ArticleBodyTranslation>,
 };
+
+// Traducciones publicadas en Sanity para las ediciones con diccionario (fr y ar van aparte).
+for (const tr of SANITY.translations) {
+  if (tr.lang === "fr" || tr.lang === "ar") continue;
+  ARTICLES_I18N[tr.lang] = { ...ARTICLES_I18N[tr.lang], [tr.baseSlug]: { toc: tr.toc, html: tr.html } };
+}
 
 // Destinos comprobados en WordPress para los enlaces que quedaron fuera del inventario.
 const ARTICLE_LINKS = new Map<string, string | null>([
