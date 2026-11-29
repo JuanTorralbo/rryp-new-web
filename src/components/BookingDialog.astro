@@ -18,26 +18,33 @@ const copy = english ? {
 {Object.values(FIRM.booking).map(hash => <span id={hash.slice(1)} hidden></span>)}
 <noscript><a href={FIRM.emailHref}>{FIRM.email}</a></noscript>
 <dialog id="booking-dialog" aria-labelledby="booking-title" data-copy={JSON.stringify(copy)} data-events={JSON.stringify(FIRM.booking)} lang={english ? "en" : "es"} dir="ltr">
-  <button data-close type="button">{copy.close}</button>
-  <h2 id="booking-title"></h2>
+  <div class="booking-head"><button data-close type="button">{copy.close} ×</button>
+  <h2 id="booking-title"></h2></div><div class="booking-body">
   <form>
     <label data-slot>{copy.slot}<select name="startsAt"></select></label>
     <label>{copy.name}<input name="name" autocomplete="name" maxlength="160" required /></label>
     <label>{copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
     <label>{copy.language}<input name="language" maxlength="100" /></label>
-    <button type="submit">{copy.submit}</button>
+    <p data-method hidden>{english ? "Payment by bank transfer. Your appointment is confirmed separately." : "Pago por transferencia bancaria. El despacho confirmará la fecha de la consulta por separado."}</p>
+    <button class="btn btn--dark" type="submit">{copy.submit}</button>
   </form>
   <p role="status"></p>
-  <a href={FIRM.emailHref}>{FIRM.email}</a>
+  <a href={FIRM.emailHref}>{FIRM.email}</a></div>
 </dialog>
 <style>
-  dialog { width: min(30rem, 94vw); max-height: 90dvh; margin: auto; padding: 1.25rem; border: 0; border-radius: .5rem; background: white; color: #222; }
-  dialog::backdrop { background: rgb(0 0 0 / .65); }
-  form, label { display: grid; gap: .5rem; }
-  form { margin-block: 1rem; }
+  dialog { width: min(37rem, 94vw); max-height: 90dvh; margin: auto; padding: 0; border: 0; background: #F7F4ED; color: #0E1211; font-family: var(--font-body); }
+  dialog::backdrop { background: rgb(14 18 17 / .7); }
+  .booking-head { background: #47202D; color: #F7F4ED; padding: 1.2rem clamp(1.25rem, 5vw, 2.5rem) 1.8rem; }
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: .8rem 0 0; }
+  [data-close] { display: block; margin-inline-start: auto; background: transparent; color: inherit; border: 0; padding: .5rem; cursor: pointer; }
+  .booking-body { padding: 1.5rem clamp(1.25rem, 5vw, 2.5rem) 2rem; }
+  form, label { display: grid; gap: .4rem; }
+  form { gap: .95rem; }
+  input, select { min-width: 0; width: 100%; font: inherit; background: transparent; color: inherit; padding: .65rem; border: 1px solid #B89B5E; }
+  [type=submit] { justify-self: start; }
   [hidden] { display: none; }
+  [role=status] { white-space: pre-line; overflow-wrap: anywhere; margin-block: 1rem; }
   a { text-decoration: underline; }
-  button, input, select { padding: .5rem; }
 </style>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#booking-dialog")!;
@@ -73,6 +80,7 @@ const copy = english ? {
     title.textContent = copy.titles[index];
     status.textContent = "";
     form.hidden = false;
+    form.querySelector<HTMLElement>("[data-method]")!.hidden = kind === "initial";
     form.reset();
     select.required = kind === "initial";
     select.closest("label")!.hidden = !select.required;
@@ -102,6 +110,16 @@ const copy = english ? {
       }
       if (!response.ok) throw new Error();
       status.textContent = (kind === "initial" ? copy.confirm : copy.request) + " " + id;
+      const { payment } = await response.json();
+      if (payment) {
+        const english = dialog.lang === "en";
+        status.textContent = [
+          english ? "Transfer details" : "Datos para la transferencia",
+          payment.euros + " EUR", payment.holder, "IBAN " + payment.iban,
+          (english ? "Reference: " : "Concepto: ") + payment.reference,
+          english ? "Keep these details. RRYP will verify receipt with its bank." : "Guarda estos datos. RRYP comprobará la recepción del ingreso en su banco.",
+        ].join("\n");
+      }
       form.hidden = true;
     } catch {
       status.textContent = copy.error;

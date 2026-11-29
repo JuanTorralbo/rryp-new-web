@@ -127,3 +127,11 @@ Las solicitudes de pago no fijan una cita ni cobran al cliente. Esta versión
 no sincroniza calendarios externos, envía confirmaciones por correo ni
 gestiona cancelaciones de clientes. Usa una base separada con datos ficticios
 para la vista previa.
+
+Para habilitar las instrucciones de transferencia, aplica también
+`migrations/booking/0002.sql` y configura `BOOKING_IBAN` y
+`BOOKING_ACCOUNT_HOLDER` con la cuenta verificada del despacho. El cliente
+recibe importe y concepto. Tras cotejar importe y concepto con el extracto,
+registra el ingreso desde la consola privada D1:
+`UPDATE booking_payments SET received_at = unixepoch() WHERE replace(upper(booking_id), '-', '') = 'CONCEPTO' AND received_at IS NULL;`
+La conciliación y la confirmación de la cita son manuales.

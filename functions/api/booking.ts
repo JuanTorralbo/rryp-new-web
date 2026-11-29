@@ -6,6 +6,8 @@ type Statement = {
   run(): Promise<{ meta: { changes: number } }>;
 };
 type Env = {
+  BOOKING_IBAN?: string;
+  BOOKING_ACCOUNT_HOLDER?: string;
   BOOKING_DB?: { prepare(sql: string): Statement };
 };
 type Context = { request: Request; env: Env };
@@ -49,5 +51,11 @@ export async function onRequestPost({ request, env }: Context) {
     ).bind(...fields, kind === "initial" ? startsAt : null).all();
     if (!results.length) return apiJson({ error: "taken" }, 409);
   }
-  return apiJson({ ok: true, id }, 200);
+  const iban = env.BOOKING_IBAN?.replace(/\s/g, "").toUpperCase();
+  const holder = env.BOOKING_ACCOUNT_HOLDER?.trim();
+  const reference = id.replaceAll("-", "").toUpperCase();
+  const payment = kind !== "initial" && iban && holder
+    ? { iban, holder, reference, euros: kind === "legal" ? 350 : 500 }
+    : null;
+  return apiJson({ ok: true, id, payment }, 200);
 }
