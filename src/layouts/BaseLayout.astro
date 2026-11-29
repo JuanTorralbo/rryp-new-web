@@ -1,4 +1,5 @@
 ---
+import BookingDialog from "../components/BookingDialog.astro";
 import "../styles/global.css";
 import { FIRM } from "../data/firm";
 import { migratedLanguageLinks } from "../data/localized-routes";
@@ -642,5 +643,6 @@ const primaryNav = getPrimaryNav(lang);
     <CookieConsent lang={lang} />
 
     <script src="../scripts/site-core.ts"></script>
+    <BookingDialog lang={lang} />
   </body>
 </html>

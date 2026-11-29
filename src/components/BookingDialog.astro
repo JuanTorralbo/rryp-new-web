@@ -1,0 +1,56 @@
+---
+import { FIRM } from "../data/firm";
+const labels = {
+  es: ["Abrir en Calendly", "Cerrar"],
+  en: ["Open in Calendly", "Close"],
+  fr: ["Ouvrir dans Calendly", "Fermer"],
+  de: ["In Calendly öffnen", "Schließen"],
+  pt: ["Abrir no Calendly", "Fechar"],
+  ru: ["Открыть в Calendly", "Закрыть"],
+  ar: ["فتح في Calendly", "إغلاق"],
+  zh: ["在 Calendly 中打开", "关闭"],
+};
+const { lang } = Astro.props as { lang: keyof typeof labels };
+const [external, close] = labels[lang];
+---
+<dialog id="booking-dialog" aria-labelledby="booking-title" data-events={JSON.stringify(Object.values(FIRM.calendly))}>
+  <header>
+    <strong id="booking-title">Calendly</strong>
+    <button type="button" autofocus>{close}</button>
+  </header>
+  <a data-external target="_blank" rel="noopener noreferrer">{external} ↗</a>
+  <iframe title="Calendly"></iframe>
+</dialog>
+<style>
+  dialog { width: min(60rem, 96vw); max-height: 94dvh; margin: auto; padding: 1rem; border: 0; border-radius: .5rem; background: white; color: #222; }
+  dialog::backdrop { background: rgb(0 0 0 / .65); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  button { cursor: pointer; padding: .5rem; }
+  a { display: inline-block; margin-block: .5rem; text-decoration: underline; }
+  iframe { display: block; width: 100%; height: min(44rem, 70dvh); border: 0; }
+</style>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#booking-dialog");
+  if (dialog && typeof dialog.showModal === "function") {
+    const events = new Set<string>(JSON.parse(dialog.dataset.events || "[]"));
+    const frame = dialog.querySelector("iframe")!;
+    const direct = dialog.querySelector<HTMLAnchorElement>("[data-external]")!;
+    const title = dialog.querySelector("strong")!;
+    document.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest("a");
+      if (!link || link === direct || !events.has(link.href)) return;
+      event.preventDefault();
+      direct.href = link.href;
+      title.textContent = link.textContent?.trim() || "Calendly";
+      frame.title = title.textContent;
+      const url = new URL(link.href);
+      url.searchParams.set("embed_domain", location.hostname);
+      url.searchParams.set("embed_type", "Inline");
+      frame.src = url.href;
+      dialog.showModal();
+    });
+    dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => frame.removeAttribute("src"));
+  }
+</script>
