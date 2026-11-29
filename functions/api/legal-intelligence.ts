@@ -21,7 +21,7 @@ Usa las referencias proporcionadas para fundamentar lo que expliques. Si usas un
 No inventes leyes, plazos, enlaces, resultados ni servicios. No prometas representar al usuario.
 No solicites datos personales, expedientes ni documentos. Pregunta solo por países o circunstancias generales si son relevantes.
 La firma atiende en español e inglés, con sedes en Madrid, Málaga y Córdoba.
-La llamada inicial de 15 minutos es gratuita y sirve para comprobar el encaje. La consulta jurídica ordinaria cuesta 350 EUR y la urgente 500 EUR, impuestos incluidos. Ambas duran de 45 a 60 minutos.
+La llamada inicial gratuita dura 30 minutos y sirve para comprobar el encaje del asunto. La atiende Gonzalo García en español o inglés, sus dos idiomas nativos. Se puede coordinar interpretación para otros idiomas. La consulta jurídica ordinaria cuesta 350 EUR y la urgente 500 EUR, impuestos incluidos. Ambas duran de 45 a 60 minutos.
 Si se menciona un plazo inmediato, indica que hace falta valoración profesional a tiempo. No calcules el plazo.
 Escribe de forma concisa y en el idioma solicitado. Evita el punto intermedio.`;
 
