@@ -1,5 +1,6 @@
 import { ASSISTANT_LOCALES, type AssistantLocale } from "../../src/i18n/assistant-locales";
 import { MAX_QUERY_LENGTH, rankDocuments, spanishSearchTerms, type EditorialSource } from "../../src/lib/document-search";
+import { apiJson, readJsonObject } from "../../src/lib/http-json";
 
 interface Env {
   GROQ_API_KEY?: string;
@@ -23,10 +24,6 @@ La firma atiende en español e inglés, con sedes en Madrid, Málaga y Córdoba.
 La llamada inicial de 15 minutos es gratuita y sirve para comprobar el encaje. La consulta jurídica ordinaria cuesta 350 EUR y la urgente 500 EUR, impuestos incluidos. Ambas duran de 45 a 60 minutos.
 Si se menciona un plazo inmediato, indica que hace falta valoración profesional a tiempo. No calcules el plazo.
 Escribe de forma concisa y en el idioma solicitado. Evita el punto intermedio.`;
-
-function json(body: object, status = 200) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-}
 
 function loadIndex(request: Request, env: Env, lang: AssistantLocale): Promise<EditorialSource[]> {
   const cached = indexes.get(lang);
@@ -54,22 +51,12 @@ function isTurn(value: unknown): value is ChatTurn {
 }
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
-  if (!env.GROQ_API_KEY) return json({ error: "Assistant unavailable" }, 503);
-
-  let payload: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > 24000) return json({ error: "Request too large" }, 413);
-    payload = JSON.parse(raw);
-  } catch {
-    return json({ error: "Invalid request" }, 400);
-  }
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return json({ error: "Invalid request" }, 400);
-  }
-  const { message, lang: requestedLanguage, history: sentHistory } = payload as Record<string, unknown>;
+  const payload = await readJsonObject(request, 64 * 1024);
+  if (!payload.ok) return payload.response;
+  const { message, lang: requestedLanguage, history: sentHistory } = payload.body;
   const query = typeof message === "string" ? message.trim() : "";
-  if (!query || query.length > MAX_QUERY_LENGTH) return json({ error: "Invalid question" }, 400);
+  if (!query || query.length > MAX_QUERY_LENGTH) return apiJson({ error: "Invalid question" }, 400);
+  if (!env.GROQ_API_KEY) return apiJson({ error: "Assistant unavailable" }, 503);
 
   const lang = ASSISTANT_LOCALES.find((locale) => locale === requestedLanguage) ?? "es";
   const history = Array.isArray(sentHistory) ? sentHistory.slice(-4).filter(isTurn) : [];
@@ -106,19 +93,19 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         ],
       }),
     });
-    if (!response.ok) return json({ error: "Assistant unavailable" }, 502);
+    if (!response.ok) return apiJson({ error: "Assistant unavailable" }, 502);
 
     const data = await response.json() as { choices?: { message?: { content?: unknown } }[] };
     const content = data.choices?.[0]?.message?.content;
     const reply = typeof content === "string" ? content.replace(/\u00b7/g, ",").trim() : "";
-    if (!reply) return json({ error: "Empty reply" }, 502);
+    if (!reply) return apiJson({ error: "Empty reply" }, 502);
 
-    return json({
+    return apiJson({
       reply,
       provider: "Groq GPT-OSS 120B",
       sources: sources.map(({ title, url, kind, lang: sourceLanguage }) => ({ title, url, kind, lang: sourceLanguage })),
     });
   } catch {
-    return json({ error: "Assistant unavailable" }, 502);
+    return apiJson({ error: "Assistant unavailable" }, 502);
   }
 };

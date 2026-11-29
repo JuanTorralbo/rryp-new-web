@@ -36,20 +36,24 @@ Requisitos: **Git**, **Node.js 24** (fijado en `.node-version`) y, opcionalmente
 ```bash
 git clone https://github.com/JuanTorralbo/rryp-new-web.git
 cd rryp-new-web
-npm install
+npm ci
 
 # Opcional: clave de Groq para probar la IA en local
 cp .env.example .env   # y pega tu GROQ_API_KEY (el archivo está ignorado por git)
 
-npm run check    # traducciones + TypeScript
-npm run build    # compila a dist/
-npm run audit    # auditoría técnica del build
+npm run verify   # traducciones, TypeScript, build, auditoría estática y pruebas con Cloudflare Pages
 
 # Previsualización local con redirecciones y Functions de Cloudflare
 npx wrangler pages dev dist --ip 127.0.0.1 --port 4321
 ```
 
 Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con Wrangler, configure `GROQ_API_KEY` en un archivo local `.dev.vars` excluido de Git. `python3 scripts/serve-preview.py` arranca el mismo entorno de Wrangler y usa `.env` si existe.
+
+## Verificación continua
+
+GitHub Actions ejecuta `npm run verify` en cada pull request y en los cambios de `main`. Las pruebas de Pages arrancan Wrangler con un puerto local libre y sin las credenciales del proyecto. Comprueban las redirecciones y sus destinos, las políticas de caché y las respuestas de las API ante datos inválidos o un proveedor sin configurar.
+
+Después de compilar se puede volver a correr solo esa prueba con `npm run test:pages`.
 
 ## Despliegue (Cloudflare Pages)
 
@@ -58,7 +62,8 @@ Desarrollo con recarga en caliente mediante `npm run dev`. Para probar la IA con
   - `GROQ_API_KEY` para el asistente IA.
   - `RESEND_API_KEY` para el formulario; opcionales `CONTACT_TO_EMAIL` (por defecto `info@rrypglobal.com`) y `CONTACT_FROM_EMAIL`.
 - En `public/_redirects`, coloque las reglas estáticas antes de las que contienen comodines. Cloudflare puede procesar como dinámicas las reglas que queden después del primer comodín.
-- `public/_headers` contiene la CSP y la política de caché. Al sustituir un recurso de `public/assets/`, cambie su nombre o su parámetro de versión.
+- `public/_routes.json` aplica Pages Functions únicamente a `/api/*`. El HTML, los assets y las redirecciones se sirven como recursos estáticos.
+- `public/_headers` contiene la CSP y la política de caché. Los ficheros con hash de `/_astro/` son inmutables durante un año. Los assets con nombre estable tienen caché de un día y las guías PDF de una semana. Cada política sustituye a la regla general.
 
 ### Antes del cambio de dominio
 

@@ -1,11 +1,9 @@
+import { apiJson, readJsonObject } from "../../src/lib/http-json";
+
 interface Env {
   RESEND_API_KEY?: string;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
-}
-
-function json(body: Record<string, unknown>, status: number) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 function field(body: Record<string, unknown>, key: string) {
@@ -14,19 +12,10 @@ function field(body: Record<string, unknown>, key: string) {
 }
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
-  let data: unknown;
-  try {
-    data = await request.json();
-  } catch {
-    return json({ error: "Invalid JSON payload" }, 400);
-  }
-
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return json({ error: "Invalid JSON payload" }, 400);
-  }
-
-  const body = data as Record<string, unknown>;
-  if (field(body, "website")) return json({ ok: true }, 200);
+  const payload = await readJsonObject(request, 40 * 1024);
+  if (!payload.ok) return payload.response;
+  const { body } = payload;
+  if (field(body, "website")) return apiJson({ ok: true }, 200);
 
   const name = field(body, "name");
   const email = field(body, "email");
@@ -38,11 +27,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     body.consent !== true || !name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     name.length > 160 || email.length > 254 || phone.length > 60 || country.length > 100 || message.length > 5000
   ) {
-    return json({ error: "Missing or invalid required fields" }, 400);
+    return apiJson({ error: "Missing or invalid required fields" }, 400);
   }
 
   if (!env.RESEND_API_KEY) {
-    return json({ ok: false, fallback: true, error: "Email provider not configured" }, 503);
+    return apiJson({ ok: false, fallback: true, error: "Email provider not configured" }, 503);
   }
 
   const details = [
@@ -69,10 +58,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       }),
     });
 
-    if (response.ok) return json({ ok: true }, 200);
+    if (response.ok) return apiJson({ ok: true }, 200);
   } catch {
-    return json({ ok: false, fallback: true, error: "Email provider unavailable" }, 502);
+    return apiJson({ ok: false, fallback: true, error: "Email provider unavailable" }, 502);
   }
 
-  return json({ ok: false, fallback: true, error: "Email provider unavailable" }, 502);
+  return apiJson({ ok: false, fallback: true, error: "Email provider unavailable" }, 502);
 };
