@@ -31,7 +31,7 @@ Web de **RRYP Global** (*International Legal Boutique*) posicionada como **Priva
 | `src/pages/index.astro` | Portada española en `/` |
 | `src/data/locale-migration/` | Contenido editorial francés y árabe migrado desde las ediciones públicas del 29 de noviembre de 2026, con enlaces adaptados a Astro. `wp` registra la ruta de origen, `path` la canónica local y `es` su equivalente español |
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
-| `src/data/pwd/` | Posicionamiento Private Wealth Disputes en 6 idiomas: portada (4 frentes, para quién trabajamos, 3 códigos de confianza), página madre `/[lang]/private-wealth/` con los 10 conflictos, página `/[lang]/family-offices/` y capa de activos complejos de las especialidades. También lista los casos que salen de listados y buscadores (`HIDDEN_CASE_SLUGS`) |
+| `src/data/pwd/` | Posicionamiento Private Wealth Disputes en 6 idiomas: portada (4 frentes, para quién trabajamos, 3 códigos de confianza), página madre `/[lang]/private-wealth/` con los 10 conflictos y página `/[lang]/family-offices/`. También lista los casos que salen de listados y buscadores (`HIDDEN_CASE_SLUGS`) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
 | `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
 | `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`), contacto y webhook de Sanity |

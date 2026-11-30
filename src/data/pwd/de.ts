@@ -112,7 +112,7 @@ const de: PwdCopy = {
     reviewed: "Leitung und juristische Prüfung: Mar Gámez Ramírez, Mitgründerin und juristische Leiterin, Anwaltskammer Madrid (ICAM) Nr. 137007.",
     asideLabel: "Honorare",
     asideText:
-      "Erste Rechtsberatung: 350 € inkl. MwSt. Danach ein Festpreisangebot je Phase. Als Richtwert beginnen die Honorare für die Führung eines Rechtsstreits bei 15.000 €, je nach Streitwert und Komplexität.",
+      "Erste Rechtsberatung: 350 € inkl. MwSt. Danach ein Festpreisangebot je Phase, je nach Streitwert und Komplexität.",
     casesEyebrow: "Zehn Konflikte, die wir führen",
     casesTitle: "Die Konflikte, die wir führen, in den Worten der Betroffenen.",
     casesIntro:
@@ -189,7 +189,7 @@ const de: PwdCopy = {
       },
       {
         title: "Festpreis je Phase",
-        text: "Als Richtwert beginnen die Honorare für die Führung eines Rechtsstreits bei 15.000 €, je nach Streitwert und Komplexität.",
+        text: "Sie kennen die Kosten jeder Phase, bevor sie beginnt, je nach Streitwert und Komplexität.",
       },
       {
         title: "Internationale Koordination",
@@ -237,7 +237,7 @@ const de: PwdCopy = {
       },
       {
         q: "Was kostet es?",
-        a: "Die erste Rechtsberatung kostet 350 € inkl. MwSt. Danach erhalten Sie ein Festpreisangebot je Phase. Als Richtwert beginnen die Honorare für die Führung eines solchen Rechtsstreits bei 15.000 €, je nach Streitwert und Komplexität.",
+        a: "Die erste Rechtsberatung kostet 350 € inkl. MwSt. Danach erhalten Sie ein Festpreisangebot je Phase, je nach Streitwert und Komplexität.",
       },
     ],
     servicesEyebrow: "Fachseiten",
@@ -298,7 +298,7 @@ const de: PwdCopy = {
       },
     ],
     feesTitle: "Honorare",
-    fees: "Ein Festpreis je Phase. Als Richtwert beginnen die Honorare für die von uns geführten Rechtsstreitigkeiten bei 15.000 €.",
+    fees: "Ein Festpreis je Phase, mit Ihnen vor Beginn vereinbart.",
     faqEyebrow: "Fragen",
     faqTitle: "Was Berater uns häufig fragen.",
     faq: [
@@ -322,55 +322,9 @@ const de: PwdCopy = {
     emailSubject: "Übertragenes Mandat: kurze Zusammenfassung",
     contactCta: "Kontaktformular",
   },
-  layers: {
-    divorce: {
-      title: "Scheidung mit Familienunternehmen, Auslandskonten oder Krypto",
-      text: "Kontrolliert ein Ehegatte Gesellschaften, Konten im Ausland, Stock Options oder Kryptowerte, wird die Scheidung im Vermögensverzeichnis gewonnen oder verloren. Wir beantragen beim Gericht Vermögens- und Steuerauskünfte, lassen das Familienunternehmen von Sachverständigen bewerten und beantragen Sicherungsmaßnahmen, wenn Vermögen verschoben werden könnte. Vor der Klage vergleichen wir die zuständigen Länder und wählen das, das Sie am besten schützt.",
-      faq: {
-        q: "Mein Mann ist Unternehmer und hat Gesellschaften und Konten außerhalb Spaniens. Wie schütze ich meinen Anteil?",
-        a: "Zuerst muss klar sein, was es gibt: Das Gericht kann Auskünfte von Banken, Registern und der Steuerbehörde einholen, einschließlich der Formulare 720 und 721, wenn er in Spanien steuerlich ansässig ist. Danach werden die Gesellschaften bewertet und bei Gefahr Sicherungsmaßnahmen über Vermögen und Beteiligungen beantragt.",
-      },
-    },
-    maritalAssets: {
-      title: "RSUs, Carried Interest, Wallets und Auslandskonten",
-      text: "Stock Options, RSUs und Carried Interest teilen sich nicht von selbst: Es muss geklärt werden, wann sie gewährt und unverfallbar wurden, ob sie während der Ehe geleistete Arbeit vergüten und welcher Güterstand gilt (die EU-Güterrechtsverordnung 2016/1103 bei Eheschließung ab dem 29. Januar 2019). Bei Kryptowerten ist das Schwierige, die Wallets zu finden und die Bewegungen zu beweisen; bei Konten in der Schweiz, Andorra oder Dubai, die richtigen Auskünfte zu verlangen.",
-      faq: {
-        q: "Wie lassen sich die Kryptowerte meines Ehegatten aufspüren?",
-        a: "Über Börsenauszüge, Überweisungen von seinen Konten und, bei steuerlicher Ansässigkeit in Spanien, das Formular 721 für im Ausland gehaltene Kryptowerte. Die neuen EU-Regeln zum Informationsaustausch über Kryptowerte (DAC8), anwendbar seit 2026, hinterlassen mehr Spuren.",
-      },
-    },
-    custody: {
-      title: "International mobile Familien",
-      text: "Führungskräfte, die alle zwei oder drei Jahre das Land wechseln, Kinder auf internationalen Schulen, tägliche Betreuung durch eine Nanny im Haus. Das zuständige Gericht hängt vom gewöhnlichen Aufenthalt des Kindes ab, und dieser muss bewiesen werden: Schule, Ärzte, Sprache, Aktivitäten, wer die Kinder betreut. Wir bauen die Beweise vom ersten Tag an auf und bringen Umzug oder Sorgerecht ein, bevor die Gegenseite vollendete Tatsachen schafft.",
-      faq: {
-        q: "Ich reise beruflich ständig und eine Nanny betreut die Kinder. Verliere ich das Sorgerecht?",
-        a: "Nicht unbedingt. Gerichte bewerten, wie jeder Elternteil die Kinder betreuen kann und wie die Familie organisiert ist, nicht nur die Stunden zu Hause. Ein konkreter Betreuungsplan mit Unterstützung und Zeiten hat großes Gewicht.",
-      },
-    },
-    abduction: {
-      title: "Wenn eine Kindesentführung strafrechtlich wird",
-      text: "Ein Kind ohne Zustimmung in ein anderes Land zu bringen, kann in Spanien eine Straftat sein (Artikel 225 bis des Strafgesetzbuchs) und zu einem Europäischen Haftbefehl führen. Wo es hilft, verbinden wir die Rückführung nach dem Haager Übereinkommen von 1980 mit dem strafrechtlichen Weg.",
-      faq: {
-        q: "Kann ich meine Kinder selbst zurückholen?",
-        a: "Tun Sie es nicht ohne Beratung. Holen Sie sie ohne gerichtliche Entscheidung zurück, können Sie selbst im anderen Land eine Entführung begehen und Ihre heutige Position verlieren.",
-      },
-    },
-    succession: {
-      title: "Trusts, Stiftungen und Holdings im Nachlass",
-      text: "Viele britische, schweizerische, amerikanische und lateinamerikanische Vermögen halten spanische Werte über einen Trust, eine Stiftung oder eine Holding. Spanien erkennt den Trust als solchen nicht an, und daraus ergeben sich die Fragen, die den Prozess entscheiden: Wem gehört jeder Vermögenswert, welches Recht gilt für den Nachlass und zählt das in die Struktur Eingebrachte für die Pflichtteile. Wir führen auch Nachlässe mit Kryptowerten und von den Erben blockierte Familienunternehmen.",
-      faq: {
-        q: "Mein Vater besaß eine Villa in Benahavís über einen britischen Trust. Können wir in Spanien klagen?",
-        a: "Möglicherweise. Es hängt davon ab, welches Recht für den Nachlass gilt und wem die Villa gehört. Gilt spanisches Recht, kann das in den Trust Eingebrachte für die Pflichtteile angerechnet werden. Trust Deed, Testament und der tatsächliche Wohnsitz Ihres Vaters müssen geprüft werden.",
-      },
-    },
-    litigation: {
-      title: "Entsandte Führungskräfte gegen ihren Konzern",
-      text: "Haben Sie jahrelang im Ausland für einen internationalen Konzern gearbeitet, lautet die erste Frage: Wo klagen, in Spanien, im Land der Muttergesellschaft oder dort, wo Sie gearbeitet haben? Davon hängt das Recht für Kündigung, Bonus, Stock Options und Wettbewerbsverbot ab. Wir prüfen das, bevor Sie Ihren Ausstieg verhandeln.",
-    },
-    economicCrime: {
-      title: "Wenn ein Vermögensstreit strafrechtlich wird",
-      text: "Örtliche Verwalter, die Mieten oder Gelder abzweigen, Gesellschafter, die das Unternehmen aushöhlen, Ehegatten, die vor der Scheidung Vermögen verstecken. Wir erstatten Strafanzeige wegen Untreue, Unterschlagung, Betrug oder Vermögensverschiebung und beantragen Maßnahmen über das Vermögen, damit der Anspruch nicht ins Leere läuft. Liegt das Risiko bei Ihnen, etwa wegen eines strittigen steuerlichen Wohnsitzes oder eines Europäischen Haftbefehls, verteidigen wir Sie mit derselben Diskretion.",
-    },
+  penalAside: {
+    title: "Wenn ein Vermögensstreit strafrechtlich wird",
+    text: "Örtliche Verwalter, die Mieten oder Gelder abzweigen, Gesellschafter, die das Unternehmen aushöhlen, Ehegatten, die vor der Scheidung Vermögen verstecken. Wir erstatten Strafanzeige wegen Untreue, Unterschlagung, Betrug oder Vermögensverschiebung und beantragen Maßnahmen über das Vermögen, damit der Anspruch nicht ins Leere läuft. Liegt das Risiko bei Ihnen, etwa wegen eines strittigen steuerlichen Wohnsitzes oder eines Europäischen Haftbefehls, verteidigen wir Sie mit derselben Diskretion.",
   },
 };
 

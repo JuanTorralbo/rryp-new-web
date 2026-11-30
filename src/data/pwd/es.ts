@@ -112,7 +112,7 @@ const es: PwdCopy = {
     reviewed: "Dirección y revisión jurídica: Mar Gámez Ramírez, socia cofundadora y directora jurídica, colegiada ICAM n.º 137007.",
     asideLabel: "Honorarios",
     asideText:
-      "Primera reunión jurídica: 350 €, IVA incluido. Después, presupuesto cerrado por fases. Como referencia, la dirección de un litigio parte de 15.000 € de honorarios, según la cuantía y la complejidad.",
+      "Primera reunión jurídica: 350 €, IVA incluido. Después, presupuesto cerrado por fases, según la cuantía y la complejidad del asunto.",
     casesEyebrow: "Diez conflictos que llevamos",
     casesTitle: "Los conflictos que dirigimos, en palabras de quien los vive.",
     casesIntro:
@@ -189,7 +189,7 @@ const es: PwdCopy = {
       },
       {
         title: "Presupuesto cerrado por fases",
-        text: "Como referencia, la dirección de un litigio parte de 15.000 € de honorarios, según la cuantía y la complejidad.",
+        text: "Sabrá lo que cuesta cada fase antes de empezarla, según la cuantía y la complejidad del asunto.",
       },
       {
         title: "Coordinación internacional",
@@ -237,7 +237,7 @@ const es: PwdCopy = {
       },
       {
         q: "¿Cuánto cuesta?",
-        a: "La primera reunión jurídica cuesta 350 €, IVA incluido. Después damos un presupuesto cerrado por fases. Como referencia, la dirección de un litigio de este tipo parte de 15.000 € de honorarios, según la cuantía y la complejidad.",
+        a: "La primera reunión jurídica cuesta 350 €, IVA incluido. Después damos un presupuesto cerrado por fases, según la cuantía y la complejidad del asunto.",
       },
     ],
     servicesEyebrow: "Páginas de servicio",
@@ -299,7 +299,7 @@ const es: PwdCopy = {
       },
     ],
     feesTitle: "Honorarios",
-    fees: "Presupuesto cerrado por fase. Como referencia, los litigios que dirigimos parten de 15.000 € de honorarios.",
+    fees: "Presupuesto cerrado por fase, acordado con usted antes de empezar cada una.",
     faqEyebrow: "Preguntas",
     faqTitle: "Lo que suelen preguntarnos los asesores.",
     faq: [
@@ -323,55 +323,9 @@ const es: PwdCopy = {
     emailSubject: "Asunto derivado: resumen breve",
     contactCta: "Formulario de contacto",
   },
-  layers: {
-    divorce: {
-      title: "Divorcio con empresa familiar, cuentas fuera o cripto",
-      text: "Cuando uno de los cónyuges controla sociedades, cuentas en el extranjero, stock options o criptoactivos, el divorcio se gana o se pierde en el inventario. Pedimos al juzgado la información patrimonial y fiscal, valoramos la empresa familiar con perito y solicitamos medidas cautelares si hay riesgo de que el patrimonio se mueva. Antes de demandar comparamos los países competentes para elegir el que más le protege.",
-      faq: {
-        q: "Mi marido es empresario y tiene sociedades y cuentas fuera de España. ¿Cómo protejo mi parte?",
-        a: "Primero hay que saber qué hay: el juzgado puede recabar información de bancos, registros y la Agencia Tributaria, incluidos los modelos 720 y 721 si es residente fiscal en España. Después se valoran las sociedades y, si hay riesgo, se piden medidas cautelares sobre bienes y participaciones.",
-      },
-    },
-    maritalAssets: {
-      title: "RSUs, carried interest, wallets y cuentas fuera",
-      text: "Las stock options, las RSUs y el carried interest no se reparten solos: hay que fijar cuándo se concedieron y consolidaron, si pagan trabajo hecho durante el matrimonio y qué régimen económico se aplica (el Reglamento europeo 2016/1103 si se casaron desde el 29 de enero de 2019). Con las criptomonedas, lo difícil es localizar las wallets y probar los movimientos; con las cuentas en Suiza, Andorra o Dubái, pedir la información correcta.",
-      faq: {
-        q: "¿Cómo se localizan las criptomonedas de mi cónyuge?",
-        a: "Con los extractos de los exchanges, las transferencias desde sus cuentas y, si es residente fiscal en España, el modelo 721 para las que tenga en el extranjero. Las nuevas reglas europeas de intercambio de información sobre criptoactivos (DAC8), aplicables desde 2026, dejarán más rastro.",
-      },
-    },
-    custody: {
-      title: "Familias con movilidad internacional",
-      text: "Directivos que cambian de país cada dos o tres años, hijos en colegios internacionales, cuidado diario de una niñera interna. El tribunal competente depende de la residencia habitual del menor, y esa residencia se prueba: colegio, médicos, idioma, actividades, quién los cuida. Preparamos la prueba desde el primer día y planteamos el traslado o la custodia antes de que la otra parte cree hechos consumados.",
-      faq: {
-        q: "Viajo constantemente por trabajo y a los niños los cuida una niñera. ¿Pierdo la custodia?",
-        a: "No necesariamente. Los tribunales valoran cómo puede atender cada progenitor a los hijos y cómo se organiza la familia, no solo las horas en casa. Un plan de parentalidad concreto, con apoyos y tiempos, pesa mucho.",
-      },
-    },
-    abduction: {
-      title: "Cuando la sustracción puede acabar en lo penal",
-      text: "Llevarse a un hijo a otro país sin consentimiento puede ser delito en España (artículo 225 bis del Código Penal) y dar lugar a una Orden Europea de Detención y Entrega. Coordinamos la restitución por el Convenio de La Haya de 1980 con la vía penal cuando conviene.",
-      faq: {
-        q: "¿Puedo ir a buscar a mis hijos yo mismo?",
-        a: "No lo haga sin asesoramiento. Si los trae sin una resolución que lo permita, puede ser usted quien cometa una sustracción en el otro país y perder la posición que hoy tiene.",
-      },
-    },
-    succession: {
-      title: "Trusts, fundaciones y holdings en la herencia",
-      text: "Muchas fortunas británicas, suizas, estadounidenses y latinoamericanas tienen bienes en España dentro de un trust, una fundación o un holding. España no reconoce el trust como tal, y eso abre las preguntas que deciden el pleito: quién es titular de cada bien, qué ley rige la herencia y si lo aportado a la estructura cuenta para las legítimas. También llevamos herencias con criptoactivos y empresas familiares bloqueadas por los herederos.",
-      faq: {
-        q: "Mi padre tenía una villa en Benahavís dentro de un trust del Reino Unido. ¿Podemos reclamar en España?",
-        a: "Puede ser. Depende de qué ley rija la herencia y de quién sea titular de la villa. Si se aplica la ley española, lo aportado al trust puede computarse para las legítimas. Hay que ver el trust deed, el testamento y dónde vivía de verdad su padre.",
-      },
-    },
-    litigation: {
-      title: "Directivos expatriados frente a su multinacional",
-      text: "Si trabajó años fuera para un grupo internacional, la primera pregunta es dónde demandar: en España, donde está la matriz o donde prestó servicios. De eso dependen la ley aplicable al despido, al bonus, a las stock options y al pacto de no competencia. Lo analizamos antes de negociar la salida.",
-    },
-    economicCrime: {
-      title: "Cuando el conflicto patrimonial se vuelve penal",
-      text: "Gestores locales que desvían alquileres o fondos, socios que vacían la sociedad, cónyuges que ocultan bienes antes del divorcio. Presentamos querellas por administración desleal, apropiación indebida, estafa o alzamiento de bienes, y pedimos medidas sobre los bienes para que la reclamación no quede vacía. Si el riesgo es suyo, por una residencia fiscal discutida o una OEDE, le defendemos con la misma discreción.",
-    },
+  penalAside: {
+    title: "Cuando el conflicto patrimonial se vuelve penal",
+    text: "Gestores locales que desvían alquileres o fondos, socios que vacían la sociedad, cónyuges que ocultan bienes antes del divorcio. Presentamos querellas por administración desleal, apropiación indebida, estafa o alzamiento de bienes, y pedimos medidas sobre los bienes para que la reclamación no quede vacía. Si el riesgo es suyo, por una residencia fiscal discutida o una OEDE, le defendemos con la misma discreción.",
   },
 };
 

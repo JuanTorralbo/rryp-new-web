@@ -12,8 +12,8 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
 const specialties = getSpecialtiesByPillar("penal", lang);
-// Capa del estudio de cliente ideal: el penal como continuación del conflicto patrimonial.
-const layer = getPwd(lang).layers.economicCrime;
+// Estudio de cliente ideal: el penal como continuación del conflicto patrimonial.
+const aside = getPwd(lang).penalAside;
 
 const serviceSchema = {
   "@type": "Service",
@@ -59,8 +59,8 @@ const serviceSchema = {
         </div>
 
         <aside class="subhero-aside hero-anim hero-anim--d4">
-          <p class="subhero-aside-label">{layer.title}</p>
-          <p>{layer.text}</p>
+          <p class="subhero-aside-label">{aside.title}</p>
+          <p>{aside.text}</p>
         </aside>
       </div>
     </div>

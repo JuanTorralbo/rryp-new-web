@@ -6,7 +6,6 @@
 import "../../styles/pwd.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../components/EntryRoutes.astro";
-import AudienceCodes from "../../components/AudienceCodes.astro";
 import { FIRM } from "../../data/firm";
 import { getLocalizedPosts } from "../../data/blog";
 import { getCaseBySlug, getSpecialtyBySlug } from "../../data/wp";
@@ -145,8 +144,6 @@ const listSchema = {
       </ol>
     </div>
   </section>
-
-  <AudienceCodes lang={lang} />
 
   <section class="section-burgundy" id="experiencia">
     <div class="container">

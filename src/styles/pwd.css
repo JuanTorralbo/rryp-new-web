@@ -1,6 +1,6 @@
 /* ==========================================================================
    Private Wealth Disputes: bloques del estudio de cliente ideal
-   (portada, página madre, family offices y capa de activos complejos).
+   (portada, página madre y family offices).
    Solo variables de la paleta oficial: nada de colores nuevos.
    ========================================================================== */
 
@@ -303,29 +303,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-/* Capa de activos complejos dentro de las páginas de servicio */
-.pwd-layer {
-  margin: 40px 0;
-  padding: clamp(24px, 3vw, 36px);
-  border: 1px solid var(--rryp-gold);
-  border-radius: var(--radius-arch, 4px);
-  background-color: rgba(184, 155, 94, 0.06);
-}
-
-.pwd-layer h2 {
-  margin-top: 0;
-}
-
-.pwd-layer-faq {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-on-cream);
-}
-
-.pwd-layer-faq p {
-  margin: 0 0 8px;
 }
 
 @media (max-width: 1160px) {

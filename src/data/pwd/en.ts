@@ -112,7 +112,7 @@ const en: PwdCopy = {
     reviewed: "Led and reviewed by Mar Gámez Ramírez, Co-founding Partner and Legal Director, Madrid Bar (ICAM) no. 137007.",
     asideLabel: "Fees",
     asideText:
-      "Initial legal meeting: €350 including VAT. After that, a fixed quote for each phase. As a guide, fees for leading a dispute start at €15,000, depending on the value at stake and the complexity.",
+      "Initial legal meeting: €350 including VAT. After that, a fixed quote for each phase, depending on the value at stake and the complexity.",
     casesEyebrow: "Ten disputes we handle",
     casesTitle: "The disputes we lead, in the words of those who live them.",
     casesIntro:
@@ -189,7 +189,7 @@ const en: PwdCopy = {
       },
       {
         title: "Fixed quote for each phase",
-        text: "As a guide, fees for leading a dispute start at €15,000, depending on the value at stake and the complexity.",
+        text: "You know what each phase costs before it starts, depending on the value at stake and the complexity.",
       },
       {
         title: "International coordination",
@@ -237,7 +237,7 @@ const en: PwdCopy = {
       },
       {
         q: "How much does it cost?",
-        a: "The initial legal meeting costs €350 including VAT. After that, we give a fixed quote for each phase. As a guide, fees for leading a dispute of this kind start at €15,000, depending on the value at stake and the complexity.",
+        a: "The initial legal meeting costs €350 including VAT. After that, we give a fixed quote for each phase, depending on the value at stake and the complexity.",
       },
     ],
     servicesEyebrow: "Practice pages",
@@ -298,7 +298,7 @@ const en: PwdCopy = {
       },
     ],
     feesTitle: "Fees",
-    fees: "A fixed quote for each phase. As a guide, the disputes we lead start at €15,000 in fees.",
+    fees: "A fixed quote for each phase, agreed with you before it starts.",
     faqEyebrow: "Questions",
     faqTitle: "What advisers usually ask us.",
     faq: [
@@ -322,55 +322,9 @@ const en: PwdCopy = {
     emailSubject: "Referred matter: short summary",
     contactCta: "Contact form",
   },
-  layers: {
-    divorce: {
-      title: "Divorce with a family business, offshore accounts or crypto",
-      text: "When one spouse controls companies, accounts abroad, stock options or crypto assets, the divorce is won or lost in the inventory. We ask the court for financial and tax information, have the family business valued by an expert and seek freezing measures if there is a risk that assets will be moved. Before filing, we compare the countries with jurisdiction to choose the one that protects you best.",
-      faq: {
-        q: "My husband is a businessman with companies and accounts outside Spain. How do I protect my share?",
-        a: "First, find out what there is: the court can obtain information from banks, registries and the Spanish Tax Agency, including forms 720 and 721 if he is tax resident in Spain. Then the companies are valued and, if there is a risk, freezing measures are sought over assets and shareholdings.",
-      },
-    },
-    maritalAssets: {
-      title: "RSUs, carried interest, wallets and offshore accounts",
-      text: "Stock options, RSUs and carried interest do not divide themselves: you need to establish when they were granted and vested, whether they reward work done during the marriage and which matrimonial regime applies (EU Regulation 2016/1103 for marriages from 29 January 2019). With crypto, the hard part is finding the wallets and proving the transfers; with accounts in Switzerland, Andorra or Dubai, asking for the right information.",
-      faq: {
-        q: "How can my spouse's crypto assets be traced?",
-        a: "Through exchange statements, transfers from their accounts and, if they are tax resident in Spain, form 721 for crypto held abroad. The new EU rules on exchanging information about crypto assets (DAC8), applicable from 2026, will leave a clearer trail.",
-      },
-    },
-    custody: {
-      title: "Internationally mobile families",
-      text: "Executives who move country every two or three years, children in international schools, daily care from a live-in nanny. The court with jurisdiction depends on the child's habitual residence, and that residence has to be proven: school, doctors, language, activities, who looks after them. We build the evidence from day one and raise relocation or custody before the other side creates a fait accompli.",
-      faq: {
-        q: "I travel constantly for work and a nanny looks after the children. Will I lose custody?",
-        a: "Not necessarily. Courts look at how each parent can care for the children and how the family is organised, not just hours at home. A concrete parenting plan, with support and time, carries real weight.",
-      },
-    },
-    abduction: {
-      title: "When abduction can become a criminal case",
-      text: "Taking a child to another country without consent can be a criminal offence in Spain (article 225 bis of the Criminal Code) and lead to a European Arrest Warrant. Where it helps, we coordinate return proceedings under the 1980 Hague Convention with the criminal route.",
-      faq: {
-        q: "Can I go and bring my children back myself?",
-        a: "Do not do it without advice. If you bring them back without a court order that allows it, you may be the one committing abduction in the other country and lose the position you have today.",
-      },
-    },
-    succession: {
-      title: "Trusts, foundations and holding companies in the estate",
-      text: "Many British, Swiss, American and Latin American fortunes hold Spanish assets inside a trust, a foundation or a holding company. Spain does not recognise the trust as such, and that raises the questions that decide the case: who owns each asset, which law governs the estate and whether assets settled into the structure count towards forced heirship. We also handle estates with crypto assets and family businesses blocked by the heirs.",
-      faq: {
-        q: "My father owned a villa in Benahavís through a UK trust. Can we bring a claim in Spain?",
-        a: "Possibly. It depends on which law governs the estate and who owns the villa. If Spanish law applies, assets settled into the trust may count towards forced heirship. The trust deed, the will and where your father really lived all need to be reviewed.",
-      },
-    },
-    litigation: {
-      title: "Expatriate executives against their multinational",
-      text: "If you worked abroad for years for an international group, the first question is where to sue: Spain, the parent company's country or where you worked. That determines the law applicable to the dismissal, the bonus, the stock options and the non-compete. We analyse it before negotiating your exit.",
-    },
-    economicCrime: {
-      title: "When a wealth dispute turns criminal",
-      text: "Local managers who divert rents or funds, partners who strip the company, spouses who hide assets before a divorce. We file criminal complaints for breach of trust, misappropriation, fraud or fraudulent concealment of assets, and seek measures over the assets so the claim is not left empty. If the risk is yours, from a disputed tax residence or a European Arrest Warrant, we defend you with the same discretion.",
-    },
+  penalAside: {
+    title: "When a wealth dispute turns criminal",
+    text: "Local managers who divert rents or funds, partners who strip the company, spouses who hide assets before a divorce. We file criminal complaints for breach of trust, misappropriation, fraud or fraudulent concealment of assets, and seek measures over the assets so the claim is not left empty. If the risk is yours, from a disputed tax residence or a European Arrest Warrant, we defend you with the same discretion.",
   },
 };
 

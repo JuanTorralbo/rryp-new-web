@@ -40,13 +40,6 @@ export interface AudienceCard {
   cta: string;
 }
 
-/** Capa de activos complejos que se añade a una página de servicio. */
-export interface Layer {
-  title: string;
-  text: string;
-  faq?: QA;
-}
-
 export interface PwdCopy {
   /** Descripción fija de la firma: la misma en schema, llms.txt, LinkedIn, fichas de Google y directorios. */
   firmDescription: string;
@@ -126,13 +119,6 @@ export interface PwdCopy {
     emailSubject: string;
     contactCta: string;
   };
-  layers: {
-    divorce: Layer;
-    maritalAssets: Layer;
-    custody: Layer;
-    abduction: Layer;
-    succession: Layer;
-    litigation: Layer;
-    economicCrime: Layer;
-  };
+  /** Recuadro de la cabecera de Penal económico: el penal como continuación del conflicto patrimonial. */
+  penalAside: TextCard;
 }
