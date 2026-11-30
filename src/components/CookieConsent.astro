@@ -18,6 +18,19 @@ export interface Props {
 
 const { lang, copy, links } = Astro.props;
 const t: CookieCopy = copy ?? getDictionary(lang as Locale);
+
+/** Rótulos cortos de los tres enlaces legales, para que quepan siempre en una sola línea. */
+const SHORT_LINKS: Record<string, { cookies: string; privacy: string; notice: string }> = {
+  es: { cookies: "Cookies", privacy: "Privacidad", notice: "Aviso legal" },
+  en: { cookies: "Cookies", privacy: "Privacy", notice: "Legal notice" },
+  de: { cookies: "Cookies", privacy: "Datenschutz", notice: "Impressum" },
+  pt: { cookies: "Cookies", privacy: "Privacidade", notice: "Aviso legal" },
+  ru: { cookies: "Cookies", privacy: "Приватность", notice: "Правовая информация" },
+  zh: { cookies: "Cookie 政策", privacy: "隐私", notice: "法律声明" },
+  fr: { cookies: "Cookies", privacy: "Confidentialité", notice: "Mentions légales" },
+  ar: { cookies: "ملفات الارتباط", privacy: "الخصوصية", notice: "إشعار قانوني" },
+};
+const label = SHORT_LINKS[lang] ?? { cookies: t.legalCookies, privacy: t.legalPrivacy, notice: t.legalNotice };
 const href = links ?? {
   cookies: localizedPath(lang as Locale, "legal/cookies"),
   privacy: localizedPath(lang as Locale, "legal/privacidad"),
@@ -107,9 +120,9 @@ const href = links ?? {
   </div>
 
   <div class="cookie-links">
-    <a href={href.cookies}>{t.legalCookies}</a>
-    <a href={href.privacy}>{t.legalPrivacy}</a>
-    <a href={href.notice}>{t.legalNotice}</a>
+    <a href={href.cookies} title={t.legalCookies}>{label.cookies}</a>
+    <a href={href.privacy} title={t.legalPrivacy}>{label.privacy}</a>
+    <a href={href.notice} title={t.legalNotice}>{label.notice}</a>
   </div>
 </section>
 

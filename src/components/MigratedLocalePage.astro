@@ -33,14 +33,14 @@ const copy = rtl ? {
   hours: "يجري غونثالو غارسيا المكالمة الأولى بالإسبانية أو الإنجليزية، وهما لغتاه الأم. إذا كنتم تفضلون لغة أخرى، يرجى إبلاغنا عند الحجز لترتيب الترجمة الشفوية.", welcome: "الخطوة الأولى", initial: "مكالمة أولية مجانية (30 دقيقة)", booking: "استشارة قانونية (350 €)", urgent: "استشارة عاجلة (500 €)",
   ask: "اسأل المساعد عن هذا الموضوع", assistant: "المساعد القانوني", search: "ابحث في المقالات", allArticles: "جميع المقالات", noResults: "لم نجد مقالات مطابقة.", send: "أرسل استفسارك",
   phone: "الهاتف", mail: "البريد الإلكتروني", legalNotice: "الإشعار القانوني", privacy: "الخصوصية", terms: "شروط التعاقد", cookies: "ملفات تعريف الارتباط",
-  imageAlt: "قاعة اجتماعات في مكتب RRYP Global في قرطبة", inSpanish: "النص الإسباني", more: "موارد ذات صلة",
+  imageAlt: "قاعة اجتماعات في مكتب RRYP Global في قرطبة", searchSite: "البحث في RRYP Global", inSpanish: "النص الإسباني", more: "موارد ذات صلة",
 } : {
   main: "Navigation principale", languages: "Langue", skip: "Aller au contenu", family: "Famille", wealth: "Patrimoine", business: "Affaires et litiges", penal: "Droit pénal et extradition",
   about: "Le cabinet", contact: "Contact", legal: "Analyses juridiques", cases: "Affaires représentatives", topics: "Thèmes", articles: "Publications", practice: "Domaines d’intervention", offices: "Nos bureaux en Espagne",
   hours: "Gonzalo García assure ce premier appel en espagnol ou en anglais, ses deux langues maternelles. Pour une autre langue, signalez votre besoin d’interprétation lors de la réservation.", welcome: "Premier contact", initial: "Appel initial gratuit (30 min)", booking: "Consultation juridique (350 €)", urgent: "Consultation urgente (500 €)",
   ask: "Interroger l’assistant sur ce sujet", assistant: "Assistant juridique", search: "Rechercher dans les articles", allArticles: "Toutes les publications", noResults: "Aucune publication ne correspond à la recherche.", send: "Envoyer une demande",
   phone: "Téléphone", mail: "E-mail", legalNotice: "Mentions légales", privacy: "Confidentialité", terms: "Conditions générales", cookies: "Cookies",
-  imageAlt: "Salle de réunion du cabinet RRYP Global à Cordoue", inSpanish: "Version espagnole", more: "Ressources associées",
+  imageAlt: "Salle de réunion du cabinet RRYP Global à Cordoue", searchSite: "Rechercher sur RRYP Global", inSpanish: "Version espagnole", more: "Ressources associées",
 };
 const link = (spanish: string) => migratedRoute(lang, spanish) ?? spanish;
 const practices = [
@@ -160,12 +160,20 @@ const schema = {
         <nav class="migrated-nav" aria-label={copy.main}>
           {navigation.map(({ href, label }) => <a href={href} aria-current={href === page.path ? "page" : undefined}>{label}</a>)}
         </nav>
+        <div class="migrated-header-tools">
+        <button type="button" class="header-search-btn" id="rryp-search-open" aria-label={copy.searchSite} title={copy.searchSite}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
+            <path d="m20 20-3.8-3.8" stroke-linecap="round" />
+          </svg>
+        </button>
         <details class="migrated-switcher">
           <summary>{copy.languages}</summary>
           <ul>
             {languages.map(({ href, locale, native }) => <li><a href={href} data-migrated-language={locale} hreflang={locale} lang={locale} aria-current={locale === lang ? "page" : undefined}>{native}</a></li>)}
           </ul>
         </details>
+        </div>
       </div>
     </header>
     <main id="content">
@@ -297,6 +305,7 @@ const schema = {
       </div>
     </footer>
     <CookieConsent lang={lang} copy={cookieCopy} links={cookieLinks} />
+    <script src="../scripts/site-search.ts"></script>
     <BookingDialog lang={lang} />
   </body>
 </html>

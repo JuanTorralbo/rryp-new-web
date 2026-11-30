@@ -1,4 +1,21 @@
+# Buscadores y asistentes de IA son bienvenidos: el contenido público puede citarse con enlace.
 User-agent: *
+Allow: /
 Disallow: /api/
 
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+
+# Resumen para modelos de lenguaje: https://rrypglobal.com/llms.txt
 Sitemap: https://rrypglobal.com/sitemap.xml

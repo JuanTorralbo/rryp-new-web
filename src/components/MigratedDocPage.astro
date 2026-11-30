@@ -1,0 +1,82 @@
+---
+/**
+ * Páginas de las ediciones francesa y árabe que no tienen plantilla equivalente en el resto
+ * de idiomas (archivos de categoría, autores y recursos publicados solo en español).
+ * Se publican con el diseño actual de documento y el contenido traducido de la web anterior.
+ */
+import "../styles/editorial-doc.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EntryRoutes from "./EntryRoutes.astro";
+import frenchDocuments from "../data/locale-migration/documents-fr.json";
+import arabicDocuments from "../data/locale-migration/documents-ar.json";
+import type { MigratedPage } from "../data/localized-routes";
+import { getDictionary, localizedPath } from "../i18n";
+
+interface Props {
+  page: MigratedPage;
+}
+
+const DOCUMENTS: Record<string, Record<string, { toc: { id: string; text: string }[]; html: string }>> = {
+  fr: frenchDocuments,
+  ar: arabicDocuments,
+};
+
+const { page } = Astro.props;
+const lang = page.lang;
+const t = getDictionary(lang);
+const doc = DOCUMENTS[lang][page.path] ?? { toc: [], html: "" };
+const title = page.heading || page.title;
+---
+
+<BaseLayout
+  lang={lang}
+  standalone={true}
+  canonicalPath={page.path}
+  title={page.title}
+  description={page.description || title}
+  activeNav="intel"
+  breadcrumbs={[{ name: t.bcHome, url: localizedPath(lang) }, { name: title }]}
+>
+  <section class="doc-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label={t.ariaBreadcrumb}>
+        <a href={localizedPath(lang)}>{t.bcHome}</a>
+        <span>/</span>
+        <span>{title}</span>
+      </nav>
+      <div class="doc-hero-inner">
+        <h1 class="doc-title">{title}</h1>
+        {page.description && <p class="doc-lead">{page.description}</p>}
+        <div class="doc-hero-actions">
+          <a href={localizedPath(lang, "legal-intelligence")} class="btn btn--outline-dark btn--compact">{t.docBackToIntel}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <div class="container">
+      <div class="doc-layout">
+        <div>
+          <article class="doc-prose" set:html={doc.html} />
+        </div>
+        {doc.toc.length > 1 && (
+          <aside class="doc-sidebar">
+            <nav class="doc-toc-card" aria-label={t.docTocTitle}>
+              <p class="doc-toc-heading">{t.docTocTitle}</p>
+              <ul class="doc-toc-list">
+                {doc.toc.slice(0, 24).map((item) => (
+                  <li>
+                    <a href={`#${item.id}`}>{item.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <EntryRoutes lang={lang} intro={t.entrySharedIntro} />
+</BaseLayout>

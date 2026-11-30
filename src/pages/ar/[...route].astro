@@ -1,13 +1,21 @@
 ---
-import MigratedLocalePage from "../../components/MigratedLocalePage.astro";
-import { MIGRATED_PAGES } from "../../data/migrated-pages";
-import { migratedStaticPaths } from "../../data/localized-routes";
+/**
+ * Edición árabe: las mismas plantillas que el resto de idiomas, publicadas en las
+ * direcciones traducidas de la web anterior (ver src/data/locale-routes.ts).
+ */
+import MigratedDocPage from "../../components/MigratedDocPage.astro";
+import { localeRoutes } from "../../data/locale-routes";
 
 export function getStaticPaths() {
-  return migratedStaticPaths(MIGRATED_PAGES.ar);
+  return localeRoutes("ar");
 }
 
-const { page } = Astro.props;
+import type { LocaleRoute } from "../../data/locale-routes";
+
+const props = Astro.props as LocaleRoute["props"];
+const Template = props.kind === "template" ? props.Component : null;
+const page = props.kind === "document" ? props.page : null;
 ---
 
-<MigratedLocalePage page={page} />
+{Template && props.kind === "template" && <Template {...props.templateProps} route={props.route} />}
+{page && <MigratedDocPage page={page} />}

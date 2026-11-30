@@ -9,11 +9,17 @@ import { getPageContent } from "../../../data/pages-i18n";
 import { getArticlesByAuthor } from "../../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
+import { routeParams, routedPaths } from "../../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 const content = getPageContent(lang).marGamez;
 const marMember = FIRM.team[0];
@@ -31,6 +37,8 @@ const thesisQuote = {
   pt: "«Compreender como se ligam direito, empresa, estratégia e relações internacionais é o que permite resolver assuntos complexos.»",
   ru: "«Понимание взаимосвязи права, бизнеса, стратегии и международных отношений позволяет решать по-настоящему сложные дела.»",
   zh: "“洞察法律、商业、战略与国际关系的交汇点，正是破解复杂跨境案件的关键。”",
+  fr: "« Comprendre comment s’articulent le droit, l’entreprise, la stratégie et les relations internationales, c’est ce qui permet de résoudre des affaires complexes. »",
+  ar: "«فهم العلاقة بين القانون والأعمال والاستراتيجية والعلاقات الدولية هو ما يتيح حل القضايا المعقدة.»",
 }[lang];
 
 const practiceCards = [
@@ -57,6 +65,8 @@ const educationRows = [
       pt: "Pós-graduação de Acesso à Advocacia (Direito Empresarial Internacional)",
       ru: "Последипломная программа допуска к адвокатуре (международное право)",
       zh: "律师执业研究生课程（国际商法方向）",
+      fr: "Diplôme d’accès à la profession d’avocat (droit international des affaires)",
+      ar: "دبلوم الالتحاق بمهنة المحاماة (قانون الشركات الدولي)",
     }[lang],
     note: t.cvIcamLabel,
   },
@@ -70,6 +80,8 @@ const educationRows = [
       pt: "Dupla Licenciatura em Direito e Relações Internacionais",
       ru: "Двойной диплом: Право и Международные отношения",
       zh: "法学与国际关系双学位（Alpha Sigma Nu 荣誉会员）",
+      fr: "Double diplôme en droit et en relations internationales",
+      ar: "إجازة مزدوجة في القانون والعلاقات الدولية",
     }[lang],
     note: content.sections[0].p1,
   },

@@ -5,23 +5,30 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 ## Qué incluye
 
 1. **Ocho ediciones en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/`, `/zh/`, `/fr/` y `/ar/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`. Francés y árabe conservan las rutas canónicas traducidas de la web anterior y el árabe usa `dir="rtl"`.
-   - Paridad de los seis diccionarios de la plantilla original comprobada en cada build: **768 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
+   - Paridad de los seis diccionarios de la plantilla original comprobada en cada build: **759 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
 2. **RRYP Legal Intelligence (blog + IA):**
    - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). Inglés, alemán, portugués, ruso y chino tienen 36 artículos traducidos por edición. Francés y árabe incluyen los 429 artículos de las ediciones públicas, con buscador propio.
    - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
    - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) consulta índices por idioma generados a partir del contenido publicado. Si no hay acceso al proveedor, el navegador carga el índice en la primera consulta y muestra referencias del archivo.
 3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Solo acepta envíos desde la propia web (cabecera `Origin`) y, si hay `TURNSTILE_SECRET_KEY`, exige un token válido de Cloudflare Turnstile (acción `contact`). Turnstile va en modo *interaction-only* y su script solo se descarga cuando la persona empieza a rellenar el formulario. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
-4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`) en las ocho ediciones, bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`). El banner se pinta con el primer render (sin esperar al JavaScript).
-5. **Medición (GA4 y Google Ads):** `src/scripts/analytics.ts` con Consent Mode v2. Sin consentimiento no se descarga nada de Google; con Estadísticas o Marketing se carga la etiqueta de Google (`GT-55BQQMD`, la de rrypglobal.com) y Ads (`AW-315405986`) después de la carga, en un momento ocioso. Eventos:
+4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`) en las ocho ediciones, bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes y desplegable de Calendly (`src/components/SiteWidgets.astro`). El banner se pinta con el primer render (sin esperar al JavaScript).
+5. **Buscador global (8 idiomas):** índice de texto completo de toda la web con [Pagefind](https://pagefind.app), no solo del blog.
+   - Al final de cada build, `scripts/search-index.mjs` indexa el contenido principal (`<main>`) de cada página. Deja fuera los formularios, los bloques que se repiten en toda la web, las barras laterales y los listados de categoría. Clasifica cada página por tipo: especialidad, caso, artículo, equipo, oficina, recurso, despacho o legal. Las páginas en francés y árabe se clasifican por su página española de origen. Además pone ancla a los apartados (`<h2>`/`<h3>`) que no la tienen, para que cada resultado lleve a la sección exacta, por ejemplo a la definición del diccionario. Genera también el vocabulario de cada idioma (`/data/search-vocab-{lang}.json`) para el corrector.
+   - La interfaz (`src/scripts/search-ui.ts`, con estilos en `src/styles/search.css` y textos en `src/data/search-copy.ts`) solo se descarga al abrir el buscador o al acercarse a la lupa. En la carga normal de las páginas solo viaja un arranque mínimo (`src/scripts/site-search.ts`).
+   - Resultados agrupados (áreas y despacho, casos, Legal Intelligence) con filtros por tipo y número de coincidencias, el fragmento donde aparece el término y enlace directo al apartado. Al llegar, el navegador resalta la frase. También ofrece navegación con teclado (⌘K, Ctrl+K o «/», flechas y Enter), búsquedas recientes, temas frecuentes, accesos directos (primera reunión, WhatsApp, teléfono y email) y corrector de erratas («divorsio» muestra los resultados de «divorcio»). En móvil ocupa la pantalla completa y en árabe va de derecha a izquierda.
+   - Con consentimiento de estadística envía a GA4 el evento recomendado `search` (`search_term`, `search_results`).
+   - La CSP incluye `'wasm-unsafe-eval'`, que necesita el motor de búsqueda (WebAssembly).
+6. **Medición (GA4 y Google Ads):** `src/scripts/analytics.ts` con Consent Mode v2. Sin consentimiento no se descarga nada de Google; con Estadísticas o Marketing se carga la etiqueta de Google (`GT-55BQQMD`, la de rrypglobal.com) y Ads (`AW-315405986`) después de la carga, en un momento ocioso. Eventos:
 
    | Evento | Cuándo |
    | --- | --- |
    | `generate_lead` y `contact` | El servidor confirma el envío del formulario (`contact` es el nombre que usaba Site Kit, para no romper el histórico) |
    | `click_phone`, `click_email`, `click_whatsapp` | Clic en `tel:`, `mailto:` o WhatsApp, con `link_location` (header, footer, main o widget) |
    | `click_calendly` | Clic en un enlace de Calendly, con `calendly_event` |
+   | `search` | Búsqueda en el buscador global, con `search_term` y `search_results` (no es evento clave) |
 
    Marque esos eventos como clave en GA4 e impórtelos en Google Ads. Si retira el consentimiento, se borran las cookies `_ga` y `_gcl`.
-6. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
+7. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
 
 ## Estructura
 

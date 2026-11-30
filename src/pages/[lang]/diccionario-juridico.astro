@@ -6,12 +6,20 @@ import { FIRM } from "../../data/firm";
 import { getLocalizedPosts } from "../../data/blog";
 import { getLocalizedDictionary, type WpDictionaryTerm } from "../../data/wp";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
+import { GLOSSARY_TERMS, getGlossaryText, glossaryLetter } from "../../data/glossary";
+import { GLOSSARY_UI } from "../../data/glossary/ui";
+
+import { routeParams, routedPaths } from "../../i18n/route";
 
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 
 // Only link to /{lang}/legal-intelligence/{slug}/ if that translation exists; otherwise /es/legal-intelligence/{slug}/ (0 broken links)
@@ -22,13 +30,52 @@ const resolveEntryUrl = (slug: string) =>
     : localizedPath("es", `legal-intelligence/${slug}`);
 
 const { items: localizedDictionary, isTranslated: isDictTranslated } = getLocalizedDictionary(lang);
+const glossaryUi = GLOSSARY_UI[lang];
 
-const grouped = new Map<string, WpDictionaryTerm[]>();
-for (const entry of localizedDictionary) {
-  const arr = grouped.get(entry.letter) ?? [];
-  arr.push(entry);
-  grouped.set(entry.letter, arr);
+/** Tarjeta del índice: entradas con artículo propio (WordPress) y términos con ficha propia. */
+interface DictCard {
+  term: string;
+  letter: string;
+  title: string;
+  excerpt: string;
+  href: string;
+  meta: string;
+  date?: string;
+  cta: string;
 }
+
+const cards: DictCard[] = [
+  ...localizedDictionary.map((entry: WpDictionaryTerm) => ({
+    term: entry.term,
+    letter: entry.letter,
+    title: entry.title,
+    excerpt: entry.excerpt,
+    href: resolveEntryUrl(entry.slug),
+    meta: `${entry.readingMin} ${t.docReadingMin}`,
+    date: entry.date,
+    cta: t.dictReadEntry,
+  })),
+  ...GLOSSARY_TERMS.map((item) => {
+    const text = getGlossaryText(item.slug, lang);
+    return {
+      term: text.term,
+      letter: glossaryLetter(text, lang),
+      title: text.term,
+      excerpt: text.definition,
+      href: localizedPath(lang, `diccionario-juridico/${item.slug}`),
+      meta: glossaryUi.pillar[item.pillar],
+      cta: `${glossaryUi.readDefinition} →`,
+    };
+  }),
+];
+
+const grouped = new Map<string, DictCard[]>();
+for (const card of cards) {
+  const arr = grouped.get(card.letter) ?? [];
+  arr.push(card);
+  grouped.set(card.letter, arr);
+}
+for (const arr of grouped.values()) arr.sort((a, b) => a.term.localeCompare(b.term, lang));
 const letters = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, lang));
 
 const glossarySchema = {
@@ -37,11 +84,11 @@ const glossarySchema = {
   description: t.dictMetaDesc,
   url: `${FIRM.siteUrl}${localizedPath(lang, "diccionario-juridico")}`,
   inLanguage: lang,
-  hasDefinedTerm: localizedDictionary.map((entry) => ({
+  hasDefinedTerm: cards.map((card) => ({
     "@type": "DefinedTerm",
-    name: entry.term,
-    description: entry.excerpt,
-    url: `${FIRM.siteUrl}${resolveEntryUrl(entry.slug)}`,
+    name: card.term,
+    description: card.excerpt,
+    url: `${FIRM.siteUrl}${card.href}`,
   })),
 };
 ---
@@ -73,7 +120,7 @@ const glossarySchema = {
       <div class="doc-hero-inner">
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.dictEyebrow}</span>
-          <span class="doc-meta-muted">{localizedDictionary.length} {t.dictCountLabel}</span>
+          <span class="doc-meta-muted">{cards.length} {t.dictCountLabel}</span>
         </div>
         <h1 class="doc-title">{t.dictTitle}</h1>
         <p class="doc-lead">{t.dictLead}</p>
@@ -101,7 +148,7 @@ const glossarySchema = {
             aria-label={t.dictSearchPlaceholder}
           />
           <span class="dict-count" id="dict-count-label" data-suffix={t.dictCountLabel}>
-            {localizedDictionary.length} {t.dictCountLabel}
+            {cards.length} {t.dictCountLabel}
           </span>
         </div>
 
@@ -133,8 +180,8 @@ const glossarySchema = {
                 >
                   <div>
                     <div class="intel-meta" style="margin-bottom: 10px;">
-                      <span>{entry.readingMin} {t.docReadingMin}</span>
-                      <span class="intel-date">{entry.date}</span>
+                      <span>{entry.meta}</span>
+                      {entry.date && <span class="intel-date">{entry.date}</span>}
                     </div>
                     <h3 class="dict-card-term">{entry.term}</h3>
                     {entry.title.toLowerCase() !== entry.term.toLowerCase() && (
@@ -142,8 +189,8 @@ const glossarySchema = {
                     )}
                     <p class="dict-card-excerpt">{entry.excerpt}</p>
                   </div>
-                  <a href={resolveEntryUrl(entry.slug)} class="intel-link">
-                    {t.dictReadEntry}
+                  <a href={entry.href} class="intel-link">
+                    {entry.cta}
                   </a>
                 </article>
               ))}

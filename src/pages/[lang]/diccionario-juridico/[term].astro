@@ -1,0 +1,148 @@
+---
+import "../../../styles/editorial-doc.css";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import EntryRoutes from "../../../components/EntryRoutes.astro";
+import DocShareBar from "../../../components/DocShareBar.astro";
+import { FIRM } from "../../../data/firm";
+import { GLOSSARY_TERMS, SOURCES, getGlossaryText, glossaryProblems, type GlossaryTerm } from "../../../data/glossary";
+import { GLOSSARY_UI, PILLAR_PAGE } from "../../../data/glossary/ui";
+import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
+
+import { routeParams, routedPaths } from "../../../i18n/route";
+
+export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
+  const problems = glossaryProblems();
+  if (problems.length) throw new Error(`Diccionario jurídico incompleto:\n${problems.join("\n")}`);
+  return LOCALES.flatMap((lang) => GLOSSARY_TERMS.map((item) => ({ params: { lang, term: item.slug }, props: { item } })));
+}
+
+const { lang } = routeParams(Astro) as { lang: Locale; term: string };
+const { item } = Astro.props as { item: GlossaryTerm };
+const t = getDictionary(lang);
+const ui = GLOSSARY_UI[lang];
+const text = getGlossaryText(item.slug, lang);
+const dictionaryUrl = localizedPath(lang, "diccionario-juridico");
+const pageUrl = localizedPath(lang, `diccionario-juridico/${item.slug}`);
+const pillarLabel = ui.pillar[item.pillar];
+const pillarUrl = localizedPath(lang, PILLAR_PAGE[item.pillar]);
+const related = item.related.map((slug) => ({ slug, term: getGlossaryText(slug, lang).term }));
+const sources = item.sources.map((id) => ({ url: SOURCES[id].url, label: SOURCES[id].label[lang] }));
+
+const termSchema = {
+  "@type": "DefinedTerm",
+  "@id": `${FIRM.siteUrl}${pageUrl}#term`,
+  name: text.term,
+  description: text.definition,
+  url: `${FIRM.siteUrl}${pageUrl}`,
+  inLanguage: lang,
+  inDefinedTermSet: {
+    "@type": "DefinedTermSet",
+    name: t.dictTitle,
+    url: `${FIRM.siteUrl}${dictionaryUrl}`,
+  },
+  subjectOf: sources.map((s) => ({ "@type": "Legislation", name: s.label, url: s.url })),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  slug={`diccionario-juridico/${item.slug}`}
+  title={`${text.term} | ${t.dictTitle} | RRYP Global`}
+  description={text.definition}
+  activeNav="intel"
+  breadcrumbs={[
+    { name: t.bcHome, url: localizedPath(lang) },
+    { name: t.dictTitle, url: dictionaryUrl },
+    { name: text.term },
+  ]}
+  jsonLdExtra={[termSchema]}
+>
+  <section class="doc-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label={t.ariaBreadcrumb}>
+        <a href={localizedPath(lang)}>{t.bcHome}</a>
+        <span>/</span>
+        <a href={dictionaryUrl}>{t.dictTitle}</a>
+        <span>/</span>
+        <span>{text.term}</span>
+      </nav>
+
+      <div class="doc-hero-inner">
+        <div class="doc-meta-row">
+          <span class="doc-meta-pill">{t.dictEyebrow}</span>
+          <span class="doc-meta-muted">{pillarLabel}</span>
+        </div>
+        <h1 class="doc-title">{text.term}</h1>
+        <p class="doc-lead">{text.definition}</p>
+        <div class="doc-hero-actions">
+          <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
+            {t.pCta350}
+          </a>
+          <a
+            href={`${localizedPath(lang, "legal-intelligence")}?ask=${encodeURIComponent(text.term)}#asistente-ia`}
+            class="btn btn--outline-dark btn--compact"
+          >
+            {t.docAskAiBtn}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <div class="container">
+      <div class="doc-layout">
+        <div>
+          <article class="doc-prose">
+            <h2 id="en-la-practica">{ui.practice}</h2>
+            <p>{text.practice}</p>
+            <h2 id="base-normativa">{ui.sources}</h2>
+            <ul>
+              {sources.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                </li>
+              ))}
+            </ul>
+            {related.length > 0 && (
+              <>
+                <h2 id="terminos-relacionados">{ui.related}</h2>
+                <ul>
+                  {related.map((r) => (
+                    <li>
+                      <a href={localizedPath(lang, `diccionario-juridico/${r.slug}`)}>{r.term}</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p class="doc-lang-note">{ui.disclaimer}</p>
+            <p>
+              <a href={dictionaryUrl}>← {ui.back}</a>
+            </p>
+          </article>
+        </div>
+
+        <aside class="doc-sidebar">
+          <div class="doc-cta-card">
+            <p class="consult-eyebrow">{ui.area}</p>
+            <h2 class="doc-cta-title">{pillarLabel}</h2>
+            <p class="doc-cta-text">{t.docDirectBoxText}</p>
+            <a href={pillarUrl} class="btn btn--outline-dark btn--compact">{ui.seeArea}</a>
+            <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
+              {t.pCta350}
+            </a>
+          </div>
+
+          <DocShareBar lang={lang} title={text.term} canonicalUrl={`${FIRM.siteUrl}${pageUrl}`} />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <EntryRoutes lang={lang} intro={t.entrySharedIntro} />
+</BaseLayout>
