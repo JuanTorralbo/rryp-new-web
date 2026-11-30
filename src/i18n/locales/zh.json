@@ -9,6 +9,7 @@
   "navEntry": "咨询入口",
   "headerCta": "预约咨询",
   "menuLabel": "菜单",
+  "menuCloseLabel": "关闭",
   "routePrefix": "当前 SEO 路径:",
   "routeAutoNote": "302 浏览器自动语言识别，默认回退 /en/ 并保存手动选择",
   "openMediaBtn": "律所图片管理面板",

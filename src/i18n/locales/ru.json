@@ -9,6 +9,7 @@
   "navEntry": "Форматы входа",
   "headerCta": "Записаться",
   "menuLabel": "Меню",
+  "menuCloseLabel": "Закрыть",
   "routePrefix": "Активный SEO-маршрут:",
   "routeAutoNote": "Автоопределение 302 с резервом /en/ и сохранением выбора",
   "openMediaBtn": "Панель Фото фирмы",

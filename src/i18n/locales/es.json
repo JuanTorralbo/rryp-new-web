@@ -9,6 +9,7 @@
   "navEntry": "Vías de entrada",
   "headerCta": "Concertar consulta",
   "menuLabel": "Menú",
+  "menuCloseLabel": "Cerrar",
   "routePrefix": "Ruta activa SEO:",
   "routeAutoNote": "Selección automática 302 con respaldo en /en/ y preferencia guardada",
   "openMediaBtn": "Panel Fotos de la firma",

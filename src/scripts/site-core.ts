@@ -96,17 +96,29 @@ function initMobileMenu() {
   const nav = document.getElementById("main-nav");
   if (!toggle || !nav) return;
 
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+    // Bloquea el scroll de la página detrás y oculta botones flotantes (CSS: html.nav-open).
+    document.documentElement.classList.toggle("nav-open", open);
+    const label = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
+    if (label) toggle.textContent = label;
+    if (open) nav.scrollTop = 0;
+  };
+
   const closeMobileNav = (restoreFocus: boolean) => {
-    toggle.setAttribute("aria-expanded", "false");
-    nav.classList.remove("is-open");
+    setOpen(false);
     if (restoreFocus) toggle.focus();
   };
 
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    const expanded = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!expanded));
-    nav.classList.toggle("is-open", !expanded);
+    setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  // Si se gira el móvil o se agranda la ventana a escritorio, no dejar el bloqueo puesto.
+  window.matchMedia("(min-width: 1441px)").addEventListener("change", (mq) => {
+    if (mq.matches && nav.classList.contains("is-open")) setOpen(false);
   });
 
   nav.querySelectorAll("a").forEach((a) => {

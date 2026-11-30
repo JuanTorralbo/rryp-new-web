@@ -9,6 +9,7 @@
   "navEntry": "Erstkontakt",
   "headerCta": "Beratung buchen",
   "menuLabel": "Menü",
+  "menuCloseLabel": "Schließen",
   "routePrefix": "Aktive SEO-Route:",
   "routeAutoNote": "Automatische 302-Spracherkennung mit Fallback /en/ und gespeicherter Auswahl",
   "openMediaBtn": "Kanzleifotos verwalten",

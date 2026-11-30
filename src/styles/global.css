@@ -4436,3 +4436,23 @@ html.cc-pending #rryp-cookie-dialog[hidden] {
 .cookie-dialog:not(:has(#cookie-prefs-panel:not([hidden]))) .cookie-actions {
   margin: 0;
 }
+
+/* Menú móvil (30 nov): fondo opaco, alto real en iOS, sin scroll detrás y sin flotantes encima */
+@media (max-width: 1440px) {
+  .main-nav.is-open {
+    background-color: #0e1211;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  html.nav-open {
+    overflow: hidden; /* solo html: si se toca body, la cabecera sticky deja de pegarse */
+  }
+  html.nav-open .rryp-whatsapp-fixed,
+  html.nav-open .rryp-social-rail,
+  html.nav-open .cookie-manage-pill {
+    display: none !important;
+  }
+}

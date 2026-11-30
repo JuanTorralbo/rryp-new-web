@@ -9,6 +9,7 @@
   "navEntry": "Vias de entrada",
   "headerCta": "Agendar consulta",
   "menuLabel": "Menu",
+  "menuCloseLabel": "Fechar",
   "routePrefix": "Rota SEO ativa:",
   "routeAutoNote": "Deteção automática 302 com fallback em /en/ e preferência guardada",
   "openMediaBtn": "Painel Fotos do escritório",

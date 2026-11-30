@@ -9,6 +9,7 @@
   "navEntry": "Engagement",
   "headerCta": "Book Consultation",
   "menuLabel": "Menu",
+  "menuCloseLabel": "Close",
   "routePrefix": "Active SEO Route:",
   "routeAutoNote": "302 browser auto-detection with /en/ fallback and saved user preference",
   "openMediaBtn": "Firm Photos Panel",

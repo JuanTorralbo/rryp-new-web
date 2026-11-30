@@ -497,6 +497,8 @@ const primaryNav = getPrimaryNav(lang);
             id="menu-toggle"
             aria-expanded="false"
             aria-controls="main-nav"
+            data-label-open={t.menuLabel}
+            data-label-close={t.menuCloseLabel ?? t.menuLabel}
           >
             {t.menuLabel}
           </button>
