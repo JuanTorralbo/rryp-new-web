@@ -299,6 +299,7 @@ const aiConfig = JSON.stringify({
           if (history.length > 4) history.splice(0, history.length - 4);
         }
         thinking.remove();
+        window.dispatchEvent(new CustomEvent("rryp:ai", { detail: { action: "question", generated: result.generated } }));
         renderMessage("assistant", result.reply, result.sources, shouldShowBooking(clean, route) ? route : undefined);
       } finally {
         thinking.remove();
@@ -307,6 +308,13 @@ const aiConfig = JSON.stringify({
         inputEl!.focus();
       }
     }
+
+    threadEl.addEventListener("click", (event) => {
+      const link = (event.target as Element | null)?.closest?.(".ai-booking-card a");
+      if (!link) return;
+      const badge = link.closest(".ai-booking-card")?.querySelector(".ai-booking-badge")?.textContent || "";
+      window.dispatchEvent(new CustomEvent("rryp:ai", { detail: { action: "booking", route: badge } }));
+    });
 
     formEl.addEventListener("submit", function (e) {
       e.preventDefault();

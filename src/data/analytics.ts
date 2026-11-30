@@ -23,6 +23,8 @@ export type LeadEvent =
   | "click_whatsapp"
   | "click_email"
   | "click_calendly"
+  | "ai_question" // pregunta enviada al asistente Legal Intelligence
+  | "ai_booking_click" // clic en la tarjeta de reserva que propone el asistente
   | "search"; // búsqueda en el buscador global (evento recomendado de GA4, no es evento clave)
 
 export const ANALYTICS = {
