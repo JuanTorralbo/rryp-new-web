@@ -102,6 +102,12 @@ const careerRows = [
   },
   {
     num: "03",
+    org: "International Bar Association (IBA)",
+    role: t.ibaMember,
+    note: t.ibaNote,
+  },
+  {
+    num: "04",
     org: "China — UE / Joint Ventures / Cámaras de Comercio",
     role: content.sections[3].title,
     note: content.sections[3].p1,
@@ -126,6 +132,7 @@ const personSchema = {
     { "@type": "Organization", name: "Ilustre Colegio de la Abogacía de Madrid (ICAM n.º 137007)" },
     { "@type": "Organization", name: "Alpha Sigma Nu" },
     { "@type": "Organization", name: "ICEX-CECO" },
+    { "@type": "Organization", name: "International Bar Association", alternateName: "IBA", url: "https://www.ibanet.org/" },
   ],
   award: "TOP 50 Premios Emprendemos — Junta de Andalucía",
   knowsLanguage: ["es", "en"],
@@ -169,6 +176,7 @@ const personSchema = {
             <span class="doc-meta-pill">LL.M. ISDE</span>
             <span class="doc-meta-pill">Alpha Sigma Nu</span>
             <span class="doc-meta-pill">ICEX-CECO</span>
+            <span class="doc-meta-pill">International Bar Association</span>
           </div>
           <div class="doc-hero-actions">
             <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--lime btn--compact">

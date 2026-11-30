@@ -20,7 +20,7 @@ export const GET: APIRoute = () => {
     `- Nombre comercial: ${FIRM.brand}. Razón social: ${FIRM.legalName}`,
     `- Sedes: ${FIRM.offices.map((office) => office.fullAddress).join("; ")}.`,
     `- Teléfono: ${FIRM.phone}. Correo: ${FIRM.email}.`,
-    "- Directora jurídica: Mar Gámez Ramírez, colegiada en el ICAM con el n.º 137007.",
+    "- Directora jurídica: Mar Gámez Ramírez, colegiada en el ICAM con el n.º 137007 y miembro individual de la International Bar Association (IBA).",
     `- Primera llamada: ${t.consultOpt1Meta}. Consulta jurídica: ${t.consultOpt2Meta}. Consulta urgente: ${t.consultOpt3Meta}.`,
     `- Perfiles oficiales: ${FIRM.socials.map((profile) => `${profile.label} ${profile.url}`).join("; ")}.`,
     "",

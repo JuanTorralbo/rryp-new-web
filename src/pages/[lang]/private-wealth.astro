@@ -101,6 +101,7 @@ const listSchema = {
           <p class="hero-lead hero-anim hero-anim--d2">{hub.lead}</p>
           <p class="pwd-reviewed hero-anim hero-anim--d2">
             <a href={localizedPath(lang, "equipo/mar-gamez")}>{hub.reviewed}</a>
+            {lang === "zh" ? "" : " "}{t.ibaMember}{lang === "zh" ? "。" : "."}
           </p>
           <div class="hero-cta-group hero-anim hero-anim--d3">
             <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--lime">
