@@ -135,16 +135,6 @@ const graphNodes: Record<string, unknown>[] = [
     },
     areaServed: "Worldwide",
     knowsLanguage: ["es", "en"],
-    knowsAbout: [
-      "Derecho de familia internacional",
-      "Divorcio internacional",
-      "Sustracción internacional de menores",
-      "Sucesiones y herencias internacionales",
-      "Patrimonio internacional",
-      "Litigios mercantiles internacionales",
-      "Derecho penal económico",
-      "Extradición",
-    ],
     department: FIRM.offices.map((office) => ({ "@id": `${FIRM.siteUrl}${localizedPath("es", office.slug)}#office` })),
     founder: [{ "@id": MAR_GAMEZ_ID, "@type": "Person", name: "Mar Gámez Ramírez" }, { "@type": "Person", name: "Mar Ramírez" }],
     location: FIRM.offices.map((office) => ({
