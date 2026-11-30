@@ -26,6 +26,7 @@ declare global {
     "rryp:consent": CustomEvent<ConsentState>;
     "rryp:lead": CustomEvent<{ method?: string }>;
     "rryp:search": CustomEvent<{ term: string; results: number }>;
+    "rryp:ai": CustomEvent<{ action: "question" | "booking"; route?: string; generated?: boolean }>;
   }
 }
 
@@ -42,6 +43,8 @@ function linkLocation(a: Element) {
 
 function initAnalytics() {
   if (!googleTagId && !adsId) return;
+  // Copias de prueba (*.pages.dev, localhost): no se mide, para no mezclar visitas internas con las reales.
+  if (!/(^|\.)rrypglobal\.com$/.test(location.hostname)) return;
 
   window.dataLayer = window.dataLayer || [];
   // gtag necesita recibir el objeto `arguments`, no un array.
@@ -146,6 +149,13 @@ function initAnalytics() {
   window.addEventListener("rryp:search", (event) => {
     const { term, results } = event.detail || { term: "", results: 0 };
     if (term) send("search", { search_term: term, search_results: results });
+  });
+
+  // Asistente Legal Intelligence: preguntas y clics en la tarjeta de reserva que propone.
+  window.addEventListener("rryp:ai", (event) => {
+    const d = event.detail;
+    if (d?.action === "question") send("ai_question", { method: "ai", ai_generated: Boolean(d.generated) });
+    else if (d?.action === "booking") send("ai_booking_click", { method: "ai", ai_route: d.route || "" });
   });
 
   // Formulario enviado de verdad (contact-intake.ts lo emite solo tras la respuesta correcta del servidor).
