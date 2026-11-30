@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getLocalizedPosts } from "../../data/blog";
-import { getLocalizedCase, getLocalizedSpecialty, WP_CASES, WP_SPECIALTIES } from "../../data/wp";
+import { getLocalizedCase, getLocalizedSpecialty, VISIBLE_CASES, WP_SPECIALTIES } from "../../data/wp";
 import { localizedPath } from "../../i18n/config";
 import { ASSISTANT_LOCALES, type AssistantLocale } from "../../i18n/assistant-locales";
 import type { EditorialSource } from "../../lib/document-search";
@@ -13,7 +13,7 @@ export const GET: APIRoute<{ lang: AssistantLocale }> = ({ props: { lang } }) =>
   const articles: EditorialSource[] = getLocalizedPosts(lang).map(({ title, excerpt, category, url }) => ({
     kind: "article", lang, title, excerpt, category, url,
   }));
-  const cases: EditorialSource[] = WP_CASES
+  const cases: EditorialSource[] = VISIBLE_CASES
     .map((item) => getLocalizedCase(item, lang))
     .filter(({ isTranslated }) => isTranslated)
     .map(({ title, lead, pillarLabel, slug }) => ({

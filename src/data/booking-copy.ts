@@ -46,8 +46,8 @@ export interface BookingCopy {
 export const BOOKING_COPY: Record<string, BookingCopy> = {
   es: {
     eyebrow: "Reserva directa",
-    titles: { initial: "Llamada inicial con Gonzalo", legal: "Primera reunión jurídica", urgent: "Consulta urgente" },
-    meta: { initial: "30 minutos, sin coste", legal: "350 €, IVA incluido", urgent: "500 €, 60 minutos, prioridad" },
+    titles: { initial: "Llamada de encaje con Gonzalo", legal: "Primera reunión jurídica", urgent: "Consulta urgente" },
+    meta: { initial: "30 minutos", legal: "350 €, IVA incluido", urgent: "500 €, 60 minutos, prioridad" },
     steps: ["Día y hora", "Sus datos", "Confirmación"],
     day: "Elija un día",
     time: "Elija una hora",
@@ -91,7 +91,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   en: {
     eyebrow: "Direct booking",
     titles: { initial: "Initial call with Gonzalo", legal: "First legal meeting", urgent: "Urgent consultation" },
-    meta: { initial: "30 minutes, free of charge", legal: "€350, VAT included", urgent: "€500, 60 minutes, priority" },
+    meta: { initial: "30 minutes", legal: "€350, VAT included", urgent: "€500, 60 minutes, priority" },
     steps: ["Day and time", "Your details", "Confirmation"],
     day: "Choose a day",
     time: "Choose a time",
@@ -135,7 +135,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   de: {
     eyebrow: "Direkte Buchung",
     titles: { initial: "Erstgespräch mit Gonzalo", legal: "Erstes Rechtsgespräch", urgent: "Dringende Beratung" },
-    meta: { initial: "30 Minuten, kostenlos", legal: "350 €, inkl. MwSt.", urgent: "500 €, 60 Minuten, Priorität" },
+    meta: { initial: "30 Minuten", legal: "350 €, inkl. MwSt.", urgent: "500 €, 60 Minuten, Priorität" },
     steps: ["Tag und Uhrzeit", "Ihre Angaben", "Bestätigung"],
     day: "Tag wählen",
     time: "Uhrzeit wählen",
@@ -179,7 +179,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   pt: {
     eyebrow: "Marcação direta",
     titles: { initial: "Chamada inicial com o Gonzalo", legal: "Primeira reunião jurídica", urgent: "Consulta urgente" },
-    meta: { initial: "30 minutos, gratuita", legal: "350 €, IVA incluído", urgent: "500 €, 60 minutos, prioridade" },
+    meta: { initial: "30 minutos", legal: "350 €, IVA incluído", urgent: "500 €, 60 minutos, prioridade" },
     steps: ["Dia e hora", "Os seus dados", "Confirmação"],
     day: "Escolha um dia",
     time: "Escolha uma hora",
@@ -223,7 +223,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   ru: {
     eyebrow: "Прямая запись",
     titles: { initial: "Первичный звонок с Гонсало", legal: "Первая юридическая встреча", urgent: "Срочная консультация" },
-    meta: { initial: "30 минут, бесплатно", legal: "350 €, включая НДС", urgent: "500 €, 60 минут, приоритет" },
+    meta: { initial: "30 минут", legal: "350 €, включая НДС", urgent: "500 €, 60 минут, приоритет" },
     steps: ["День и время", "Ваши данные", "Подтверждение"],
     day: "Выберите день",
     time: "Выберите время",
@@ -267,7 +267,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   zh: {
     eyebrow: "直接预约",
     titles: { initial: "与 Gonzalo 的初次通话", legal: "首次法律会谈", urgent: "紧急咨询" },
-    meta: { initial: "30 分钟，免费", legal: "350 €，含增值税", urgent: "500 €，60 分钟，优先" },
+    meta: { initial: "30 分钟", legal: "350 €，含增值税", urgent: "500 €，60 分钟，优先" },
     steps: ["日期和时间", "您的信息", "确认"],
     day: "选择日期",
     time: "选择时间",
@@ -311,7 +311,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   fr: {
     eyebrow: "Réservation directe",
     titles: { initial: "Appel initial avec Gonzalo", legal: "Premier rendez-vous juridique", urgent: "Consultation urgente" },
-    meta: { initial: "30 minutes, gratuit", legal: "350 €, TTC", urgent: "500 €, 60 minutes, prioritaire" },
+    meta: { initial: "30 minutes", legal: "350 €, TTC", urgent: "500 €, 60 minutes, prioritaire" },
     steps: ["Jour et heure", "Vos coordonnées", "Confirmation"],
     day: "Choisissez un jour",
     time: "Choisissez une heure",
@@ -355,7 +355,7 @@ export const BOOKING_COPY: Record<string, BookingCopy> = {
   ar: {
     eyebrow: "حجز مباشر",
     titles: { initial: "مكالمة أولية مع غونثالو", legal: "الاجتماع القانوني الأول", urgent: "استشارة عاجلة" },
-    meta: { initial: "30 دقيقة، مجانًا", legal: "350 €، شاملة الضريبة", urgent: "500 €، 60 دقيقة، أولوية" },
+    meta: { initial: "30 دقيقة", legal: "350 €، شاملة الضريبة", urgent: "500 €، 60 دقيقة، أولوية" },
     steps: ["اليوم والساعة", "بياناتك", "التأكيد"],
     day: "اختر يومًا",
     time: "اختر ساعة",

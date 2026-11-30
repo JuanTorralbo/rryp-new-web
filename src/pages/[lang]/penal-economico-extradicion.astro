@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { FIRM } from "../../data/firm";
 import { getSpecialtiesByPillar } from "../../data/wp";
+import { getPwd } from "../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 import { routeParams, routedPaths } from "../../i18n/route";
@@ -17,6 +18,8 @@ export function allPaths() {
 const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 const specialties = getSpecialtiesByPillar("penal", lang);
+// Estudio de cliente ideal: el penal como continuación del conflicto patrimonial.
+const aside = getPwd(lang).penalAside;
 
 const serviceSchema = {
   "@type": "Service",
@@ -34,6 +37,7 @@ const serviceSchema = {
   title={t.metaPenalTitle}
   description={t.metaPenalDesc}
   urgentHeaderCta={true}
+  activeNav="wealth"
   breadcrumbLabel={t.penalEyebrow}
   jsonLdExtra={[serviceSchema]}
 >
@@ -61,8 +65,8 @@ const serviceSchema = {
         </div>
 
         <aside class="subhero-aside hero-anim hero-anim--d4">
-          <p class="subhero-aside-label">{t.penalDecisionLabel}</p>
-          <p>{t.penalDecisionText}</p>
+          <p class="subhero-aside-label">{aside.title}</p>
+          <p>{aside.text}</p>
         </aside>
       </div>
     </div>

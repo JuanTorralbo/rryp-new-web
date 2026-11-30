@@ -1,6 +1,6 @@
 # RRYP Global: web oficial (Astro 7 + TypeScript)
 
-Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pilares (**Private Clients**, **Private Wealth**, **Business Disputes**), con ocho ediciones estáticas, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
+Web de **RRYP Global** (*International Legal Boutique*) posicionada como **Private Wealth Disputes**: litigación en España para grandes patrimonios con dimensión internacional (estudio de cliente ideal del 27 de noviembre de 2026). Mantiene los pilares **Private Clients**, **Private Wealth** y **Business Disputes**, más penal económico internacional, con ocho ediciones estáticas, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
 
 ## Qué incluye
 
@@ -38,6 +38,7 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 | `src/pages/index.astro` | Portada española en `/` |
 | `src/data/locale-migration/` | Contenido editorial francés y árabe migrado desde las ediciones públicas del 29 de noviembre de 2026, con enlaces adaptados a Astro. `wp` registra la ruta de origen, `path` la canónica local y `es` su equivalente español |
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
+| `src/data/pwd/` | Posicionamiento Private Wealth Disputes en 6 idiomas: portada (4 frentes, para quién trabajamos, 3 códigos de confianza), página madre `/[lang]/private-wealth/` con los 10 conflictos y página `/[lang]/family-offices/`. También lista los casos que salen de listados y buscadores (`HIDDEN_CASE_SLUGS`) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
 | `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
 | `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`), contacto y webhook de Sanity |

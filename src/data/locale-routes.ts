@@ -24,6 +24,7 @@ import * as Diccionario from "../pages/[lang]/diccionario-juridico.astro";
 import * as Termino from "../pages/[lang]/diccionario-juridico/[term].astro";
 import * as MarGamez from "../pages/[lang]/equipo/mar-gamez.astro";
 import * as Especialidad from "../pages/[lang]/especialidades/[slug].astro";
+import * as FamilyOffices from "../pages/[lang]/family-offices.astro";
 import * as Historia from "../pages/[lang]/historia.astro";
 import * as Home from "../pages/[lang]/index.astro";
 import * as LaFirma from "../pages/[lang]/la-firma.astro";
@@ -50,6 +51,7 @@ const TEMPLATES: [TemplateModule, (p: Params) => string][] = [
   [Home as unknown as TemplateModule, () => ""],
   [PrivateClients as unknown as TemplateModule, () => "private-clients"],
   [PrivateWealth as unknown as TemplateModule, () => "private-wealth"],
+  [FamilyOffices as unknown as TemplateModule, () => "family-offices"],
   [BusinessDisputes as unknown as TemplateModule, () => "business-disputes"],
   [Penal as unknown as TemplateModule, () => "penal-economico-extradicion"],
   [Casos as unknown as TemplateModule, () => "casos"],
