@@ -25,8 +25,6 @@
   "stripLangsValue": "Espagnol et anglais",
   "stripContactLabel": "Téléphone et WhatsApp",
   "stripContactValue": "+34 957 858 952",
-  "stripIbaLabel": "Réseau international",
-  "stripIbaValue": "Mar Gámez, membre de l’IBA",
   "pillarsEyebrow": "Pratique ciblée",
   "pillarsTitle": "Trois piliers juridiques avec la rigueur d’une boutique internationale.",
   "pillarsIntro": "Nous avons recentré toute notre pratique sur les affaires où le droit international privé, la discrétion et la direction personnelle des associées font la différence.",
@@ -780,7 +778,5 @@
   "ytHistoryEyebrow": "Histoire du cabinet",
   "ytHistoryTitle": "L’histoire de RRYP Global : comment nous avons construit un cabinet international.",
   "ytHistoryDesc": "Nos débuts à partir de zéro à Cordoue jusqu’à la consolidation d’une boutique juridique internationale avec des bureaux à Madrid, Malaga et Cordoue.",
-  "ytHistoryLink": "Voir sur YouTube →",
-  "ibaMember": "Membre de l’International Bar Association (IBA)",
-  "ibaNote": "Membre individuel de la principale organisation internationale des professionnels du droit, basée à Londres."
+  "ytHistoryLink": "Voir sur YouTube →"
 }

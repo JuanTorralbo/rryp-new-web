@@ -25,8 +25,6 @@
   "stripLangsValue": "الإسبانية والإنجليزية",
   "stripContactLabel": "الهاتف وواتساب",
   "stripContactValue": "+34 957 858 952",
-  "stripIbaLabel": "شبكة دولية",
-  "stripIbaValue": "مار غاميز، عضو في IBA",
   "pillarsEyebrow": "ممارسة مركّزة",
   "pillarsTitle": "ثلاث ركائز قانونية بدقة مكتب متخصص دولي.",
   "pillarsIntro": "ركّزنا ممارستنا بالكامل على القضايا التي يُحدث فيها القانون الدولي الخاص والسرية والإشراف المباشر من الشريكتين الفارق.",
@@ -780,7 +778,5 @@
   "ytHistoryEyebrow": "تاريخ المكتب",
   "ytHistoryTitle": "قصة RRYP Global: كيف بنينا مكتبًا دوليًا.",
   "ytHistoryDesc": "بداياتنا من الصفر في قرطبة حتى ترسيخ مكتب محاماة دولي متخصص له مكاتب في مدريد ومالقة وقرطبة.",
-  "ytHistoryLink": "شاهد على YouTube ←",
-  "ibaMember": "عضو في الرابطة الدولية للمحامين (International Bar Association – IBA)",
-  "ibaNote": "عضو بصفة فردية في المنظمة الدولية الرائدة للمهنيين القانونيين، ومقرها لندن."
+  "ytHistoryLink": "شاهد على YouTube ←"
 }
