@@ -3,14 +3,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import EntryRoutes from "./EntryRoutes.astro";
 import ResponsivePhoto from "./ResponsivePhoto.astro";
 import SocialEcosystem from "./SocialEcosystem.astro";
+import AudienceCodes from "./AudienceCodes.astro";
+import "../styles/pwd.css";
 import { FIRM } from "../data/firm";
 import { getPillarLabel } from "../data/blog";
+import { getPwd } from "../data/pwd";
 import { getDictionary, localizedPath, type Locale } from "../i18n";
 
 interface Props { lang: Locale }
 
 const { lang } = Astro.props;
 const t = getDictionary(lang);
+const pwd = getPwd(lang);
 
 const faqItems = [
   { q: t.faq1Q, a: t.faq1A },
@@ -19,6 +23,7 @@ const faqItems = [
   { q: t.faq4Q, a: t.faq4A },
   { q: t.faq5Q, a: t.faq5A },
   { q: t.faq6Q, a: t.faq6A },
+  pwd.home.faqFamilyOffices,
 ];
 
 const faqSchema = {
@@ -114,6 +119,10 @@ const homeIntelCards = [
           <span class="hero-strip-label">{t.stripContactLabel}</span>
           <a href={FIRM.phoneHref} class="hero-strip-value">{t.stripContactValue}</a>
         </div>
+        <div class="hero-strip-item">
+          <span class="hero-strip-label">{t.stripIbaLabel}</span>
+          <a href={localizedPath(lang, "equipo/mar-gamez")} class="hero-strip-value">{t.stripIbaValue}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -123,54 +132,27 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.pillarsEyebrow}</p>
-          <h2 class="section-title">{t.pillarsTitle}</h2>
+          <p class="eyebrow eyebrow--on-cream">{pwd.home.areasEyebrow}</p>
+          <h2 class="section-title">{pwd.home.areasTitle}</h2>
         </div>
-        <p class="section-intro">{t.pillarsIntro}</p>
+        <p class="section-intro">{pwd.home.areasIntro}</p>
       </div>
 
-      <div class="pillars-grid">
-        <article class="pillar-card" id="private-clients" data-reveal style="--reveal-delay: 0ms">
-          <div>
-            <span class="pillar-index">01</span>
-            <h3 class="pillar-name">{t.p1Title}</h3>
-            <p class="pillar-desc">{t.p1Desc}</p>
-            <ul class="pillar-list">
-              <li>{t.p1Item1}</li>
-              <li>{t.p1Item2}</li>
-              <li>{t.p1Item3}</li>
-            </ul>
-          </div>
-          <a href={localizedPath(lang, "private-clients")} class="pillar-link">{t.p1Link}</a>
-        </article>
-
-        <article class="pillar-card" id="private-wealth" data-reveal style="--reveal-delay: 90ms">
-          <div>
-            <span class="pillar-index">02</span>
-            <h3 class="pillar-name">{t.p2Title}</h3>
-            <p class="pillar-desc">{t.p2Desc}</p>
-            <ul class="pillar-list">
-              <li>{t.p2Item1}</li>
-              <li>{t.p2Item2}</li>
-              <li>{t.p2Item3}</li>
-            </ul>
-          </div>
-          <a href={localizedPath(lang, "private-wealth")} class="pillar-link">{t.p2Link}</a>
-        </article>
-
-        <article class="pillar-card" id="business-disputes" data-reveal style="--reveal-delay: 180ms">
-          <div>
-            <span class="pillar-index">03</span>
-            <h3 class="pillar-name">{t.p3Title}</h3>
-            <p class="pillar-desc">{t.p3Desc}</p>
-            <ul class="pillar-list">
-              <li>{t.p3Item1}</li>
-              <li>{t.p3Item2}</li>
-              <li>{t.p3Item3}</li>
-            </ul>
-          </div>
-          <a href={localizedPath(lang, "business-disputes")} class="pillar-link">{t.p3Link}</a>
-        </article>
+      <!-- Cuatro frentes del estudio de cliente ideal (Private Wealth Disputes primero) -->
+      <div class="pillars-grid pillars-grid--four">
+        {pwd.home.areas.map((area, idx) => (
+          <article class="pillar-card" id={area.link.slug} data-reveal style={`--reveal-delay: ${idx * 90}ms`}>
+            <div>
+              <span class="pillar-index">{String(idx + 1).padStart(2, "0")}</span>
+              <h3 class="pillar-name">{area.title}</h3>
+              <p class="pillar-desc">{area.desc}</p>
+              <ul class="pillar-list">
+                {area.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <a href={localizedPath(lang, area.link.slug)} class="pillar-link">{area.link.label}</a>
+          </article>
+        ))}
       </div>
 
       <!-- Construccion estrategica del caso y reconduccion -->
@@ -239,6 +221,9 @@ const homeIntelCards = [
       </div>
     </div>
   </section>
+
+  <!-- Para quien trabajamos (2 buyer personas) y lo que no tendra que explicarnos (3 codigos de confianza) -->
+  <AudienceCodes lang={lang} />
 
   <!-- Seccion 3: Bloque de autoridad y resultados reales en burdeos (#47202D) -->
   <section class="section-burgundy" aria-labelledby="authority-heading">

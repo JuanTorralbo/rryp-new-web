@@ -5,6 +5,8 @@ import de from "./locales/de.json";
 import pt from "./locales/pt.json";
 import ru from "./locales/ru.json";
 import zh from "./locales/zh.json";
+import fr from "./locales/fr.json";
+import ar from "./locales/ar.json";
 
 /**
  * Contrato estricto de traduccion:
@@ -19,6 +21,8 @@ const DICTIONARIES: Record<Locale, SiteDictionary> = {
   pt,
   ru,
   zh,
+  fr,
+  ar,
 };
 
 export function getDictionary(locale: string | undefined): SiteDictionary {
@@ -28,4 +32,18 @@ export function getDictionary(locale: string | undefined): SiteDictionary {
   return DICTIONARIES[DEFAULT_LOCALE];
 }
 
-export { LOCALES, DEFAULT_LOCALE, LOCALE_LABELS, isLocale, localizedPath, type Locale } from "./config";
+export {
+  LOCALES,
+  ROUTED_LOCALES,
+  PATH_MAPPED_LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_LABELS,
+  isLocale,
+  isRoutedLocale,
+  isPathMappedLocale,
+  localizedPath,
+  spanishPath,
+  type Locale,
+  type RoutedLocale,
+  type PathMappedLocale,
+} from "./config";

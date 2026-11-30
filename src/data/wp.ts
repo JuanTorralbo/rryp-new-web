@@ -4,30 +4,41 @@ import legalDeRaw from "./wp/legal-pages-i18n/de.json";
 import legalPtRaw from "./wp/legal-pages-i18n/pt.json";
 import legalRuRaw from "./wp/legal-pages-i18n/ru.json";
 import legalZhRaw from "./wp/legal-pages-i18n/zh.json";
+import legalFrRaw from "./wp/legal-pages-i18n/fr.json";
+import legalArRaw from "./wp/legal-pages-i18n/ar.json";
+import { HIDDEN_CASE_SLUGS, HIDDEN_SPECIALTY_SLUGS } from "./pwd";
 import casesRaw from "./wp/cases.json";
 import casesEnRaw from "./wp/cases-i18n/en.json";
 import casesDeRaw from "./wp/cases-i18n/de.json";
 import casesPtRaw from "./wp/cases-i18n/pt.json";
 import casesRuRaw from "./wp/cases-i18n/ru.json";
 import casesZhRaw from "./wp/cases-i18n/zh.json";
+import casesFrRaw from "./wp/cases-i18n/fr.json";
+import casesArRaw from "./wp/cases-i18n/ar.json";
 import specialtiesRaw from "./wp/specialties.json";
 import specialtiesEnRaw from "./wp/specialties-i18n/en.json";
 import specialtiesDeRaw from "./wp/specialties-i18n/de.json";
 import specialtiesPtRaw from "./wp/specialties-i18n/pt.json";
 import specialtiesRuRaw from "./wp/specialties-i18n/ru.json";
 import specialtiesZhRaw from "./wp/specialties-i18n/zh.json";
+import specialtiesFrRaw from "./wp/specialties-i18n/fr.json";
+import specialtiesArRaw from "./wp/specialties-i18n/ar.json";
 import articlesRaw from "./wp/articles.json";
 import articlesEnRaw from "./wp/articles-i18n/en.json";
 import articlesDeRaw from "./wp/articles-i18n/de.json";
 import articlesPtRaw from "./wp/articles-i18n/pt.json";
 import articlesRuRaw from "./wp/articles-i18n/ru.json";
 import articlesZhRaw from "./wp/articles-i18n/zh.json";
+import articlesFrRaw from "./wp/articles-i18n/fr.json";
+import articlesArRaw from "./wp/articles-i18n/ar.json";
 import dictionaryRaw from "./wp/dictionary.json";
 import dictionaryEnRaw from "./wp/dictionary-i18n/en.json";
 import dictionaryDeRaw from "./wp/dictionary-i18n/de.json";
 import dictionaryPtRaw from "./wp/dictionary-i18n/pt.json";
 import dictionaryRuRaw from "./wp/dictionary-i18n/ru.json";
 import dictionaryZhRaw from "./wp/dictionary-i18n/zh.json";
+import dictionaryFrRaw from "./wp/dictionary-i18n/fr.json";
+import dictionaryArRaw from "./wp/dictionary-i18n/ar.json";
 import { localizedPath, type Locale } from "../i18n/config";
 import { SANITY } from "./sanity";
 
@@ -118,6 +129,11 @@ export const WP_CASES = (casesRaw as WpCaseStudy[]).map((c) => ({
   ...c,
   html: normalizeHeadingLevels(c.html),
 }));
+/**
+ * Casos que se muestran en listados, relacionados, buscador y llms (sin los de exoneración de deudas).
+ * WP_CASES sigue completo para que las URLs antiguas no den 404.
+ */
+export const VISIBLE_CASES = WP_CASES.filter((c) => !HIDDEN_CASE_SLUGS.has(c.slug));
 export const WP_SPECIALTIES = (specialtiesRaw as WpSpecialty[]).map((s) => ({
   ...s,
   html: normalizeHeadingLevels(s.html),
@@ -165,6 +181,8 @@ const LEGAL_PAGES_I18N: Partial<Record<Locale, Record<string, LegalPageTranslati
   pt: legalPtRaw as Record<string, LegalPageTranslation>,
   ru: legalRuRaw as Record<string, LegalPageTranslation>,
   zh: legalZhRaw as Record<string, LegalPageTranslation>,
+  fr: legalFrRaw as Record<string, LegalPageTranslation>,
+  ar: legalArRaw as Record<string, LegalPageTranslation>,
 };
 
 const DICTIONARY_I18N: Partial<Record<Locale, Record<string, DictionaryTranslation>>> = {
@@ -173,6 +191,8 @@ const DICTIONARY_I18N: Partial<Record<Locale, Record<string, DictionaryTranslati
   pt: dictionaryPtRaw as Record<string, DictionaryTranslation>,
   ru: dictionaryRuRaw as Record<string, DictionaryTranslation>,
   zh: dictionaryZhRaw as Record<string, DictionaryTranslation>,
+  fr: dictionaryFrRaw as Record<string, DictionaryTranslation>,
+  ar: dictionaryArRaw as Record<string, DictionaryTranslation>,
 };
 
 export function getLocalizedLegalPage(
@@ -223,6 +243,8 @@ const CASES_I18N: Partial<Record<Locale, Record<string, CaseTranslation>>> = {
   pt: casesPtRaw as Record<string, CaseTranslation>,
   ru: casesRuRaw as Record<string, CaseTranslation>,
   zh: casesZhRaw as Record<string, CaseTranslation>,
+  fr: casesFrRaw as Record<string, CaseTranslation>,
+  ar: casesArRaw as Record<string, CaseTranslation>,
 };
 
 export function getLocalizedCase(
@@ -244,7 +266,7 @@ export function getLocalizedCase(
 }
 
 export function getLocalizedCases(lang: Locale): WpCaseStudy[] {
-  return WP_CASES.map((c) => getLocalizedCase(c, lang));
+  return VISIBLE_CASES.map((c) => getLocalizedCase(c, lang));
 }
 
 export function getCaseBySlug(slug: string, lang: Locale = "es"): WpCaseStudy | undefined {
@@ -266,6 +288,8 @@ const SPECIALTIES_I18N: Partial<Record<Locale, Record<string, SpecialtyTranslati
   pt: specialtiesPtRaw as Record<string, SpecialtyTranslation>,
   ru: specialtiesRuRaw as Record<string, SpecialtyTranslation>,
   zh: specialtiesZhRaw as Record<string, SpecialtyTranslation>,
+  fr: specialtiesFrRaw as Record<string, SpecialtyTranslation>,
+  ar: specialtiesArRaw as Record<string, SpecialtyTranslation>,
 };
 
 export function getLocalizedSpecialty(
@@ -292,7 +316,9 @@ export function getSpecialtyBySlug(slug: string, lang: Locale = "es"): WpSpecial
 }
 
 export function getSpecialtiesByPillar(pillar: WpSpecialty["pillar"], lang: Locale = "es"): WpSpecialty[] {
-  return WP_SPECIALTIES.filter((s) => s.pillar === pillar).map((s) => getLocalizedSpecialty(s, lang));
+  return WP_SPECIALTIES.filter((s) => s.pillar === pillar && !HIDDEN_SPECIALTY_SLUGS.has(s.slug)).map((s) =>
+    getLocalizedSpecialty(s, lang),
+  );
 }
 
 export interface ArticleBodyTranslation {
@@ -306,11 +332,12 @@ const ARTICLES_I18N: Partial<Record<Locale, Record<string, ArticleBodyTranslatio
   pt: articlesPtRaw as Record<string, ArticleBodyTranslation>,
   ru: articlesRuRaw as Record<string, ArticleBodyTranslation>,
   zh: articlesZhRaw as Record<string, ArticleBodyTranslation>,
+  fr: articlesFrRaw as Record<string, ArticleBodyTranslation>,
+  ar: articlesArRaw as Record<string, ArticleBodyTranslation>,
 };
 
-// Traducciones publicadas en Sanity para las ediciones con diccionario (fr y ar van aparte).
+// Traducciones publicadas en Sanity.
 for (const tr of SANITY.translations) {
-  if (tr.lang === "fr" || tr.lang === "ar") continue;
   ARTICLES_I18N[tr.lang] = { ...ARTICLES_I18N[tr.lang], [tr.baseSlug]: { toc: tr.toc, html: tr.html } };
 }
 
@@ -371,8 +398,8 @@ export function getArticlesByAuthor(author: string, limit = 12): WpArticle[] {
 
 export function getRelatedCases(currentSlug: string, pillar: string, limit = 3, lang: Locale = "es"): WpCaseStudy[] {
   const mappedPillar = pillar === "malaga" ? "private-clients" : pillar;
-  const same = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar === mappedPillar);
-  const others = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar !== mappedPillar);
+  const same = VISIBLE_CASES.filter((c) => c.slug !== currentSlug && c.pillar === mappedPillar);
+  const others = VISIBLE_CASES.filter((c) => c.slug !== currentSlug && c.pillar !== mappedPillar);
   return [...same, ...others].slice(0, limit).map((c) => getLocalizedCase(c, lang));
 }
 
@@ -398,9 +425,9 @@ function normTokens(text: string): string[] {
 
 export function getBestMatchingCase(article: WpArticle, lang: Locale = "es"): WpCaseStudy {
   const tokens = new Set(normTokens(`${article.title} ${article.category} ${article.excerpt}`));
-  let best = WP_CASES[0];
+  let best = VISIBLE_CASES[0];
   let bestScore = -1;
-  for (const c of WP_CASES) {
+  for (const c of VISIBLE_CASES) {
     let score = c.pillar === article.pillar ? 2 : 0;
     const hay = `${c.title} ${c.lead}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     for (const tok of tokens) {

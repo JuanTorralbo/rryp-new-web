@@ -1,27 +1,34 @@
 # RRYP Global: web oficial (Astro 7 + TypeScript)
 
-Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pilares (**Private Clients**, **Private Wealth**, **Business Disputes**), con ocho ediciones estáticas, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
+Web de **RRYP Global** (*International Legal Boutique*) posicionada como **Private Wealth Disputes**: litigación en España para grandes patrimonios con dimensión internacional (estudio de cliente ideal del 27 de noviembre de 2026). Mantiene los pilares **Private Clients**, **Private Wealth** y **Business Disputes**, más penal económico internacional, con ocho ediciones estáticas, el asistente **RRYP Legal Intelligence AI** (Groq), formulario de contacto en el borde y gestor de cookies RGPD / LSSI.
 
 ## Qué incluye
 
 1. **Ocho ediciones en HTML estático:** la portada en español conserva `/`, las demás portadas usan `/en/`, `/de/`, `/pt/`, `/ru/`, `/zh/`, `/fr/` y `/ar/`. El resto de las páginas localizadas mantiene su prefijo, incluido `/es/`. Las portadas tienen `hreflang` recíproco y `x-default` en `/`. Francés y árabe conservan las rutas canónicas traducidas de la web anterior y el árabe usa `dir="rtl"`.
-   - Paridad de los seis diccionarios de la plantilla original comprobada en cada build: **768 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
+   - Paridad de los seis diccionarios de la plantilla original comprobada en cada build: **759 claves por idioma** (`src/i18n/locales/*.json`), tipado estricto (`SiteDictionary = typeof es`) y puerta `npm run check:i18n` (`scripts/verify-i18n.mjs`).
 2. **RRYP Legal Intelligence (blog + IA):**
    - `/es/legal-intelligence/` sirve el histórico completo (429 análisis). Inglés, alemán, portugués, ruso y chino tienen 36 artículos traducidos por edición. Francés y árabe incluyen los 429 artículos de las ediciones públicas, con buscador propio.
    - 28 casos y 17 especialidades en los 6 idiomas. En español también hay archivos de temas y autores, una biblioteca de fuentes oficiales y un índice de instituciones jurídicas.
    - Consola IA: `POST /api/legal-intelligence` (Groq `openai/gpt-oss-120b`) consulta índices por idioma generados a partir del contenido publicado. Si no hay acceso al proveedor, el navegador carga el índice en la primera consulta y muestra referencias del archivo.
 3. **Contacto:** `POST /api/contact` envía la consulta por Resend. Solo acepta envíos desde la propia web (cabecera `Origin`) y, si hay `TURNSTILE_SECRET_KEY`, exige un token válido de Cloudflare Turnstile (acción `contact`). Turnstile va en modo *interaction-only* y su script solo se descarga cuando la persona empieza a rellenar el formulario. Si el proveedor no está configurado o falla, el formulario conserva los campos, ofrece un correo prellenado y un enlace directo a WhatsApp.
-4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`) en las ocho ediciones, bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes, desplegable de Calendly y buscador global insensible a tildes (`src/components/SiteWidgets.astro`). El banner se pinta con el primer render (sin esperar al JavaScript).
-5. **Medición (GA4 y Google Ads):** `src/scripts/analytics.ts` con Consent Mode v2. Sin consentimiento no se descarga nada de Google; con Estadísticas o Marketing se carga la etiqueta de Google (`GT-55BQQMD`, la de rrypglobal.com) y Ads (`AW-315405986`) después de la carga, en un momento ocioso. Eventos:
+4. **Cookies y widgets:** gestor de consentimiento con 4 categorías (`src/components/CookieConsent.astro`) en las ocho ediciones, bloqueo del vídeo de YouTube hasta consentir, WhatsApp flotante, rail de redes y desplegable de Calendly (`src/components/SiteWidgets.astro`). El banner se pinta con el primer render (sin esperar al JavaScript).
+5. **Buscador global (8 idiomas):** índice de texto completo de toda la web con [Pagefind](https://pagefind.app), no solo del blog.
+   - Al final de cada build, `scripts/search-index.mjs` indexa el contenido principal (`<main>`) de cada página. Deja fuera los formularios, los bloques que se repiten en toda la web, las barras laterales y los listados de categoría. Clasifica cada página por tipo: especialidad, caso, artículo, equipo, oficina, recurso, despacho o legal. Las páginas en francés y árabe se clasifican por su página española de origen. Además pone ancla a los apartados (`<h2>`/`<h3>`) que no la tienen, para que cada resultado lleve a la sección exacta, por ejemplo a la definición del diccionario. Genera también el vocabulario de cada idioma (`/data/search-vocab-{lang}.json`) para el corrector.
+   - La interfaz (`src/scripts/search-ui.ts`, con estilos en `src/styles/search.css` y textos en `src/data/search-copy.ts`) solo se descarga al abrir el buscador o al acercarse a la lupa. En la carga normal de las páginas solo viaja un arranque mínimo (`src/scripts/site-search.ts`).
+   - Resultados agrupados (áreas y despacho, casos, Legal Intelligence) con filtros por tipo y número de coincidencias, el fragmento donde aparece el término y enlace directo al apartado. Al llegar, el navegador resalta la frase. También ofrece navegación con teclado (⌘K, Ctrl+K o «/», flechas y Enter), búsquedas recientes, temas frecuentes, accesos directos (primera reunión, WhatsApp, teléfono y email) y corrector de erratas («divorsio» muestra los resultados de «divorcio»). En móvil ocupa la pantalla completa y en árabe va de derecha a izquierda.
+   - Con consentimiento de estadística envía a GA4 el evento recomendado `search` (`search_term`, `search_results`).
+   - La CSP incluye `'wasm-unsafe-eval'`, que necesita el motor de búsqueda (WebAssembly).
+6. **Medición (GA4 y Google Ads):** `src/scripts/analytics.ts` con Consent Mode v2. Sin consentimiento no se descarga nada de Google; con Estadísticas o Marketing se carga la etiqueta de Google (`GT-55BQQMD`, la de rrypglobal.com) y Ads (`AW-315405986`) después de la carga, en un momento ocioso. Eventos:
 
    | Evento | Cuándo |
    | --- | --- |
    | `generate_lead` y `contact` | El servidor confirma el envío del formulario (`contact` es el nombre que usaba Site Kit, para no romper el histórico) |
    | `click_phone`, `click_email`, `click_whatsapp` | Clic en `tel:`, `mailto:` o WhatsApp, con `link_location` (header, footer, main o widget) |
    | `click_calendly` | Clic en un enlace de Calendly, con `calendly_event` |
+   | `search` | Búsqueda en el buscador global, con `search_term` y `search_results` (no es evento clave) |
 
    Marque esos eventos como clave en GA4 e impórtelos en Google Ads. Si retira el consentimiento, se borran las cookies `_ga` y `_gcl`.
-6. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
+7. **SEO:** El build genera `sitemap.xml`, `rss.xml`, `llms.txt` y `llms-full.txt`. El sitemap toma las canónicas, idiomas y fechas de actualización del HTML indexable. Los artículos enlazan a la autoría publicada y muestran la revisión jurídica cuando se ha contrastado con la página original.
 
 ## Estructura
 
@@ -31,6 +38,7 @@ Web de **RRYP Global** (*International Legal Boutique*) organizada en los 3 pila
 | `src/pages/index.astro` | Portada española en `/` |
 | `src/data/locale-migration/` | Contenido editorial francés y árabe migrado desde las ediciones públicas del 29 de noviembre de 2026, con enlaces adaptados a Astro. `wp` registra la ruta de origen, `path` la canónica local y `es` su equivalente español |
 | `src/data/wp/` | Contenido migrado de WordPress (artículos, casos, especialidades, diccionario, legales) |
+| `src/data/pwd/` | Posicionamiento Private Wealth Disputes en 6 idiomas: portada (4 frentes, para quién trabajamos, 3 códigos de confianza), página madre `/[lang]/private-wealth/` con los 10 conflictos y página `/[lang]/family-offices/`. También lista los casos que salen de listados y buscadores (`HIDDEN_CASE_SLUGS`) |
 | `src/i18n/` | Configuración de idiomas y diccionarios |
 | `public/_redirects` | Redirecciones desde WordPress y equivalentes confirmados de inglés y alemán |
 | `functions/api/` | Endpoints de Cloudflare Pages: IA (`legal-intelligence`, `legal-intelligence/status`), contacto y webhook de Sanity |
@@ -112,3 +120,39 @@ Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde
 - Al compilar, `scripts/font-subset.mjs` recorta Fraunces e Inter con HarfBuzz a los caracteres que aparecen en la web (páginas, scripts y datos del buscador). Conserva todas las variaciones y rasgos OpenType, así que los contornos son idénticos. Cada `@font-face` queda en dos: el recorte para los caracteres usados y la fuente completa para el resto, que el navegador solo descarga si aparece un carácter nuevo. Son unos 45 KB menos en cada página. Glacial Indifference no se recorta porque HarfBuzz perdería su tabla de kerning antigua.
 - Precarga de la imagen principal y de todas las fuentes que cada plantilla pinta en el primer pantallazo, también en francés y árabe. Una fuente descubierta desde el CSS sale con prioridad máxima y Lighthouse la cuenta como bloqueante del primer pintado; precargada, no. La cursiva se precarga solo donde el titular la usa. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
 - Móvil sin desbordes horizontales: comprobado en 612 combinaciones de página y ancho (360, 412 y 768 px).
+
+## Reservas propias
+
+La vista previa de reservas necesita una base D1 con el binding
+`BOOKING_DB`. Aplica `migrations/booking/0001.sql` a esa base. Publica
+la disponibilidad de Gonzalo insertando en `booking_slots.starts_at`
+el inicio de cada tramo de 30 minutos en segundos Unix (UTC, múltiplo de
+1800). Para cerrar un tramo sin borrar su historial, marca `enabled = 0`.
+La web muestra cada hora en la zona del visitante.
+
+Las llamadas reservadas y las solicitudes de 350 € y 500 € se guardan en
+`bookings`, que debe consultarse desde el acceso de administración de D1.
+Las solicitudes de pago no fijan una cita ni cobran al cliente. Esta versión
+no sincroniza calendarios externos, envía confirmaciones por correo ni
+gestiona cancelaciones de clientes. Usa una base separada con datos ficticios
+para la vista previa.
+
+Para habilitar las instrucciones de transferencia, aplica también
+`migrations/booking/0002.sql` y configura `BOOKING_IBAN` y
+`BOOKING_ACCOUNT_HOLDER` con la cuenta verificada del despacho. El cliente
+recibe importe y concepto. Tras cotejar importe y concepto con el extracto,
+registra el ingreso desde la consola privada D1:
+`UPDATE booking_payments SET received_at = unixepoch() WHERE replace(upper(booking_id), '-', '') = 'CONCEPTO' AND received_at IS NULL;`
+La conciliación y la confirmación de la cita son manuales.
+
+El calendario de la llamada inicial muestra los tramos publicados en D1. Para
+descontar también los compromisos de Gonzalo, configura GONZALO_CALENDAR_ID,
+GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REFRESH_TOKEN con acceso
+freeBusy autorizado por Gonzalo. La comprobación se repite al reservar.
+La reserva se registra en D1. La integración de disponibilidad es de lectura.
+
+Para tarjeta y Bizum aplica 0003.sql y configura REDSYS_MERCHANT,
+REDSYS_TERMINAL y REDSYS_SECRET. El entorno predeterminado es el de pruebas.
+Usa REDSYS_MODE=live únicamente con credenciales de producción y Bizum
+habilitado por la entidad. El banco debe poder alcanzar por HTTPS
+/api/booking-payment. La notificación bancaria firmada registra el ingreso.

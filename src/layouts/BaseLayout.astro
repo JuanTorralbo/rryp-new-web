@@ -1,9 +1,11 @@
 ---
+import "../data/localized-routes"; // registra las direcciones fr/ar publicadas en Sanity
+import BookingDialog from "../components/BookingDialog.astro";
 import "../styles/global.css";
 import { FIRM } from "../data/firm";
-import { migratedLanguageLinks } from "../data/localized-routes";
 import { MAR_GAMEZ_ID, ORGANIZATION_ID } from "../data/editorial";
 import { getPrimaryNav, type NavActiveKey } from "../data/nav-menu";
+import { FAMILY_OFFICES_SLUG, getPwd } from "../data/pwd";
 import CookieConsent from "../components/CookieConsent.astro";
 import { CONSENT_PENDING_SNIPPET } from "../data/consent-snippet";
 import ContactIntake from "../components/ContactIntake.astro";
@@ -13,6 +15,7 @@ import {
   getDictionary,
   LOCALE_LABELS,
   LOCALES,
+  isPathMappedLocale,
   localizedPath,
   type Locale,
 } from "../i18n";
@@ -41,6 +44,8 @@ export interface Props {
   jsonLdExtra?: Record<string, unknown>[];
   /** Glacial Regular aparece en el primer pintado de casi todas las plantillas; los archivos de autor y categoría no la usan. */
   preloadBrandRegular?: boolean;
+  /** Dirección canónica cuando no se deduce del slug (páginas fr/ar sin plantilla). */
+  canonicalPath?: string;
 }
 
 const {
@@ -66,6 +71,7 @@ const {
   breadcrumbs,
   jsonLdExtra = [],
   preloadBrandRegular = true,
+  canonicalPath,
 } = Astro.props;
 
 const preloadAvifSrcset =
@@ -79,8 +85,8 @@ const validLocales = standalone ? [lang] : availableLocales ?? LOCALES;
 const langSwitchHref = (loc: Locale) =>
   loc === lang && standalone ? Astro.url.pathname : localizedPath(loc, validLocales.includes(loc) ? cleanSlug : langFallbackSlug);
 const currentPath = Astro.url.pathname;
-const extraLanguages = migratedLanguageLinks(standalone ? currentPath : localizedPath("es", cleanSlug));
-const canonicalUrl = `${FIRM.siteUrl}${currentPath}`;
+// En fr y ar la dirección sale del mismo mapa que los hreflang, para que coincidan carácter a carácter.
+const canonicalUrl = `${FIRM.siteUrl}${canonicalPath ?? (isPathMappedLocale(lang) && !standalone ? localizedPath(lang, cleanSlug) : currentPath)}`;
 const xDefaultLocale = !cleanSlug ? "es" : validLocales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : validLocales[0];
 const xDefaultUrl = xDefaultLocale ? `${FIRM.siteUrl}${localizedPath(xDefaultLocale, cleanSlug)}` : undefined;
 const ogImageUrl = ogImage.startsWith("http") ? ogImage : `${FIRM.siteUrl}${ogImage}`;
@@ -108,7 +114,7 @@ const graphNodes: Record<string, unknown>[] = [
     url: `${FIRM.siteUrl}/`,
     name: FIRM.brand,
     publisher: { "@id": ORGANIZATION_ID },
-    inLanguage: [...LOCALES, "fr", "ar"],
+    inLanguage: [...LOCALES],
   },
   {
     "@type": "Organization",
@@ -119,10 +125,23 @@ const graphNodes: Record<string, unknown>[] = [
     logo: `${FIRM.siteUrl}/assets/logos/rryp-logo-gold.webp`,
     telephone: FIRM.phone,
     email: FIRM.email,
+    description: getPwd(lang).firmDescription,
+    knowsAbout: getPwd(lang).knowsAbout,
     sameAs: FIRM.socials.map((profile) => profile.url),
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: FIRM.phone,
+      email: FIRM.email,
+      availableLanguage: ["es", "en"],
+      areaServed: "Worldwide",
+    },
+    areaServed: "Worldwide",
+    knowsLanguage: ["es", "en"],
+    department: FIRM.offices.map((office) => ({ "@id": `${FIRM.siteUrl}${localizedPath("es", office.slug)}#office` })),
     founder: [{ "@id": MAR_GAMEZ_ID, "@type": "Person", name: "Mar Gámez Ramírez" }, { "@type": "Person", name: "Mar Ramírez" }],
     location: FIRM.offices.map((office) => ({
-      "@type": "Place",
+      "@type": "LegalService",
       name: `${FIRM.brand} ${office.city}`,
       "@id": `${FIRM.siteUrl}${localizedPath("es", office.slug)}#office`,
       url: `${FIRM.siteUrl}${localizedPath("es", office.slug)}`,
@@ -208,7 +227,7 @@ const primaryNav = getPrimaryNav(lang);
 ---
 
 <!DOCTYPE html>
-<html lang={lang}>
+<html lang={lang} dir={LOCALE_LABELS[lang].dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -391,24 +410,19 @@ const primaryNav = getPrimaryNav(lang);
                   <span class="nav-lang-native" lang={loc}>{LOCALE_LABELS[loc].native}</span>
                 </a>
               ))}
-              {extraLanguages.map(({ locale, code, native, href }) => (
-                <a href={href} hreflang={locale} class="nav-lang-option">
-                  <span class="nav-lang-code">{code}</span><span class="nav-lang-native" lang={locale}>{native}</span>
-                </a>
-              ))}
             </div>
           </div>
 
           <div class="mobile-nav-consult">
             <p class="consult-eyebrow">{t.mobileConsultLabel}</p>
             <div class="mobile-nav-consult-grid">
-              <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="btn btn--lime btn--compact">
+              <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
                 {t.e2Title} ({t.e2Fee})
               </a>
-              <a href={FIRM.calendly.initial} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact">
+              <a href={FIRM.booking.initial} class="btn btn--outline-dark btn--compact">
                 {t.e1Title} ({t.e1Fee})
               </a>
-              <a href={FIRM.calendly.urgent} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact">
+              <a href={FIRM.booking.urgent} class="btn btn--outline-dark btn--compact">
                 {t.e3Title} ({t.e3Fee})
               </a>
             </div>
@@ -431,9 +445,7 @@ const primaryNav = getPrimaryNav(lang);
 
           {urgentHeaderCta ? (
             <a
-              href={FIRM.calendly.urgent}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={FIRM.booking.urgent}
               class="btn btn--lime btn--compact header-cta"
             >
               {t.penalUrgentCta}
@@ -454,15 +466,15 @@ const primaryNav = getPrimaryNav(lang);
                 <p class="consult-eyebrow">{t.consultEyebrow}</p>
                 <p class="consult-heading">{t.consultHeading}</p>
                 <div class="consult-options">
-                  <a href={FIRM.calendly.initial} target="_blank" rel="noopener noreferrer" class="consult-option">
+                  <a href={FIRM.booking.initial} class="consult-option">
                     <strong>{t.e1Title}</strong>
                     <span>{t.consultOpt1Meta}</span>
                   </a>
-                  <a href={FIRM.calendly.legal} target="_blank" rel="noopener noreferrer" class="consult-option consult-option--featured">
+                  <a href={FIRM.booking.legal} class="consult-option consult-option--featured">
                     <strong>{t.e2Title}</strong>
                     <span>{t.consultOpt2Meta}</span>
                   </a>
-                  <a href={FIRM.calendly.urgent} target="_blank" rel="noopener noreferrer" class="consult-option">
+                  <a href={FIRM.booking.urgent} class="consult-option">
                     <strong>{t.e3Title}</strong>
                     <span>{t.consultOpt3Meta}</span>
                   </a>
@@ -565,16 +577,16 @@ const primaryNav = getPrimaryNav(lang);
               <li><a href={localizedPath(lang, "medios")}>{t.footerLinkMedios}</a></li>
               <li><a href={localizedPath(lang, "primera-reunion-juridica")}>{t.footerLinkMeet}</a></li>
               <li><a href={localizedPath(lang, "legal-intelligence")}>Legal Intelligence AI ↗</a></li>
-              <li><a href={localizedPath(lang, "diccionario-juridico")}>{t.footerLinkDict}</a></li>
+              <li><a href={localizedPath(lang, FAMILY_OFFICES_SLUG)}>{getPwd(lang).fo.navLabel} →</a></li>
               <li><a href={localizedPath(lang, "penal-economico-extradicion")}>{t.footerLinkPenal}</a></li>
               <li>
                 <a href={localizedPath(lang, "contacto")}>
-                  {{ es: "Contacto →", en: "Contact →", de: "Kontakt →", pt: "Contacto →", ru: "Контакты →", zh: "联系我们 →" }[lang]}
+                  {{ es: "Contacto →", en: "Contact →", de: "Kontakt →", pt: "Contacto →", ru: "Контакты →", zh: "联系我们 →", fr: "Contact →", ar: "اتصل بنا ←" }[lang]}
                 </a>
               </li>
               <li>
                 <a href={localizedPath(lang, "careers")}>
-                  {{ es: "Carreras ↗", en: "Careers ↗", de: "Karriere ↗", pt: "Carreiras ↗", ru: "Карьера ↗", zh: "招聘 ↗" }[lang]}
+                  {{ es: "Carreras ↗", en: "Careers ↗", de: "Karriere ↗", pt: "Carreiras ↗", ru: "Карьера ↗", zh: "招聘 ↗", fr: "Carrières ↗", ar: "الوظائف ↗" }[lang]}
                 </a>
               </li>
             </ul>
@@ -607,9 +619,6 @@ const primaryNav = getPrimaryNav(lang);
                   </a>
                 </li>
               ))}
-              {extraLanguages.map(({ locale, native, href }) => (
-                <li><a href={href} hreflang={locale} lang={locale}>{native}</a></li>
-              ))}
             </ul>
           </div>
         </div>
@@ -617,7 +626,7 @@ const primaryNav = getPrimaryNav(lang);
         {fullFooter && (
           <div class="footer-crossborder">
             <p class="crossborder-label">
-              {{ es: "Ámbito internacional", en: "Cross-border", de: "Grenzüberschreitend", pt: "Âmbito internacional", ru: "Трансграничная практика", zh: "跨境业务覆盖" }[lang]}
+              {{ es: "Ámbito internacional", en: "Cross-border", de: "Grenzüberschreitend", pt: "Âmbito internacional", ru: "Трансграничная практика", zh: "跨境业务覆盖", fr: "Dimension internationale", ar: "نطاق دولي" }[lang]}
             </p>
             <ul class="crossborder-list">
               {t.crossborderCountries.map((country) => (
@@ -650,5 +659,6 @@ const primaryNav = getPrimaryNav(lang);
     <CookieConsent lang={lang} />
 
     <script src="../scripts/site-core.ts"></script>
+    <BookingDialog lang={lang} />
   </body>
 </html>

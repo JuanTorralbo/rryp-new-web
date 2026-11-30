@@ -1,0 +1,43 @@
+---
+/**
+ * Reservas propias (sin Calendly). En cada página solo viaja este arranque: escucha los
+ * enlaces #reserva-inicial, #reserva-juridica y #reserva-urgente y, al pulsarlos, carga
+ * la interfaz (src/scripts/booking-ui.ts) con sus estilos y textos en el idioma de la página.
+ */
+export interface Props {
+  lang: string;
+}
+---
+
+<script>
+  import type { BookingKind } from "../data/booking-copy";
+
+  // Mismos valores que FIRM.booking (src/data/firm.ts); aquí sin importar todo firm.ts al navegador.
+  const hashes: Record<BookingKind, string> = { initial: "#reserva-inicial", legal: "#reserva-juridica", urgent: "#reserva-urgente" };
+  const kindOf = (hash: string) => (Object.entries(hashes) as [BookingKind, string][]).find(([, h]) => h === hash)?.[0];
+  let ui: Promise<typeof import("../scripts/booking-ui")> | null = null;
+  const load = () => (ui ??= import("../scripts/booking-ui"));
+
+  function openFromHash() {
+    const kind = kindOf(location.hash);
+    if (kind) void load().then((m) => m.openBooking(kind));
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("a[href^='#reserva-']") as HTMLAnchorElement | null;
+    const kind = link && kindOf(link.getAttribute("href") || "");
+    if (!link || !kind) return;
+    event.preventDefault();
+    history.replaceState(null, "", link.getAttribute("href"));
+    void load().then((m) => m.openBooking(kind));
+  });
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      if ((event.target as Element | null)?.closest?.("a[href^='#reserva-']")) void load();
+    },
+    { passive: true },
+  );
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+</script>

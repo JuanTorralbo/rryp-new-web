@@ -5,11 +5,17 @@ import { FIRM } from "../../data/firm";
 import { getPageContent } from "../../data/pages-i18n";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
+import { routeParams, routedPaths } from "../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 const content = getPageContent(lang).primeraReunion;
 
@@ -36,14 +42,14 @@ const serviceSchema = {
       name: t.e2Title,
       price: "350",
       priceCurrency: "EUR",
-      url: FIRM.calendly.legal,
+      url: FIRM.booking.legal,
     },
     {
       "@type": "Offer",
       name: t.e3Title,
       price: "500",
       priceCurrency: "EUR",
-      url: FIRM.calendly.urgent,
+      url: FIRM.booking.urgent,
     },
   ],
 };
@@ -220,9 +226,7 @@ const serviceSchema = {
 
         <div class="meet-book-actions">
           <a
-            href={FIRM.calendly.legal}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={FIRM.booking.legal}
             class="btn btn--lime"
             data-meet-action
             aria-disabled="true"
@@ -231,9 +235,7 @@ const serviceSchema = {
             {t.meetBookStd}
           </a>
           <a
-            href={FIRM.calendly.urgent}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={FIRM.booking.urgent}
             class="btn btn--outline-dark"
             data-meet-action
             aria-disabled="true"
@@ -242,9 +244,7 @@ const serviceSchema = {
             {t.meetBookUrg}
           </a>
           <a
-            href={FIRM.calendly.initial}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={FIRM.booking.initial}
             class="btn btn--outline-dark"
           >
             {t.e1Title} ({t.e1Fee}) →

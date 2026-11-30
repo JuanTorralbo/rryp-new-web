@@ -1,0 +1,628 @@
+{
+  "medios": {
+    "regionTag": "Espagne / International",
+    "epgdLocation": "EPGD Business Law (Floride, États-Unis)",
+    "epgdAlt": "Échange juridique international Espagne - Floride avec EPGD Business Law",
+    "tv": [
+      {
+        "outlet": "laSexta Noticias",
+        "logo": "lasexta-cream.webp",
+        "logoW": 97,
+        "logoH": 120,
+        "stillBase": "media-lasexta-mar-rojo",
+        "topic": "Commerce international",
+        "date": "Décembre 2024",
+        "title": "Attaques en mer Rouge",
+        "desc": "Analyse des implications juridiques et économiques des attaques en mer Rouge et de leur impact sur les routes maritimes et le commerce international.",
+        "ytId": "lO0GP0INVvQ",
+        "ytUrl": "https://youtu.be/lO0GP0INVvQ"
+      },
+      {
+        "outlet": "laSexta Noticias",
+        "logo": "lasexta-cream.webp",
+        "logoW": 97,
+        "logoH": 120,
+        "stillBase": "media-lasexta-panama",
+        "topic": "Transport maritime",
+        "date": "Août 2023",
+        "title": "Embouteillage dans le canal de Panama",
+        "desc": "Évaluation de l’impact juridique et économique des restrictions du trafic maritime international et de leurs conséquences sur les chaînes d’approvisionnement.",
+        "ytId": "w7_pgOKkhyM",
+        "ytUrl": "https://youtu.be/w7_pgOKkhyM"
+      }
+    ],
+    "press": [
+      {
+        "year": "2025",
+        "outlet": "La Razón",
+        "logo": "larazon-dark.webp",
+        "logoW": 125,
+        "logoH": 120,
+        "wide": false,
+        "title": "Recevabilité d’une plainte pour escroquerie présumée au préjudice d’un investisseur",
+        "url": "https://www.larazon.es/economia/justicia-admite-tramite-querella-presunta-estafa-alvaro-pintado_2025072868871fffabb2960d1fb7a262.html"
+      },
+      {
+        "year": "2025",
+        "outlet": "Diario Córdoba",
+        "logo": "diariocordoba-dark.webp",
+        "logoW": 129,
+        "logoH": 120,
+        "wide": false,
+        "title": "Entretien avec Mar Gámez sur son parcours et l’évolution de RRYP Global",
+        "url": "https://www.diariocordoba.com/cordoba-ciudad/2025/08/18/mar-gamez-cofundadora-relacionate-punto-120700068.html"
+      },
+      {
+        "year": "2023",
+        "outlet": "Law&Trends",
+        "logo": "lawandtrends-dark.webp",
+        "logoW": 194,
+        "logoH": 120,
+        "wide": true,
+        "title": "RRYP Global inaugure son premier bureau à Cordoue et consolide son expansion",
+        "url": "https://www.lawandtrends.com/noticias/rryp-global/rryp-global-inaugura-su-primera-oficina-en-cordoba-1.html"
+      },
+      {
+        "year": "2023",
+        "outlet": "Deutsche Welle (DW)",
+        "logo": "deutschewelle-dark.webp",
+        "logoW": 211,
+        "logoH": 120,
+        "wide": true,
+        "title": "Le changement climatique met en péril la route du canal de Panama",
+        "url": "https://www.dw.com/es/el-cambio-clim%C3%A1tico-pone-en-jaque-ruta-del-canal-de-panam%C3%A1/a-66603003"
+      }
+    ],
+    "academia": [
+      {
+        "org": "Universidad Loyola",
+        "logo": "loyola-dark.webp",
+        "logoW": 360,
+        "logoH": 117,
+        "topic": "Enseignement universitaire du droit international privé et du droit comparé"
+      },
+      {
+        "org": "Chambre de commerce de Malaga",
+        "logo": "camaramalaga-dark.webp",
+        "logoW": 74,
+        "logoH": 120,
+        "topic": "L’IA dans les affaires : prévenir les risques sans freiner l’innovation"
+      },
+      {
+        "org": "IPRODECO (Diputación de Córdoba)",
+        "logo": "iprodeco-dark.webp",
+        "logoW": 360,
+        "logoH": 110,
+        "topic": "Stratégies et applications de l’IA dans le commerce international"
+      },
+      {
+        "org": "EUDE Business School",
+        "logo": "eudebusinessschool-dark.webp",
+        "logoW": 360,
+        "logoH": 71,
+        "topic": "De zéro à l’international : créer une start-up born global"
+      },
+      {
+        "org": "EOI, École d’organisation industrielle",
+        "logo": "eoi-dark.webp",
+        "logoW": 360,
+        "logoH": 75,
+        "topic": "Enseignement juridique sur l’internationalisation et les jeunes entreprises"
+      },
+      {
+        "org": "Promálaga",
+        "logo": "promalaga-dark.webp",
+        "logoW": 157,
+        "logoH": 120,
+        "topic": "Notes pratiques et cadre juridique pour les activités numériques et internationales"
+      }
+    ]
+  },
+  "historia": {
+    "stages": [
+      {
+        "num": "01",
+        "period": "2020 - 2021",
+        "name": "Relaciónate y Punto",
+        "desc": "Né à Cordoue comme projet éditorial sur les relations internationales et le commerce extérieur, il devient officiellement RELACIONATEYPUNTO, S.L. en janvier 2021, fondée par Mar Gámez Ramírez et Mar Ramírez."
+      },
+      {
+        "num": "02",
+        "period": "2022 - 2024",
+        "name": "RRYP Abogados et expansion",
+        "desc": "Premier bureau physique à Cordoue (mars 2023), distinction Entreprise Top 50 d’Andalucía Emprende, passage à la télévision nationale sur laSexta Noticias, entrée à La Nave Madrid et activité avec Promálaga et l’EUDE."
+      },
+      {
+        "num": "03",
+        "period": "2025 - 2026",
+        "name": "RRYP Global, boutique juridique internationale",
+        "desc": "Consolidation dans 3 bureaux réels (Madrid, Malaga et Cordoue), enseignement à l’Université Loyola, couverture dans La Razón et Diario Córdoba, plus de 200 affaires, plus de 26 nationalités et lancement de RRYP Legal Intelligence."
+      }
+    ],
+    "timeline": [
+      {
+        "year": "2020",
+        "month": "Origine éditoriale",
+        "tag": "Relaciónate y Punto",
+        "title": "Un blog sur les affaires internationales qui fait naître une vocation de cabinet",
+        "desc": "Mar Gámez Ramírez (double diplôme en droit et en relations internationales de l’Université Loyola et LL.M. à l’ISDE) lance avec Mar Ramírez le projet éditorial Relaciónate y Punto, consacré au commerce extérieur, à la géopolitique et au droit international pratique.",
+        "linkType": "cv"
+      },
+      {
+        "year": "2021",
+        "month": "Janvier",
+        "tag": "Fondation",
+        "title": "Constitution de RELACIONATEYPUNTO, S.L. à Cordoue",
+        "desc": "La société commerciale RELACIONATEYPUNTO, S.L. (NIF B42713768, registre du commerce de Cordoue) est officiellement constituée avec le soutien initial du CADE de Cordoue et d’Andalucía Emprende, avec une activité de conseil en internationalisation et de conseil juridique.",
+        "linkType": "firm"
+      },
+      {
+        "year": "2023",
+        "month": "2 mars",
+        "tag": "Premier bureau",
+        "logo": "lawandtrends-dark.webp",
+        "logoAlt": "Law&Trends",
+        "title": "RRYP Global inaugure son premier bureau à Cordoue",
+        "desc": "Le portail juridique Law&Trends relate l’ouverture du premier bureau physique à Cordoue (Avda. Sta. Mª de Trassierra 98), qui marque la consolidation commerciale de RRYP Global en tant que boutique spécialisée dans les affaires juridiques transfrontalières.",
+        "linkType": "cordoba_press"
+      },
+      {
+        "year": "2023",
+        "month": "28 juin",
+        "tag": "Distinction",
+        "title": "Distinction Entreprise Top 50 d’Andalucía Emprende",
+        "desc": "Andalucía Emprende (fondation publique andalouse rattachée au ministère régional de l’Université, de la Recherche et de l’Innovation) distingue RRYP de la mention Top 50 pour son caractère innovant, sa composante technologique et son impact entrepreneurial.",
+        "linkType": "top50"
+      },
+      {
+        "year": "2023",
+        "month": "Août - novembre",
+        "tag": "Télévision et presse internationale",
+        "logo": "deutschewelle-dark.webp",
+        "logoAlt": "Deutsche Welle",
+        "title": "Première intervention sur laSexta Noticias et analyse dans la Deutsche Welle",
+        "desc": "Le 27 août 2023, Mar Gámez intervient au journal de laSexta et est citée par la Deutsche Welle sur les conséquences juridiques et commerciales des restrictions du canal de Panama. Cet automne-là, le cabinet participe à Al-Ándalus Innovation Venture, Córdoba Biotech et Andalucía TRADE Global.",
+        "linkType": "medios_2023"
+      },
+      {
+        "year": "2024",
+        "month": "Février - mai",
+        "tag": "Expansion à Madrid et Malaga",
+        "logo": "eudebusinessschool-dark.webp",
+        "logoAlt": "EUDE Business School",
+        "title": "Entrée à La Nave Madrid, soutien de l’IMDEEC et déploiement à Malaga",
+        "desc": "En février 2024, RRYP rejoint l’#EcosistemaLN de La Nave Madrid (mairie de Madrid) et reçoit la visite institutionnelle de l’IMDEEC à Cordoue. Entre mars et mai, il signe une convention avec AJE Córdoba, donne des séminaires à l’EUDE Business School (Madrid) et des ateliers chez Promálaga Economistas (Malaga).",
+        "linkType": "madrid_malaga"
+      },
+      {
+        "year": "2024",
+        "month": "9 décembre",
+        "tag": "Télévision nationale",
+        "logo": "lasexta-dark.webp",
+        "logoAlt": "laSexta Noticias",
+        "title": "Deuxième intervention sur laSexta Noticias à propos de la crise de la mer Rouge",
+        "desc": "Mar Gámez revient au journal national de laSexta pour évaluer l’impact juridique, contractuel et logistique des attaques en mer Rouge sur le transport maritime et les chaînes d’approvisionnement internationales.",
+        "linkType": "medios"
+      },
+      {
+        "year": "2025",
+        "month": "Mars - juillet",
+        "tag": "Communauté et contentieux",
+        "logo": "larazon-dark.webp",
+        "logoAlt": "La Razón",
+        "title": "Podcast « Pienso, Luego Éxito », premier Café juridique et écho dans La Razón",
+        "desc": "Après avoir assuré des formations sur l’IA et le commerce international pour l’IPRODECO et parrainé les prix AJE Córdoba et AJE Málaga, RRYP lance sa chaîne audiovisuelle « Pienso, Luego Éxito » et le format présentiel des Cafés juridiques. Le 28 juillet, La Razón relate la recevabilité d’une plainte pour escroquerie présumée menée par le cabinet.",
+        "linkType": "larazon"
+      },
+      {
+        "year": "2025",
+        "month": "Août - septembre",
+        "tag": "Monde académique et consolidation",
+        "logo": "loyola-dark.webp",
+        "logoAlt": "Universidad Loyola",
+        "title": "Entretien dans Diario Córdoba, enseignement à l’Université Loyola et Chambre de Malaga",
+        "desc": "Le 18 août, Diario Córdoba publie un entretien sur la croissance du cabinet, de Cordoue vers près de 30 pays. En septembre, Mar Gámez devient professeure associée de droit international privé et de droit comparé à l’Université Loyola et donne des conférences sur l’IA juridique à la Chambre de commerce de Malaga.",
+        "linkType": "loyola"
+      },
+      {
+        "year": "2026",
+        "month": "Aujourd’hui",
+        "tag": "Boutique juridique internationale",
+        "title": "Trois bureaux réels, plus de 200 affaires internationales et RRYP Legal Intelligence",
+        "desc": "Établi à Madrid (Pº de la Castellana 40), Malaga (C/ Martínez Campos 16, qui couvre aussi Marbella et la Costa del Sol) et Cordoue (Avda. Sta. Mª de Trassierra 98), le cabinet intervient en Private Clients, Private Wealth, Business Disputes et pénal des affaires / MAE, avec 429 analyses, 28 affaires et RRYP Legal Intelligence en 8 langues.",
+        "linkType": "present"
+      }
+    ],
+    "metrics": [
+      {
+        "num": "2021",
+        "head": "Constitution à Cordoue",
+        "text": "RELACIONATEYPUNTO, S.L., origine juridique et opérationnelle de RRYP Global."
+      },
+      {
+        "num": "3",
+        "head": "Bureaux opérationnels",
+        "text": "Madrid, Malaga (avec service à Marbella et sur la Costa del Sol) et Cordoue."
+      },
+      {
+        "num": "26+",
+        "head": "Nationalités",
+        "text": "Affaires réelles dirigées entre l’Espagne, l’Europe, l’Amérique et d’autres juridictions."
+      },
+      {
+        "num": "429",
+        "head": "Analyses juridiques",
+        "text": "Une base doctrinale propre en droit international, accessible en 8 langues."
+      }
+    ],
+    "officeCordoba": "Bureau de Cordoue →",
+    "officeMadrid": "Bureau de Madrid →",
+    "officeMalaga": "Bureau de Malaga →"
+  },
+  "primeraReunion": {
+    "factLabels": [
+      "Honoraires",
+      "Durée",
+      "Format",
+      "Direction"
+    ],
+    "areasIntro": "La première évaluation est destinée aux affaires à dimension internationale, à patrimoine important ou à forte exigence procédurale.",
+    "directionNote": "Direction juridique assurée par",
+    "areas": [
+      {
+        "title": "Famille internationale",
+        "desc": "Divorce, patrimoine familial, responsabilité parentale, déplacements et retour international d’enfants.",
+        "slug": "private-clients"
+      },
+      {
+        "title": "Patrimoine et successions internationales",
+        "desc": "Héritages, testaments, biens immobiliers, investissements et structures patrimoniales comportant des éléments internationaux.",
+        "slug": "private-wealth"
+      },
+      {
+        "title": "Entreprise internationale",
+        "desc": "Sociétés, associés, contrats, investissements, responsabilités et contrôle d’actifs dans plusieurs juridictions.",
+        "slug": "business-disputes"
+      },
+      {
+        "title": "Litiges internationaux",
+        "desc": "Procédures en Espagne, droit étranger, mesures conservatoires, preuve internationale et reconnaissance de décisions.",
+        "slug": "especialidades/litigios-internacionales"
+      },
+      {
+        "title": "Pénal des affaires et infractions internationales",
+        "desc": "Escroqueries, détournements, gestion déloyale, mandat d’arrêt européen, extradition et actions menées dans plusieurs pays.",
+        "slug": "penal-economico-extradicion"
+      }
+    ],
+    "strategy": [
+      {
+        "num": "01",
+        "title": "Compréhension complète",
+        "desc": "La position juridique est analysée avec ses implications familiales, patrimoniales, entrepreneuriales et procédurales."
+      },
+      {
+        "num": "02",
+        "title": "Direction unique",
+        "desc": "La stratégie reste sous une seule direction, même lorsque interviennent des professionnels de différentes matières ou juridictions."
+      },
+      {
+        "num": "03",
+        "title": "Décisions proportionnées",
+        "desc": "Chaque action répond à un besoin concret et à un objectif défini pour le client."
+      },
+      {
+        "num": "04",
+        "title": "Préparation procédurale",
+        "desc": "La stratégie est conçue pour négocier lorsque c’est opportun et pour soutenir la procédure lorsque c’est nécessaire."
+      }
+    ],
+    "acceptance": [
+      {
+        "num": "01",
+        "title": "Adéquation professionnelle",
+        "desc": "Correspondance avec la pratique, l’expérience et les capacités réelles du cabinet."
+      },
+      {
+        "num": "02",
+        "title": "Absence de conflits",
+        "desc": "Vérification préalable de l’absence de relations ou d’incompatibilités qui conditionneraient l’intervention."
+      },
+      {
+        "num": "03",
+        "title": "Capacité réelle",
+        "desc": "Disponibilité suffisante pour assumer le mandat avec le niveau d’attention requis."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "RRYP Global traite-t-il des affaires comme la mienne ?",
+        "a": "Le cabinet intervient en famille internationale, patrimoine et successions, entreprise internationale, litiges internationaux et pénal des affaires à dimension transfrontalière. La première évaluation permet de confirmer l’adéquation concrète de l’affaire."
+      },
+      {
+        "q": "Qui dirigera personnellement l’affaire si le mandat est accepté ?",
+        "a": "La proposition identifie l’avocat responsable, l’équipe qui interviendra et les décisions réservées à la direction juridique. Dans les affaires dirigées par Mar Gámez Ramírez, son intervention couvre la stratégie, les décisions critiques et la supervision juridique."
+      },
+      {
+        "q": "L’intervention de professionnels dans d’autres pays peut-elle être coordonnée ?",
+        "a": "Oui. Le cabinet peut diriger l’action en Espagne et coordonner des avocats, des conseillers fiscaux, des notaires, des experts ou d’autres professionnels dans les juridictions concernées."
+      },
+      {
+        "q": "Quels documents faut-il fournir avant le rendez-vous ?",
+        "a": "Il est utile d’envoyer une brève chronologie, les pays concernés, tout délai imminent et les documents essentiels. Il n’est pas nécessaire d’envoyer tout le dossier au départ."
+      },
+      {
+        "q": "Que se passe-t-il après le rendez-vous ?",
+        "a": "Nous vous indiquerons si une intervention complémentaire ou l’acceptation du mandat est envisageable. Le cas échéant, nous vous adresserons une proposition qui définira l’étendue, la direction juridique, les honoraires et les conditions de la mission."
+      },
+      {
+        "q": "Que se passe-t-il si le cabinet ne peut pas accepter ou évaluer l’affaire ?",
+        "a": "Si, avant le rendez-vous, un conflit d’intérêts est détecté ou si l’affaire ne peut pas être évaluée correctement, la réservation sera annulée et le montant versé sera intégralement remboursé."
+      }
+    ]
+  },
+  "rryp5": {
+    "method": [
+      {
+        "num": "01",
+        "title": "Comprendre",
+        "desc": "Ce qui se passe, ce qui est en jeu et ce que le client veut obtenir."
+      },
+      {
+        "num": "02",
+        "title": "Enquêter",
+        "desc": "Faits, documents, preuve, patrimoine, activité et contexte."
+      },
+      {
+        "num": "03",
+        "title": "Relier",
+        "desc": "Personnes, entreprises, pays, procédures et disciplines."
+      },
+      {
+        "num": "04",
+        "title": "Construire",
+        "desc": "Une stratégie juridiquement défendable et exécutable."
+      },
+      {
+        "num": "05",
+        "title": "Exécuter",
+        "desc": "Maîtriser les étapes, les délais, les professionnels, la preuve et les décisions critiques."
+      }
+    ],
+    "situations": [
+      {
+        "num": "01",
+        "title": "Il y a un enfant et plus d’un pays.",
+        "desc": "Garde, résidence habituelle, déplacement, retour, mesures urgentes ou décisions de différents États.",
+        "slug": "especialidades/sustraccion-menores"
+      },
+      {
+        "num": "02",
+        "title": "Vous savez qu’il existe un patrimoine, mais pas où il se trouve.",
+        "desc": "Sociétés, immeubles, comptes, investissements, participations, actifs numériques ou structures dans différents pays.",
+        "slug": "private-wealth"
+      },
+      {
+        "num": "03",
+        "title": "Ce qui commence dans une entreprise finit par vous toucher personnellement.",
+        "desc": "Associés, contrats, logiciels, concurrence déloyale, insolvabilité, responsabilité ou patrimoine personnel.",
+        "slug": "business-disputes"
+      },
+      {
+        "num": "04",
+        "title": "Vous avez une décision étrangère et devez lui faire produire ses effets en Espagne.",
+        "desc": "Jugements, accords, mesures concernant des enfants, dettes, divorces ou décisions patrimoniales.",
+        "slug": "especialidades/litigios-internacionales"
+      },
+      {
+        "num": "05",
+        "title": "Il existe une procédure pénale ou un mandat international, et le temps compte.",
+        "desc": "Mandat d’arrêt européen, coopération judiciaire pénale, extradition, mesures touchant la liberté individuelle ou actions urgentes en Espagne.",
+        "slug": "penal-economico-extradicion"
+      },
+      {
+        "num": "06",
+        "title": "Plusieurs pays sont concernés et personne ne regarde l’ensemble.",
+        "desc": "Un avocat voit la partie espagnole, un autre la partie étrangère, mais il manque une stratégie commune.",
+        "slug": "la-firma"
+      },
+      {
+        "num": "07",
+        "title": "Vous avez déjà consulté un autre avocat, mais la réponse ne correspond pas à ce qui se passe.",
+        "desc": "Parfois, la clé n’est pas dans la règle, mais dans la façon dont les faits, la preuve ou la juridiction ont été posés.",
+        "slug": "casos"
+      },
+      {
+        "num": "08",
+        "title": "Vous ne savez pas par où commencer.",
+        "desc": "Racontez-nous ce qui s’est passé. La qualification juridique et l’ordre stratégique font partie de notre travail.",
+        "slug": "primera-reunion-juridica"
+      }
+    ],
+    "metrics": [
+      {
+        "num": "200+",
+        "head": "Affaires traitées",
+        "text": "Une expérience accumulée dans les litiges transfrontaliers de famille, de patrimoine et d’entreprise."
+      },
+      {
+        "num": "26+",
+        "head": "Nationalités",
+        "text": "Particuliers, dirigeants et sociétés ayant des intérêts liés à l’Espagne."
+      },
+      {
+        "num": "12+",
+        "head": "Juridictions",
+        "text": "Intervention procédurale directe devant les tribunaux, les Audiencias Provinciales et l’Audiencia Nacional."
+      },
+      {
+        "num": "3",
+        "head": "Bureaux en Espagne",
+        "text": "Madrid, Malaga (avec service à Marbella et sur la Costa del Sol) et Cordoue."
+      }
+    ],
+    "courts": [
+      {
+        "num": "01",
+        "title": "Première instance civile et familiale",
+        "desc": "Procédures devant les juridictions civiles compétentes : famille, patrimoine, successions, contrats, réclamations et mesures urgentes ou conservatoires."
+      },
+      {
+        "num": "02",
+        "title": "Instruction et juridiction pénale",
+        "desc": "Défense et accusation dans des procédures pénales, y compris des litiges économiques et des actions à dimension transfrontalière."
+      },
+      {
+        "num": "03",
+        "title": "Audiencias Provinciales (second degré)",
+        "desc": "Recours contre des décisions rendues en première instance lorsque la procédure ouvre un second examen judiciaire."
+      },
+      {
+        "num": "04",
+        "title": "Audiencia Nacional",
+        "desc": "Coopération judiciaire pénale européenne et procédures de mandat d’arrêt européen et d’extradition, y compris les débats sur la remise, la situation personnelle, la nullité et les garanties procédurales."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Quel type d’affaires RRYP Global accepte-t-il ?",
+        "a": "Nous travaillons sur des affaires complexes liées à l’Espagne, en particulier lorsque se combinent plusieurs pays, un patrimoine important, une entreprise, une famille internationale ou un contentieux. Nous ne cherchons pas à être le cabinet adapté à tout."
+      },
+      {
+        "q": "Qui dirige mon affaire ?",
+        "a": "La direction juridique est assurée par Mar Gámez, avec l’intervention de l’équipe et, lorsque l’affaire l’exige, en coordination avec des professionnels d’autres juridictions ou spécialités."
+      },
+      {
+        "q": "Travaillez-vous avec des avocats d’autres pays ?",
+        "a": "Oui, lorsque l’affaire nécessite une intervention locale, l’application d’un droit étranger ou des actions hors d’Espagne. RRYP coordonne la stratégie pour que les différents volets ne fonctionnent pas comme des dossiers isolés."
+      },
+      {
+        "q": "Pouvez-vous reprendre une affaire déjà suivie par un autre avocat ?",
+        "a": "Oui. Nous examinons ce qui s’est passé jusque-là et reconstruisons la position à partir de laquelle il faut poursuivre."
+      },
+      {
+        "q": "Que se passe-t-il lors du premier rendez-vous juridique ?",
+        "a": "Il s’agit d’une réunion de travail juridique avec Mar Gámez. Nous analysons les faits, les documents disponibles, les pays concernés et ce que vous devez obtenir. Honoraires : 350 €."
+      },
+      {
+        "q": "Comment les honoraires sont-ils fixés ensuite ?",
+        "a": "En fonction du travail que requiert l’affaire, de sa complexité, de son étendue et de ses besoins d’exécution. L’étendue et les honoraires sont précisés avant le début de la mission."
+      },
+      {
+        "q": "Dois-je savoir exactement ce dont j’ai besoin avant de vous contacter ?",
+        "a": "Non. Expliquez-nous ce qui se passe. La qualification juridique fait partie de notre travail."
+      }
+    ]
+  },
+  "marGamez": {
+    "highlights": [
+      {
+        "label": "Inscription au barreau",
+        "value": "ICAM n° 137007 (Madrid)"
+      },
+      {
+        "label": "Enseignement universitaire",
+        "value": "Universidad Loyola"
+      },
+      {
+        "label": "Accréditation à l’international",
+        "value": "ICEX-CECO / EOI / Aranzadi"
+      },
+      {
+        "label": "Distinction",
+        "value": "TOP 50 Premios Emprendemos"
+      }
+    ],
+    "areasTitle": "Domaines de direction juridique",
+    "sections": [
+      {
+        "title": "Formation académique",
+        "p1": "Double diplôme en droit et en relations internationales de l’Université jésuite Loyola, où elle a été distinguée comme membre d’Alpha Sigma Nu, la société d’honneur qui récompense l’excellence académique et le mérite personnel.",
+        "p2": "Diplôme d’accès à la profession d’avocat avec spécialisation en droit des affaires et des affaires internationales à l’ISDE et à l’Université Carlos III de Madrid, ainsi qu’un master (LL.M.) en International Business Law, Contracting and International Relations à l’ISDE."
+      },
+      {
+        "title": "Direction juridique et parcours entrepreneurial",
+        "p1": "Associée cofondatrice et directrice juridique de RRYP Global (RELACIONATEYPUNTO, S.L., distinguée dans le TOP 50 des prix Emprendemos de la Junta de Andalucía). Elle dirige la stratégie en famille internationale, patrimoine, successions, contentieux d’entreprise et pénal des affaires.",
+        "p2": "Avocate inscrite à l’Ordre des avocats de Madrid (ICAM n° 137007). Son parcours comprend une pratique du droit commercial international ainsi que la cofondation et la direction juridique de projets propres comme Cáliz Greenaloe."
+      },
+      {
+        "title": "Enseignement, habilitations institutionnelles et publications",
+        "p1": "Professeure associée à l’Université Loyola, où elle enseigne le droit international privé et le droit comparé. Elle est habilitée à enseigner l’internationalisation auprès d’ICEX-CECO et forme également à l’EOI, à l’IMDEEC et à l’IPRODECO.",
+        "p2": "Autrice du Curso de Derecho del Comercio Internacional d’Aranzadi Thomson Reuters sur les contrats internationaux, les garanties, le financement extérieur et le règlement des différends. Elle travaille en espagnol et en anglais."
+      },
+      {
+        "title": "Recherche, conférences et présence médiatique",
+        "p1": "Ses recherches portent sur le règlement des différends entre la Chine et l’Union européenne, les joint-ventures internationales et l’internationalisation des entreprises. Elle intervient régulièrement dans les chambres de commerce de Malaga, de Tenerife et de Colombie, à l’EUDE Business School et chez Promálaga.",
+        "p2": "Elle intervient comme analyste juridique internationale sur laSexta Noticias, dans la Deutsche Welle, La Razón, Diario Córdoba et El Independiente."
+      }
+    ]
+  },
+  "contacto": {
+    "metaTitle": "Contact et orientation des affaires | RRYP Global",
+    "metaDesc": "Contactez RRYP Global à Madrid, Malaga et Cordoue ou utilisez notre orientation interactive en 3 étapes pour identifier la voie d’accès adaptée.",
+    "eyebrow": "Contact direct et bureaux",
+    "title": "Présentez votre affaire à RRYP Global",
+    "lead": "Nous travaillons en espagnol et en anglais depuis Madrid, Malaga et Cordoue. Choisissez la voie de consultation adaptée à votre affaire.",
+    "triageEyebrow": "Orientation guidée en 3 étapes",
+    "triageTitle": "Quelle voie d’accès correspond à votre affaire ?",
+    "triageLead": "Sélectionnez la matière, la dimension territoriale et le niveau d’urgence pour obtenir une recommandation immédiate et un résumé prêt à envoyer.",
+    "step1Label": "1. Matière principale",
+    "step2Label": "2. Dimension territoriale",
+    "step3Label": "3. Niveau d’urgence",
+    "matters": [
+      {
+        "id": "private-clients",
+        "label": "Famille internationale, garde ou enfants"
+      },
+      {
+        "id": "private-wealth",
+        "label": "Patrimoine, successions, biens ou insolvabilité"
+      },
+      {
+        "id": "business-disputes",
+        "label": "Entreprise internationale, contrats ou litiges"
+      },
+      {
+        "id": "penal",
+        "label": "Pénal des affaires, mandat d’arrêt européen ou extradition"
+      }
+    ],
+    "scopes": [
+      {
+        "id": "es",
+        "label": "Espagne uniquement"
+      },
+      {
+        "id": "eu",
+        "label": "Espagne + Union européenne"
+      },
+      {
+        "id": "global",
+        "label": "Espagne + États-Unis, Royaume-Uni, Amérique latine ou autre pays"
+      }
+    ],
+    "urgencies": [
+      {
+        "id": "initial",
+        "label": "Orientation initiale (sans délai imminent)"
+      },
+      {
+        "id": "strategic",
+        "label": "J’ai besoin d’une évaluation juridique et d’une stratégie"
+      },
+      {
+        "id": "urgent",
+        "label": "Urgence critique (délai judiciaire, enfant ou détention)"
+      }
+    ],
+    "recEyebrow": "Voie recommandée",
+    "recCasesTitle": "Affaires réelles similaires résolues par RRYP Global",
+    "recBtnBook": "Réserver sur Calendly →",
+    "recBtnWa": "Envoyer le résumé par WhatsApp →",
+    "recBtnEmail": "Envoyer le résumé par e-mail →",
+    "recReset": "Recommencer",
+    "officesEyebrow": "Nos 3 bureaux réels",
+    "officesTitle": "Madrid, Malaga et Cordoue",
+    "officesLead": "Rendez-vous en personne sur rendez-vous et direction juridique en ligne pour des clients dans plus de 26 pays."
+  }
+}

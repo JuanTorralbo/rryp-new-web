@@ -2,14 +2,21 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../components/EntryRoutes.astro";
 import { FIRM } from "../../data/firm";
-import { WP_CASES } from "../../data/wp";
+import { VISIBLE_CASES } from "../../data/wp";
+import { HIDDEN_CASE_SLUGS } from "../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
+import { routeParams, routedPaths } from "../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 
 const baseCases = [
@@ -38,9 +45,10 @@ const baseCases = [
   { pillar: "penal", tag: t.case20Tag, date: t.case20Date, title: t.case20Title, desc: t.case20Desc, slug: "querella-por-estafa-millonaria-en-dos-paises" },
 ];
 
+const baseSlugs = new Set(baseCases.map((c) => c.slug));
 const extraSpanishCases =
   lang === "es"
-    ? WP_CASES.slice(20).map((c) => ({
+    ? VISIBLE_CASES.filter((c) => !baseSlugs.has(c.slug)).map((c) => ({
         pillar: c.pillar,
         tag: c.pillarLabel,
         date: c.date.slice(0, 4),
@@ -50,10 +58,12 @@ const extraSpanishCases =
       }))
     : [];
 
-const cases = [...baseCases, ...extraSpanishCases].map((c) => ({
-  ...c,
-  url: localizedPath(lang, `casos/${c.slug}`),
-}));
+const cases = [...baseCases, ...extraSpanishCases]
+  .filter((c) => !HIDDEN_CASE_SLUGS.has(c.slug))
+  .map((c) => ({
+    ...c,
+    url: localizedPath(lang, `casos/${c.slug}`),
+  }));
 
 const countAll = cases.length;
 const countPc = cases.filter((c) => c.pillar === "private-clients").length;
