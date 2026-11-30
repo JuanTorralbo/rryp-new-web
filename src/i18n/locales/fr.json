@@ -9,6 +9,7 @@
   "navEntry": "Voies d’accès",
   "headerCta": "Prendre rendez-vous",
   "menuLabel": "Menu",
+  "menuCloseLabel": "Fermer",
   "routePrefix": "Route SEO active :",
   "routeAutoNote": "Sélection automatique 302 avec repli sur /en/ et préférence enregistrée",
   "openMediaBtn": "Panneau Photos du cabinet",
