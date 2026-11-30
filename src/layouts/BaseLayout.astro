@@ -42,6 +42,8 @@ export interface Props {
   breadcrumbLabel?: string;
   breadcrumbs?: { name: string; url?: string }[];
   jsonLdExtra?: Record<string, unknown>[];
+  /** Glacial Regular aparece en el primer pintado de casi todas las plantillas; los archivos de autor y categoría no la usan. */
+  preloadBrandRegular?: boolean;
   /** Dirección canónica cuando no se deduce del slug (páginas fr/ar sin plantilla). */
   canonicalPath?: string;
 }
@@ -68,6 +70,7 @@ const {
   breadcrumbLabel,
   breadcrumbs,
   jsonLdExtra = [],
+  preloadBrandRegular = true,
   canonicalPath,
 } = Astro.props;
 
@@ -280,11 +283,16 @@ const primaryNav = getPrimaryNav(lang);
     ) : (
       preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
     )}
-    {/* Todas las ediciones descargan estas fuentes en el primer pintado (también ru y zh, por el texto latino): precargarlas acorta la cadena CSS -> fuente. La cursiva la añade scripts/font-preloads.mjs solo donde el titular la usa. */}
+    {/* Todas las ediciones descargan estas fuentes en el primer pintado (también ru y zh, por el texto latino): precargarlas acorta la cadena CSS -> fuente.
+        Una fuente que el navegador descubre al leer el CSS sale con prioridad máxima y Lighthouse la cuenta como bloqueante del primer pintado; precargada, no.
+        Inter Label pinta "Русский" en el selector de idioma de todas las páginas. La cursiva la añade scripts/font-preloads.mjs solo donde el titular la usa,
+        y scripts/font-subset.mjs cambia estas rutas por las de las fuentes recortadas. */}
     {lang === "ru" && <link rel="preload" href="/assets/fonts/inter-cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href="/assets/fonts/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadBrandRegular && <link rel="preload" href="/assets/fonts/GlacialIndifference-Regular.woff2" as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href="/assets/fonts/inter-cyrillic-label-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json" set:html={jsonLd} />
   </head>

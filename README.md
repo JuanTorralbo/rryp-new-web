@@ -117,7 +117,8 @@ Una vez conectado el dominio, compruebe los códigos HTTP y las canónicas desde
 - Fuentes WOFF2 autoalojadas con `unicode-range` y fuentes de reserva calibradas (`Inter Fallback`, `Fraunces Fallback`, `Glacial Fallback`) para que el cambio de fuente no desplace el contenido.
 - Fotos en AVIF y WebP con `srcset`; logotipos de cabecera y pie a 320 px con la proporción exacta del original.
 - Fraunces e Inter recortadas a los ejes que se usan (Fraunces: pesos 400 a 700, SOFT 0 a 24, cursiva a 400; Inter: 400 a 700). Son 122 KB menos en el primer pintado sin cambiar ningún estilo.
-- Precarga de la imagen principal y las fuentes del primer pintado en todas las ediciones; la cursiva solo donde el titular la usa. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
+- Al compilar, `scripts/font-subset.mjs` recorta Fraunces e Inter con HarfBuzz a los caracteres que aparecen en la web (páginas, scripts y datos del buscador). Conserva todas las variaciones y rasgos OpenType, así que los contornos son idénticos. Cada `@font-face` queda en dos: el recorte para los caracteres usados y la fuente completa para el resto, que el navegador solo descarga si aparece un carácter nuevo. Son unos 45 KB menos en cada página. Glacial Indifference no se recorta porque HarfBuzz perdería su tabla de kerning antigua.
+- Precarga de la imagen principal y de todas las fuentes que cada plantilla pinta en el primer pantallazo, también en francés y árabe. Una fuente descubierta desde el CSS sale con prioridad máxima y Lighthouse la cuenta como bloqueante del primer pintado; precargada, no. La cursiva se precarga solo donde el titular la usa. El archivo de Legal Intelligence, el buscador y el índice de referencias descargan sus datos al usarlos.
 - Móvil sin desbordes horizontales: comprobado en 612 combinaciones de página y ancho (360, 412 y 768 px).
 
 ## Reservas propias
