@@ -1,0 +1,11 @@
+---
+/**
+ * La portada en español canónica sigue en / (hreflang y x-default).
+ * /es/ entrega esa misma portada con 200. Antes, public/_redirects
+ * la enviaba a / con 301 y el prefijo de idioma no se veía.
+ * noindex evita una segunda URL indexable de la misma portada.
+ */
+import HomePage from "../../components/HomePage.astro";
+---
+
+<HomePage lang="es" noindex canonicalPath="/" />
