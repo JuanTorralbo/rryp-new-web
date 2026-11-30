@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Private Wealth Disputes: bloques del estudio de cliente ideal
+   (portada, página madre, family offices y capa de activos complejos).
+   Solo variables de la paleta oficial: nada de colores nuevos.
+   ========================================================================== */
+
+/* Portada: cuatro frentes en lugar de tres pilares */
+.pillars-grid.pillars-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1360px) {
+  .pillars-grid.pillars-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .pillars-grid.pillars-grid--four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Para quién trabajamos */
+.pwd-kicker {
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rryp-gold);
+  margin: 0 0 14px;
+}
+
+.pwd-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.pwd-audience-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(28px, 3vw, 44px);
+  border: 1px solid var(--line-on-cream);
+  border-radius: var(--radius-arch, 4px);
+  background-color: rgba(247, 244, 237, 0.85);
+  box-shadow: var(--shadow-cream-card, none);
+}
+
+.pwd-audience-card--dark {
+  background-color: var(--rryp-black);
+  border-color: var(--rryp-black);
+  color: var(--rryp-cream);
+}
+
+.pwd-audience-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+
+.pwd-audience-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted-on-cream);
+}
+
+.pwd-audience-card--dark .pwd-audience-text {
+  color: var(--text-muted-on-dark);
+}
+
+.pwd-audience-card .btn {
+  align-self: flex-start;
+}
+
+/* Lo que no tendrá que explicarnos */
+.pwd-codes {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+
+.pwd-codes-head {
+  margin-bottom: clamp(28px, 3vw, 40px);
+}
+
+.pwd-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.pwd-code {
+  border-top: 1px solid var(--rryp-gold);
+  padding-top: 22px;
+}
+
+.pwd-code-index {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--rryp-gold);
+  margin-bottom: 12px;
+}
+
+.pwd-code-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.pwd-code-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted-on-cream);
+}
+
+/* Página madre: firma y revisión bajo la respuesta corta */
+.pwd-reviewed {
+  /* El párrafo anterior (.hero-lead) deja 36 px: aquí se queda en 22 y se separa de los botones */
+  margin: -14px 0 32px;
+  max-width: 35.3281em;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted-on-dark);
+}
+
+.pwd-reviewed a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pwd-reviewed a:hover {
+  color: var(--rryp-cream);
+}
+
+/* Diez conflictos */
+.pwd-cases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-on-cream);
+}
+
+.pwd-case {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: clamp(24px, 2.6vw, 36px) clamp(16px, 2.4vw, 32px) clamp(24px, 2.6vw, 36px) 0;
+  border-bottom: 1px solid var(--line-on-cream);
+}
+
+.pwd-case:nth-child(even) {
+  padding-left: clamp(16px, 2.4vw, 32px);
+  padding-right: 0;
+  border-left: 1px solid var(--line-on-cream);
+}
+
+.pwd-case-index {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--rryp-gold);
+  padding-top: 6px;
+}
+
+.pwd-case-quote {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(21px, 1.9vw, 26px);
+  line-height: 1.22;
+  margin: 0 0 12px;
+  color: var(--rryp-black);
+}
+
+.pwd-case-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted-on-cream);
+}
+
+.pwd-case-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pwd-case-links a {
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rryp-burgundy);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-on-cream);
+}
+
+.pwd-case-links a:hover {
+  border-bottom-color: var(--rryp-burgundy);
+}
+
+/* Pasos (cómo trabajamos) */
+.pwd-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.5vw, 32px);
+}
+
+.pwd-steps--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.pwd-step {
+  border-top: 1px solid var(--line-on-dark);
+  padding-top: 20px;
+}
+
+.pwd-step-index {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--rryp-lime);
+  margin-bottom: 10px;
+}
+
+.pwd-step-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 1.2;
+  margin: 0 0 8px;
+  color: var(--rryp-cream);
+}
+
+.pwd-step-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-muted-on-dark);
+}
+
+/* Family offices: asuntos que nos derivan y cierre */
+.pwd-matters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-on-cream);
+}
+
+.pwd-matters li {
+  padding: 20px 24px 20px 0;
+  border-bottom: 1px solid var(--line-on-cream);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.pwd-matters li:nth-child(even) {
+  padding-left: 24px;
+  padding-right: 0;
+  border-left: 1px solid var(--line-on-cream);
+}
+
+.pwd-fees {
+  margin-top: clamp(40px, 5vw, 64px);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--line-on-cream);
+  border-radius: var(--radius-arch, 4px);
+}
+
+.pwd-fees p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.pwd-closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.pwd-closing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Capa de activos complejos dentro de las páginas de servicio */
+.pwd-layer {
+  margin: 40px 0;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--rryp-gold);
+  border-radius: var(--radius-arch, 4px);
+  background-color: rgba(184, 155, 94, 0.06);
+}
+
+.pwd-layer h2 {
+  margin-top: 0;
+}
+
+.pwd-layer-faq {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-on-cream);
+}
+
+.pwd-layer-faq p {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 1160px) {
+  .pwd-steps,
+  .pwd-steps--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pwd-codes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwd-closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .pwd-audience-grid,
+  .pwd-cases,
+  .pwd-matters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwd-case,
+  .pwd-case:nth-child(even) {
+    padding-left: 0;
+    padding-right: 0;
+    border-left: 0;
+  }
+
+  .pwd-matters li,
+  .pwd-matters li:nth-child(even) {
+    padding-left: 0;
+    padding-right: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .pwd-steps,
+  .pwd-steps--five {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwd-case {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwd-case-index {
+    padding-top: 0;
+    margin-bottom: 6px;
+  }
+}

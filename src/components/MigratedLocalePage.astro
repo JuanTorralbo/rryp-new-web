@@ -12,6 +12,7 @@ import { FIRM } from "../data/firm";
 import { getEditorialMetadata, ORGANIZATION_ID } from "../data/editorial";
 import { migratedLanguageLinks, migratedRoute, type MigratedPage } from "../data/localized-routes";
 import { MIGRATED_PAGES } from "../data/migrated-pages";
+import { isHiddenCasePath } from "../data/pwd";
 import { LOCALES, LOCALE_LABELS, localizedPath } from "../i18n/config";
 
 interface Props { page: MigratedPage }
@@ -21,6 +22,8 @@ const { lang, es } = page;
 const rtl = lang === "ar";
 const ownHome = `/${lang}/`;
 const canonical = `${FIRM.siteUrl}${page.path}`;
+// Traducciones de casos que el estudio de cliente ideal deja fuera de buscadores (exoneración de deudas).
+const hiddenCase = isHiddenCasePath(es);
 const article = page.kind === "post" ? getEditorialMetadata(page.wp.slice(1, -1)) : undefined;
 const localizedDate = article ? new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.published)) : undefined;
 const archive = page.wp === "/rryp-legal-intelligence/" || page.wp === "/blog-de-rryp-global/";
@@ -138,7 +141,7 @@ const schema = {
     <script is:inline set:html={CONSENT_PENDING_SNIPPET} />
     <title>{page.title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={hiddenCase ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <meta name="theme-color" content="#0E1211" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/assets/logos/favicon.png" />

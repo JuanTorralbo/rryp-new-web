@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { FIRM } from "../../data/firm";
 import { getSpecialtiesByPillar } from "../../data/wp";
+import { getPwd } from "../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
 export function getStaticPaths() {
@@ -11,6 +12,8 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Locale };
 const t = getDictionary(lang);
 const specialties = getSpecialtiesByPillar("penal", lang);
+// Capa del estudio de cliente ideal: el penal como continuación del conflicto patrimonial.
+const layer = getPwd(lang).layers.economicCrime;
 
 const serviceSchema = {
   "@type": "Service",
@@ -28,6 +31,7 @@ const serviceSchema = {
   title={t.metaPenalTitle}
   description={t.metaPenalDesc}
   urgentHeaderCta={true}
+  activeNav="wealth"
   breadcrumbLabel={t.penalEyebrow}
   jsonLdExtra={[serviceSchema]}
 >
@@ -55,8 +59,8 @@ const serviceSchema = {
         </div>
 
         <aside class="subhero-aside hero-anim hero-anim--d4">
-          <p class="subhero-aside-label">{t.penalDecisionLabel}</p>
-          <p>{t.penalDecisionText}</p>
+          <p class="subhero-aside-label">{layer.title}</p>
+          <p>{layer.text}</p>
         </aside>
       </div>
     </div>

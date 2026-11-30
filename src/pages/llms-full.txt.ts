@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { CATEGORY_ARCHIVES } from "../data/archives";
 import { getLocalizedPosts } from "../data/blog";
 import { FIRM } from "../data/firm";
-import { WP_CASES, WP_SPECIALTIES } from "../data/wp";
+import { VISIBLE_CASES, WP_SPECIALTIES } from "../data/wp";
 import { LOCALES, LOCALE_LABELS, localizedPath } from "../i18n";
 
 const link = (title: string, path: string) => `- [${title.replace(/[\[\]]/g, "")}](${new URL(path, FIRM.siteUrl).href})`;
@@ -19,7 +19,7 @@ export const GET: APIRoute = () => {
     ...WP_SPECIALTIES.map(({ title, slug }) => link(title, `/es/especialidades/${slug}/`)),
     "",
     "## Casos representativos",
-    ...WP_CASES.map(({ title, slug }) => link(title, `/es/casos/${slug}/`)),
+    ...VISIBLE_CASES.map(({ title, slug }) => link(title, `/es/casos/${slug}/`)),
     "",
     "## Temas editoriales",
     ...CATEGORY_ARCHIVES.map(([path, title]) => link(title, `/category/${path}/`)),

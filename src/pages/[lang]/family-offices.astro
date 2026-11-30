@@ -1,0 +1,182 @@
+---
+/**
+ * Página para el Representante del estudio de cliente ideal: family offices, abogados extranjeros,
+ * banca privada y trustees que derivan la parte española del asunto de su cliente.
+ */
+import "../../styles/pwd.css";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { FIRM } from "../../data/firm";
+import { FAMILY_OFFICES_SLUG, getPwd } from "../../data/pwd";
+import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const t = getDictionary(lang);
+const p = getPwd(lang);
+const fo = p.fo;
+const pageUrl = `${FIRM.siteUrl}${localizedPath(lang, FAMILY_OFFICES_SLUG)}`;
+const mailto = `${FIRM.emailHref}?subject=${encodeURIComponent(fo.emailSubject)}`;
+
+const serviceSchema = {
+  "@type": "Service",
+  "@id": `${pageUrl}#service`,
+  name: fo.breadcrumb,
+  serviceType: "Private Wealth Disputes",
+  description: fo.metaDesc,
+  url: pageUrl,
+  provider: { "@id": `${FIRM.siteUrl}/#organization` },
+  areaServed: "ES",
+  audience: { "@type": "BusinessAudience", audienceType: fo.eyebrow },
+};
+
+const faqSchema = {
+  "@type": "FAQPage",
+  "@id": `${pageUrl}#faq`,
+  mainEntity: fo.faq.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  slug={FAMILY_OFFICES_SLUG}
+  title={fo.metaTitle}
+  description={fo.metaDesc}
+  ogImage="/assets/photos/editorial-madrid-1600w.webp"
+  activeNav="wealth"
+  breadcrumbs={[
+    { name: t.bcHome, url: localizedPath(lang) },
+    { name: p.hub.breadcrumb, url: localizedPath(lang, "private-wealth") },
+    { name: fo.breadcrumb },
+  ]}
+  jsonLdExtra={[serviceSchema, faqSchema]}
+>
+  <section class="subhero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label={t.ariaBreadcrumb}>
+        <a href={localizedPath(lang)}>{t.bcHome}</a>
+        <span>/</span>
+        <a href={localizedPath(lang, "private-wealth")}>{p.hub.breadcrumb}</a>
+        <span>/</span>
+        <span>{fo.breadcrumb}</span>
+      </nav>
+
+      <div class="subhero-grid">
+        <div>
+          <p class="eyebrow hero-anim">{fo.eyebrow}</p>
+          <h1 class="hero-title hero-anim hero-anim--d1" set:html={fo.title} />
+          <p class="hero-lead hero-anim hero-anim--d2">{fo.lead}</p>
+          <div class="hero-cta-group hero-anim hero-anim--d3">
+            <a href={mailto} class="btn btn--lime">{fo.emailCta}</a>
+            <a href={FIRM.whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark">
+              WhatsApp {FIRM.phone}
+            </a>
+          </div>
+        </div>
+
+        <aside class="subhero-aside hero-anim hero-anim--d4">
+          <p class="subhero-aside-label">{fo.asideLabel}</p>
+          <p>{fo.asideText}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-cream" id="asuntos">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <p class="eyebrow eyebrow--on-cream">{fo.mattersEyebrow}</p>
+          <h2 class="section-title">{fo.mattersTitle}</h2>
+        </div>
+      </div>
+      <ul class="pwd-matters" data-reveal>
+        {fo.matters.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <div class="pwd-fees" data-reveal>
+        <p class="pwd-kicker">{fo.feesTitle}</p>
+        <p>{fo.fees}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-dark" id="como-trabajamos">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <p class="eyebrow">{fo.howEyebrow}</p>
+          <h2 class="section-title">{fo.howTitle}</h2>
+        </div>
+      </div>
+      <ol class="pwd-steps pwd-steps--five" data-reveal>
+        {fo.how.map((step, idx) => (
+          <li class="pwd-step">
+            <span class="pwd-step-index">{String(idx + 1).padStart(2, "0")}</span>
+            <h3 class="pwd-step-title">{step.title}</h3>
+            <p class="pwd-step-text">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-cream" id="por-que">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <p class="eyebrow eyebrow--on-cream">{fo.whyEyebrow}</p>
+          <h2 class="section-title">{fo.whyTitle}</h2>
+        </div>
+      </div>
+      <div class="scope-grid" data-reveal>
+        {fo.why.map((item) => (
+          <article class="scope-item">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-cream section-cream--bordered" id="preguntas-frecuentes">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <p class="eyebrow eyebrow--on-cream">{fo.faqEyebrow}</p>
+          <h2 class="section-title">{fo.faqTitle}</h2>
+        </div>
+      </div>
+      <div class="faq-list" data-reveal>
+        {fo.faq.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <div class="faq-answer">
+              <p>{item.a}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-burgundy" id="resumen">
+    <div class="container pwd-closing">
+      <div data-reveal>
+        <h2 class="section-title">{fo.closingTitle}</h2>
+        <p class="section-intro" style="margin-top: 18px;">{fo.closingText}</p>
+      </div>
+      <div class="pwd-closing-actions" data-reveal>
+        <a href={mailto} class="btn btn--lime">{fo.emailCta}: {FIRM.email}</a>
+        <a href={localizedPath(lang, "contacto")} class="btn btn--outline-dark">{fo.contactCta}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

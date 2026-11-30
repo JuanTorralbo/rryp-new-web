@@ -2,13 +2,13 @@
 import { FIRM } from "../data/firm";
 const english = Astro.props.lang !== "es";
 const copy = english ? {
-  titles: ["Book a free 30-minute call with Gonzalo", "Request a legal consultation (€350)", "Request an urgent consultation (€500)"],
+  titles: ["Book a 30-minute introductory call with Gonzalo", "Request a legal consultation (€350)", "Request an urgent consultation (€500)"],
   name: "Name", email: "Email", language: "Preferred language", slot: "Available times (your local time)",
   close: "Close", submit: "Submit", confirm: "Your call is booked.", request: "Your request was registered. The appointment and payment are pending.",
   unavailable: "No times are available. Contact RRYP Global to arrange a call.",
   error: "We could not complete your request. Please try again or contact RRYP Global.",
 } : {
-  titles: ["Reservar llamada gratuita de 30 minutos con Gonzalo", "Solicitar consulta jurídica (350 €)", "Solicitar consulta urgente (500 €)"],
+  titles: ["Reservar llamada de encaje de 30 minutos con Gonzalo", "Solicitar consulta jurídica (350 €)", "Solicitar consulta urgente (500 €)"],
   name: "Nombre", email: "Correo electrónico", language: "Idioma preferido", slot: "Horas disponibles (tu hora local)",
   close: "Cerrar", submit: "Enviar", confirm: "Tu llamada está reservada.", request: "Hemos registrado tu solicitud. La cita y el pago están pendientes.",
   unavailable: "No hay horas disponibles. Contacta con RRYP Global para concertar una llamada.",

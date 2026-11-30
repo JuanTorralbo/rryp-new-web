@@ -586,6 +586,27 @@ main {
   height: 16px;
 }
 
+/* Escritorio estrecho (1161-1480 px): cabecera compacta para que el menú y el botón quepan en todos los idiomas */
+@media (min-width: 1161px) and (max-width: 1480px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .main-nav {
+    gap: 10px;
+  }
+
+  .main-nav > a,
+  .nav-trigger {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+}
+
 @media (min-width: 1161px) {
   .nav-item:hover > .nav-dropdown,
   .nav-item:focus-within > .nav-dropdown,

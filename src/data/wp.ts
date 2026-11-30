@@ -4,6 +4,7 @@ import legalDeRaw from "./wp/legal-pages-i18n/de.json";
 import legalPtRaw from "./wp/legal-pages-i18n/pt.json";
 import legalRuRaw from "./wp/legal-pages-i18n/ru.json";
 import legalZhRaw from "./wp/legal-pages-i18n/zh.json";
+import { HIDDEN_CASE_SLUGS, HIDDEN_SPECIALTY_SLUGS } from "./pwd";
 import casesRaw from "./wp/cases.json";
 import casesEnRaw from "./wp/cases-i18n/en.json";
 import casesDeRaw from "./wp/cases-i18n/de.json";
@@ -118,6 +119,11 @@ export const WP_CASES = (casesRaw as WpCaseStudy[]).map((c) => ({
   ...c,
   html: normalizeHeadingLevels(c.html),
 }));
+/**
+ * Casos que se muestran en listados, relacionados, buscador y llms (sin los de exoneración de deudas).
+ * WP_CASES sigue completo para que las URLs antiguas no den 404.
+ */
+export const VISIBLE_CASES = WP_CASES.filter((c) => !HIDDEN_CASE_SLUGS.has(c.slug));
 export const WP_SPECIALTIES = (specialtiesRaw as WpSpecialty[]).map((s) => ({
   ...s,
   html: normalizeHeadingLevels(s.html),
@@ -244,7 +250,7 @@ export function getLocalizedCase(
 }
 
 export function getLocalizedCases(lang: Locale): WpCaseStudy[] {
-  return WP_CASES.map((c) => getLocalizedCase(c, lang));
+  return VISIBLE_CASES.map((c) => getLocalizedCase(c, lang));
 }
 
 export function getCaseBySlug(slug: string, lang: Locale = "es"): WpCaseStudy | undefined {
@@ -292,7 +298,9 @@ export function getSpecialtyBySlug(slug: string, lang: Locale = "es"): WpSpecial
 }
 
 export function getSpecialtiesByPillar(pillar: WpSpecialty["pillar"], lang: Locale = "es"): WpSpecialty[] {
-  return WP_SPECIALTIES.filter((s) => s.pillar === pillar).map((s) => getLocalizedSpecialty(s, lang));
+  return WP_SPECIALTIES.filter((s) => s.pillar === pillar && !HIDDEN_SPECIALTY_SLUGS.has(s.slug)).map((s) =>
+    getLocalizedSpecialty(s, lang),
+  );
 }
 
 export interface ArticleBodyTranslation {
@@ -371,8 +379,8 @@ export function getArticlesByAuthor(author: string, limit = 12): WpArticle[] {
 
 export function getRelatedCases(currentSlug: string, pillar: string, limit = 3, lang: Locale = "es"): WpCaseStudy[] {
   const mappedPillar = pillar === "malaga" ? "private-clients" : pillar;
-  const same = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar === mappedPillar);
-  const others = WP_CASES.filter((c) => c.slug !== currentSlug && c.pillar !== mappedPillar);
+  const same = VISIBLE_CASES.filter((c) => c.slug !== currentSlug && c.pillar === mappedPillar);
+  const others = VISIBLE_CASES.filter((c) => c.slug !== currentSlug && c.pillar !== mappedPillar);
   return [...same, ...others].slice(0, limit).map((c) => getLocalizedCase(c, lang));
 }
 
@@ -398,9 +406,9 @@ function normTokens(text: string): string[] {
 
 export function getBestMatchingCase(article: WpArticle, lang: Locale = "es"): WpCaseStudy {
   const tokens = new Set(normTokens(`${article.title} ${article.category} ${article.excerpt}`));
-  let best = WP_CASES[0];
+  let best = VISIBLE_CASES[0];
   let bestScore = -1;
-  for (const c of WP_CASES) {
+  for (const c of VISIBLE_CASES) {
     let score = c.pillar === article.pillar ? 2 : 0;
     const hay = `${c.title} ${c.lead}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     for (const tok of tokens) {

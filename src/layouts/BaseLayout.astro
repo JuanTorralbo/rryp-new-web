@@ -5,6 +5,7 @@ import { FIRM } from "../data/firm";
 import { migratedLanguageLinks } from "../data/localized-routes";
 import { MAR_GAMEZ_ID, ORGANIZATION_ID } from "../data/editorial";
 import { getPrimaryNav, type NavActiveKey } from "../data/nav-menu";
+import { FAMILY_OFFICES_SLUG, getPwd } from "../data/pwd";
 import CookieConsent from "../components/CookieConsent.astro";
 import { CONSENT_PENDING_SNIPPET } from "../data/consent-snippet";
 import ContactIntake from "../components/ContactIntake.astro";
@@ -117,6 +118,8 @@ const graphNodes: Record<string, unknown>[] = [
     logo: `${FIRM.siteUrl}/assets/logos/rryp-logo-gold.webp`,
     telephone: FIRM.phone,
     email: FIRM.email,
+    description: getPwd(lang).firmDescription,
+    knowsAbout: getPwd(lang).knowsAbout,
     sameAs: FIRM.socials.map((profile) => profile.url),
     founder: [{ "@id": MAR_GAMEZ_ID, "@type": "Person", name: "Mar Gámez Ramírez" }, { "@type": "Person", name: "Mar Ramírez" }],
     location: FIRM.offices.map((office) => ({
@@ -556,7 +559,7 @@ const primaryNav = getPrimaryNav(lang);
               <li><a href={localizedPath(lang, "medios")}>{t.footerLinkMedios}</a></li>
               <li><a href={localizedPath(lang, "primera-reunion-juridica")}>{t.footerLinkMeet}</a></li>
               <li><a href={localizedPath(lang, "legal-intelligence")}>Legal Intelligence AI ↗</a></li>
-              <li><a href={localizedPath(lang, "diccionario-juridico")}>{t.footerLinkDict}</a></li>
+              <li><a href={localizedPath(lang, FAMILY_OFFICES_SLUG)}>{getPwd(lang).fo.navLabel} →</a></li>
               <li><a href={localizedPath(lang, "penal-economico-extradicion")}>{t.footerLinkPenal}</a></li>
               <li>
                 <a href={localizedPath(lang, "contacto")}>

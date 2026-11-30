@@ -1,10 +1,12 @@
 ---
 import "../../../styles/editorial-doc.css";
+import "../../../styles/pwd.css";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import EntryRoutes from "../../../components/EntryRoutes.astro";
 import DocShareBar from "../../../components/DocShareBar.astro";
 import { FIRM } from "../../../data/firm";
 import { WP_SPECIALTIES, getLocalizedSpecialty, getRelatedArticles, getRelatedCases, type WpSpecialty } from "../../../data/wp";
+import { getSpecialtyLayer } from "../../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
 export function getStaticPaths() {
@@ -20,6 +22,30 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Locale; slug: string };
 const { item: rawItem } = Astro.props as { item: WpSpecialty };
 const item = getLocalizedSpecialty(rawItem, lang);
+
+/*
+ * Capa de activos complejos (estudio de cliente ideal Private Wealth Disputes).
+ * Si la página se muestra en español porque falta su traducción, la capa también va en español.
+ */
+const layerLang: Locale = lang !== "es" && !item.isTranslated ? "es" : lang;
+const layer = getSpecialtyLayer(item.slug, layerLang);
+const LAYER_ID = "patrimonio-complejo";
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const layerHtml = layer
+  ? `<section class="pwd-layer" aria-labelledby="${LAYER_ID}"><h2 id="${LAYER_ID}">${escapeHtml(layer.title)}</h2><p>${escapeHtml(layer.text)}</p>` +
+    (layer.faq
+      ? `<div class="pwd-layer-faq"><p><strong>${escapeHtml(layer.faq.q)}</strong></p><p>${escapeHtml(layer.faq.a)}</p></div>`
+      : "") +
+    `</section>`
+  : "";
+// Va justo antes del segundo apartado: después de la primera sección del texto, como pedía el plan.
+const h2Positions = [...item.html.matchAll(/<h2[\s>]/g)].map((m) => m.index ?? 0);
+const insertAt = h2Positions.length > 1 ? h2Positions[1] : item.html.length;
+const bodyHtml = layer ? item.html.slice(0, insertAt) + layerHtml + item.html.slice(insertAt) : item.html;
+const toc = layer
+  ? [...item.toc.slice(0, 1), { id: LAYER_ID, text: layer.title }, ...item.toc.slice(1)]
+  : item.toc;
 const t = getDictionary(lang);
 
 const parentSlug =
@@ -112,15 +138,15 @@ const serviceSchema = {
       <div class="doc-layout">
         <div>
           {lang !== "es" && !item.isTranslated && <p class="doc-lang-note">{t.docSpanishFullNote}</p>}
-          <article class="doc-prose" set:html={item.html} />
+          <article class="doc-prose" set:html={bodyHtml} />
         </div>
 
         <aside class="doc-sidebar">
-          {item.toc.length > 0 && (
+          {toc.length > 0 && (
             <nav class="doc-toc-card" aria-label={t.docTocTitle}>
               <p class="doc-toc-heading">{t.docTocTitle}</p>
               <ul class="doc-toc-list">
-                {item.toc.map((sec) => (
+                {toc.map((sec) => (
                   <li>
                     <a href={`#${sec.id}`}>{sec.text}</a>
                   </li>

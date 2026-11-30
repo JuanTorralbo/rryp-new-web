@@ -1,4 +1,5 @@
 import { localizedPath, type Locale } from "../i18n";
+import { FAMILY_OFFICES_SLUG, getPwd } from "./pwd";
 
 export type NavActiveKey = "home" | "clients" | "wealth" | "disputes" | "cases" | "firm" | "intel" | "contact";
 
@@ -20,7 +21,6 @@ export interface NavGroup {
 interface NavCopy {
   patrimonio: string;
   patrimonioAll: string;
-  insolvencia: string;
   liquidacion: string;
   sucesiones: string;
   penal: string;
@@ -41,7 +41,6 @@ interface NavCopy {
   prensa: string;
   intel: string;
   intelAll: string;
-  diccionario: string;
   firma: string;
   firmaAll: string;
   mar: string;
@@ -53,15 +52,14 @@ interface NavCopy {
 
 const NAV_COPY: Record<Locale, NavCopy> = {
   es: {
-    patrimonio: "Patrimonio",
-    patrimonioAll: "Ver Patrimonio Internacional",
-    insolvencia: "Insolvencia y crisis patrimonial",
+    patrimonio: "Grandes patrimonios",
+    patrimonioAll: "Ver Private Wealth Disputes",
     liquidacion: "Liquidación de bienes conyugales",
     sucesiones: "Sucesiones internacionales",
     penal: "Delitos económicos internacionales",
     extradicion: "Extradición internacional y OEDE",
-    empresa: "Empresa y litigios",
-    empresaAll: "Ver Empresa y Litigios",
+    empresa: "Empresa y socios",
+    empresaAll: "Ver Empresa y socios",
     litigios: "Litigios internacionales",
     competencia: "Competencia desleal internacional",
     contratos: "Contratos internacionales",
@@ -76,7 +74,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "Prensa y medios",
     intel: "Legal Intelligence",
     intelAll: "Biblioteca jurídica e IA Legal",
-    diccionario: "Diccionario jurídico (A–Z)",
     firma: "La firma",
     firmaAll: "Equipo y firma",
     mar: "Mar Gámez Ramírez (Dirección)",
@@ -87,8 +84,7 @@ const NAV_COPY: Record<Locale, NavCopy> = {
   },
   en: {
     patrimonio: "Private Wealth",
-    patrimonioAll: "View Private Wealth",
-    insolvencia: "Cross-border insolvency",
+    patrimonioAll: "View Private Wealth Disputes",
     liquidacion: "Marital asset division",
     sucesiones: "International inheritance",
     penal: "Economic crime defense",
@@ -109,7 +105,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "Press and media",
     intel: "Legal Intelligence",
     intelAll: "Legal library & AI Assistant",
-    diccionario: "Legal dictionary (A–Z)",
     firma: "The Firm",
     firmaAll: "Team and practice",
     mar: "Mar Gámez Ramírez (Managing Partner)",
@@ -120,8 +115,7 @@ const NAV_COPY: Record<Locale, NavCopy> = {
   },
   de: {
     patrimonio: "Private Wealth",
-    patrimonioAll: "Internationales Vermögensrecht",
-    insolvencia: "Grenzüberschreitende Insolvenz",
+    patrimonioAll: "Private Wealth Disputes ansehen",
     liquidacion: "Eheliche Vermögensauseinandersetzung",
     sucesiones: "Internationales Erbrecht",
     penal: "Wirtschaftsstrafrecht",
@@ -142,7 +136,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "Presse und Medien",
     intel: "Legal Intelligence",
     intelAll: "Rechtsbibliothek und Legal KI",
-    diccionario: "Rechtswörterbuch (A–Z)",
     firma: "Kanzlei",
     firmaAll: "Team und Kanzlei",
     mar: "Mar Gámez Ramírez (Leitung)",
@@ -152,15 +145,14 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     contacto: "Kontakt",
   },
   pt: {
-    patrimonio: "Património",
-    patrimonioAll: "Ver Património Internacional",
-    insolvencia: "Insolvência e crise patrimonial",
+    patrimonio: "Grandes patrimónios",
+    patrimonioAll: "Ver Private Wealth Disputes",
     liquidacion: "Partilha internacional de bens",
     sucesiones: "Sucessões internacionais",
     penal: "Crimes económicos internacionais",
     extradicion: "Extradição internacional e MDE",
-    empresa: "Empresa e litígios",
-    empresaAll: "Ver Empresa e Litígios",
+    empresa: "Empresa e sócios",
+    empresaAll: "Ver Empresa e sócios",
     litigios: "Litígios internacionais",
     competencia: "Concorrência desleal internacional",
     contratos: "Contratos internacionais",
@@ -175,7 +167,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "Imprensa e media",
     intel: "Legal Intelligence",
     intelAll: "Biblioteca jurídica e IA Legal",
-    diccionario: "Dicionário jurídico (A–Z)",
     firma: "A firma",
     firmaAll: "Equipa e firma",
     mar: "Mar Gámez Ramírez (Direção)",
@@ -185,9 +176,8 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     contacto: "Contacto",
   },
   ru: {
-    patrimonio: "Частный капитал",
-    patrimonioAll: "Международные активы",
-    insolvencia: "Трансграничная несостоятельность",
+    patrimonio: "Крупные состояния",
+    patrimonioAll: "Private Wealth Disputes: обзор",
     liquidacion: "Раздел имущества супругов",
     sucesiones: "Международное наследство",
     penal: "Экономические преступления",
@@ -208,7 +198,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "Пресса и СМИ",
     intel: "Legal Intelligence",
     intelAll: "Правовая библиотека и Legal AI",
-    diccionario: "Юридический словарь (A–Z)",
     firma: "О фирме",
     firmaAll: "Команда и практика",
     mar: "Мар Гамес Рамирес (Руководство)",
@@ -218,9 +207,8 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     contacto: "Контакты",
   },
   zh: {
-    patrimonio: "私人财富",
-    patrimonioAll: "国际资产与财富总览",
-    insolvencia: "跨境破产与债务危机",
+    patrimonio: "高净值财富争议",
+    patrimonioAll: "查看高净值财富争议",
     liquidacion: "跨国夫妻财产分割",
     sucesiones: "国际遗产继承",
     penal: "国际经济刑事辩护",
@@ -241,7 +229,6 @@ const NAV_COPY: Record<Locale, NavCopy> = {
     prensa: "媒体与报道",
     intel: "Legal Intelligence",
     intelAll: "法律智库与 AI 法律助手",
-    diccionario: "国际法律词典 (A–Z)",
     firma: "律所",
     firmaAll: "团队与律所介绍",
     mar: "Mar Gámez Ramírez（管理合伙人）",
@@ -256,6 +243,20 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
   const c = NAV_COPY[lang];
   return [
     {
+      id: "nav-menu-patrimonio",
+      activeKey: "wealth",
+      label: c.patrimonio,
+      href: localizedPath(lang, "private-wealth"),
+      items: [
+        { label: c.patrimonioAll, href: localizedPath(lang, "private-wealth"), overview: true },
+        { label: c.liquidacion, href: localizedPath(lang, "especialidades/liquidacion-bienes-conyugales") },
+        { label: c.sucesiones, href: localizedPath(lang, "especialidades/sucesiones-internacionales") },
+        { label: c.penal, href: localizedPath(lang, "penal-economico-extradicion") },
+        { label: c.extradicion, href: localizedPath(lang, "especialidades/extradicion-internacional") },
+        { label: getPwd(lang).fo.navLabel, href: localizedPath(lang, FAMILY_OFFICES_SLUG) },
+      ],
+    },
+    {
       id: "nav-menu-clientes",
       activeKey: "clients",
       label: c.clientes,
@@ -265,20 +266,6 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
         { label: c.divorcio, href: localizedPath(lang, "especialidades/divorcio-internacional") },
         { label: c.custodia, href: localizedPath(lang, "especialidades/custodia-internacional") },
         { label: c.sustraccion, href: localizedPath(lang, "especialidades/sustraccion-menores") },
-      ],
-    },
-    {
-      id: "nav-menu-patrimonio",
-      activeKey: "wealth",
-      label: c.patrimonio,
-      href: localizedPath(lang, "private-wealth"),
-      items: [
-        { label: c.patrimonioAll, href: localizedPath(lang, "private-wealth"), overview: true },
-        { label: c.insolvencia, href: localizedPath(lang, "especialidades/insolvencia-internacional") },
-        { label: c.liquidacion, href: localizedPath(lang, "especialidades/liquidacion-bienes-conyugales") },
-        { label: c.sucesiones, href: localizedPath(lang, "especialidades/sucesiones-internacionales") },
-        { label: c.penal, href: localizedPath(lang, "penal-economico-extradicion") },
-        { label: c.extradicion, href: localizedPath(lang, "especialidades/extradicion-internacional") },
       ],
     },
     {
@@ -311,7 +298,6 @@ export function getPrimaryNav(lang: Locale): NavGroup[] {
       href: localizedPath(lang, "legal-intelligence"),
       items: [
         { label: c.intelAll, href: localizedPath(lang, "legal-intelligence"), overview: true },
-        { label: c.diccionario, href: localizedPath(lang, "diccionario-juridico") },
         ...(lang === "es" ? [
           { label: "Biblioteca normativa", href: "/biblioteca-normativa-internacional/" },
           { label: "Instituciones jurídicas", href: "/instituciones-juridicas-internacionales/" },

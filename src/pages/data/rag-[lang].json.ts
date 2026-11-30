@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
 import { getLocalizedPosts } from "../../data/blog";
-import { getLocalizedCase, getLocalizedSpecialty, WP_CASES, WP_SPECIALTIES } from "../../data/wp";
+import { getLocalizedCase, getLocalizedSpecialty, VISIBLE_CASES, WP_SPECIALTIES } from "../../data/wp";
 import { localizedPath } from "../../i18n/config";
 import { ASSISTANT_LOCALES, type AssistantLocale } from "../../i18n/assistant-locales";
 import type { MigratedPage } from "../../data/localized-routes";
 import { MIGRATED_PAGES } from "../../data/migrated-pages";
+import { isHiddenCasePath } from "../../data/pwd";
 import type { EditorialSource } from "../../lib/document-search";
 
 export function getStaticPaths() {
@@ -21,7 +22,7 @@ function migratedSources(pages: MigratedPage[]): EditorialSource[] {
         : page.es.startsWith("/es/especialidades/")
           ? "specialty"
           : undefined;
-    if (!kind || page.es === "/es/casos/") continue;
+    if (!kind || page.es === "/es/casos/" || isHiddenCasePath(page.es)) continue;
     sources.push({ kind, lang: page.lang, title: page.heading, excerpt: page.description, url: page.path });
   }
   return sources;
@@ -35,7 +36,7 @@ export const GET: APIRoute<{ lang: AssistantLocale }> = ({ props: { lang } }) =>
   const articles: EditorialSource[] = getLocalizedPosts(lang).map(({ title, excerpt, category, url }) => ({
     kind: "article", lang, title, excerpt, category, url,
   }));
-  const cases: EditorialSource[] = WP_CASES
+  const cases: EditorialSource[] = VISIBLE_CASES
     .map((item) => getLocalizedCase(item, lang))
     .filter(({ isTranslated }) => isTranslated)
     .map(({ title, lead, pillarLabel, slug }) => ({

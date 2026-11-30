@@ -43,10 +43,11 @@ export default function sitemap() {
     hooks: {
       "astro:build:done": async ({ dir, logger }) => {
         const directory = fileURLToPath(dir);
-        const pages = walkHtml(directory).sort()
-          .map((file) => ({ file, ...pageMetadata(fs.readFileSync(file, "utf8")) }))
-          .filter(({ canonical, noindex }) => canonical && !noindex);
-        extendLocalizedAlternates(pages, await sanityRoutes());
+        const allPages = walkHtml(directory).sort()
+          .map((file) => ({ file, ...pageMetadata(fs.readFileSync(file, "utf8")) }));
+        const pages = allPages.filter(({ canonical, noindex }) => canonical && !noindex);
+        const noindexed = new Set(allPages.filter(({ canonical, noindex }) => canonical && noindex).map(({ canonical }) => canonical));
+        extendLocalizedAlternates(pages, await sanityRoutes(), noindexed);
         const entries = pages.map(({ canonical, alternates, updated }) => [
           "  <url>",
           `    <loc>${escapeXml(canonical)}</loc>`,
