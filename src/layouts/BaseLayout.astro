@@ -51,8 +51,8 @@ export interface Props {
 const {
   lang,
   slug = "",
-  title,
-  description,
+  title: rawTitle,
+  description: rawDescription,
   ogImage = "/assets/og-rryp-global.png",
   preloadImage,
   preloadBase,
@@ -73,6 +73,24 @@ const {
   preloadBrandRegular = true,
   canonicalPath,
 } = Astro.props;
+
+// SEO: títulos de más de 65 caracteres pierden la coletilla " | Marca" (Google los corta).
+const title = (() => {
+  const t = String(rawTitle || "").trim();
+  if (t.length <= 65) return t;
+  const cut = t.lastIndexOf(" | ");
+  return cut > 20 ? t.slice(0, cut).trim() : t;
+})();
+// SEO: metas de 70-160 caracteres, cortadas en palabra y sin "..." heredado de WordPress.
+const description = (() => {
+  let d = String(rawDescription || "").replace(/\s+/g, " ").replace(/\s*(\.\.\.|…|\[…\]|\[\.\.\.\])\s*$/, "").trim();
+  if (!d) d = String(rawTitle || "").trim();
+  if (d.length <= 160) return d;
+  const sentence = d.slice(0, 160).match(/^.{70,}[.!?。](?=\s|$)/);
+  if (sentence) return sentence[0];
+  const cut = d.slice(0, 157).replace(/[\s,;:–—-]+\S*$/, "");
+  return `${cut}…`;
+})();
 
 const preloadAvifSrcset =
   preloadBase && preloadWidths
