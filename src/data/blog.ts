@@ -1,7 +1,7 @@
 import rawPosts from "./blog-posts.json";
 import rawTranslations from "./blog-translations.json";
 import { WP_ARTICLES, extractSlugFromUrl, hasLocalizedArticle } from "./wp";
-import { getDictionary } from "../i18n";
+import { getDictionary, localizedPath } from "../i18n";
 import { SANITY } from "./sanity";
 import type { Locale } from "../i18n/config";
 
@@ -76,7 +76,7 @@ function buildPosts(): { posts: RawPost[]; translations: Record<string, Record<s
   for (const [lang, entries] of Object.entries(translations)) localized[lang] = { ...entries };
   for (const tr of SANITY.translations) {
     const id = ids.get(tr.baseSlug);
-    if (id === undefined || tr.lang === "fr" || tr.lang === "ar") continue;
+    if (id === undefined) continue;
     localized[tr.lang] = { ...localized[tr.lang], [String(id)]: { t: tr.title, e: tr.excerpt, ...(tr.category ? { c: tr.category } : {}) } };
   }
   return { posts: merged, translations: localized };
@@ -86,7 +86,7 @@ const { posts: ALL_POSTS, translations: TRANSLATIONS } = buildPosts();
 
 function toLocalPost(post: RawPost, locale: Locale, overrides?: Partial<Pick<BlogPost, "title" | "excerpt" | "category">>): BlogPost {
   const slug = extractSlugFromUrl(post.url);
-  const localUrl = `/${locale}/legal-intelligence/${slug}/`;
+  const localUrl = localizedPath(locale, `legal-intelligence/${slug}`);
   return {
     ...post,
     slug,
@@ -153,6 +153,16 @@ const PILLAR_LABELS: Record<Locale, Record<"private-clients" | "private-wealth" 
     "private-clients": "私人客户",
     "private-wealth": "私人财富",
     "business-disputes": "企业与争议",
+  },
+  fr: {
+    "private-clients": "Clients privés",
+    "private-wealth": "Patrimoine",
+    "business-disputes": "Entreprise et litiges",
+  },
+  ar: {
+    "private-clients": "العملاء الأفراد",
+    "private-wealth": "الثروات",
+    "business-disputes": "الشركات والنزاعات",
   },
 };
 

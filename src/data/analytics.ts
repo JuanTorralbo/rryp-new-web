@@ -22,7 +22,8 @@ export type LeadEvent =
   | "click_phone"
   | "click_whatsapp"
   | "click_email"
-  | "click_calendly";
+  | "click_calendly"
+  | "search"; // búsqueda en el buscador global (evento recomendado de GA4, no es evento clave)
 
 export const ANALYTICS = {
   googleTagId: pick(import.meta.env.PUBLIC_GOOGLE_TAG_ID, "GT-55BQQMD"),

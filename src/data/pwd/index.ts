@@ -14,10 +14,12 @@ import de from "./de";
 import pt from "./pt";
 import ru from "./ru";
 import zh from "./zh";
+import fr from "./fr";
+import ar from "./ar";
 
 export type { PwdCopy, QA, TextCard, LinkRef, PwdCase, AreaCard } from "./types";
 
-const COPY: Record<Locale, PwdCopy> = { es, en, de, pt, ru, zh };
+const COPY: Record<Locale, PwdCopy> = { es, en, de, pt, ru, zh, fr, ar };
 
 export function getPwd(lang: Locale): PwdCopy {
   return COPY[lang] ?? COPY.en;

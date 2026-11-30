@@ -23,11 +23,8 @@ function applyGroup(index, alternates) {
   }
 }
 
-/**
- * extraPaths: rutas fr y ar añadidas en el build (traducciones de Sanity), con el mismo formato que paths.json.
- * noindexed: canónicas de páginas que existen pero están en noindex a propósito (no llevan hreflang ni sitemap).
- */
-export function extendLocalizedAlternates(pages, extraPaths = {}, noindexed = new Set()) {
+/** extraPaths: rutas fr y ar añadidas en el build (traducciones de Sanity), con el mismo formato que paths.json. */
+export function extendLocalizedAlternates(pages, extraPaths = {}) {
   const index = new Map(pages.map((page) => [page.canonical, page]));
   const migratedPaths = readSnapshot("paths");
   for (const [locale, routes] of Object.entries(extraPaths)) {
@@ -36,7 +33,6 @@ export function extendLocalizedAlternates(pages, extraPaths = {}, noindexed = ne
   const spanishPaths = new Set(Object.values(migratedPaths).flatMap(Object.keys));
   for (const path of spanishPaths) {
     const spanish = index.get(origin + path);
-    if (!spanish && noindexed.has(origin + path)) continue;
     if (!spanish) throw new Error(`Spanish migration counterpart missing: ${path}`);
     const alternates = new Map(spanish.alternates);
     alternates.set("es", spanish.canonical);

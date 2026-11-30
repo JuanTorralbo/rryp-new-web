@@ -5,11 +5,17 @@ import { getSpecialtiesByPillar } from "../../data/wp";
 import { getPwd } from "../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../i18n";
 
+import { routeParams, routedPaths } from "../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 const t = getDictionary(lang);
 const specialties = getSpecialtiesByPillar("penal", lang);
 // Estudio de cliente ideal: el penal como continuación del conflicto patrimonial.

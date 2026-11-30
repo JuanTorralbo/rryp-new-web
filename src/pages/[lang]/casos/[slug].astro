@@ -8,7 +8,13 @@ import { WP_CASES, getLocalizedCase, getRelatedCases, type WpCaseStudy } from ".
 import { HIDDEN_CASE_SLUGS } from "../../../data/pwd";
 import { getDictionary, LOCALES, localizedPath, type Locale } from "../../../i18n";
 
+import { routeParams, routedPaths } from "../../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   const paths: { params: { lang: Locale; slug: string }; props: { item: WpCaseStudy } }[] = [];
   for (const lang of LOCALES) {
     for (const item of WP_CASES) {
@@ -18,7 +24,7 @@ export function getStaticPaths() {
   return paths;
 }
 
-const { lang } = Astro.params as { lang: Locale; slug: string };
+const { lang } = routeParams(Astro) as { lang: Locale; slug: string };
 const { item: rawItem } = Astro.props as { item: WpCaseStudy };
 const item = getLocalizedCase(rawItem, lang);
 const t = getDictionary(lang);

@@ -2,11 +2,17 @@
 import HomePage from "../../components/HomePage.astro";
 import { LOCALES, type Locale } from "../../i18n";
 
+import { routeParams, routedPaths } from "../../i18n/route";
+
 export function getStaticPaths() {
+  return routedPaths(allPaths());
+}
+
+export function allPaths() {
   return LOCALES.filter((lang) => lang !== "es").map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const { lang } = routeParams(Astro) as { lang: Locale };
 ---
 
 <HomePage lang={lang} />
