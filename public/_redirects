@@ -4,8 +4,7 @@
 # ==============================================================================
 
 # 1. Paginas institucionales, pilares, sedes y conversion
-/es/ / 301
-/es / 301
+# /es/ sirve la portada en español (200). No redirigir /es/ ni /es a /.
 /sitemap_index.xml /sitemap.xml 301
 /feed/ /rss.xml 301
 /derecho-familia-internacional-espana/       /es/private-clients/             301

@@ -944,25 +944,24 @@ main {
 
 .hero-strip-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .hero-strip-item {
-  padding-block: 22px;
-  padding-inline: 0 24px;
-  border-inline-end: 1px solid var(--line-on-dark-subtle);
+  padding: 22px 24px 22px 0;
+  border-right: 1px solid var(--line-on-dark-subtle);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .hero-strip-item:not(:first-child) {
-  padding-inline-start: 24px;
+  padding-left: 24px;
 }
 
 .hero-strip-item:last-child {
-  border-inline-end: 0;
-  padding-inline-end: 0;
+  border-right: 0;
+  padding-right: 0;
 }
 
 .hero-strip-label {
@@ -2646,13 +2645,12 @@ main {
   .hero-strip-item,
   .authority-item {
     border-right: 0;
-    border-inline-end: 0;
     border-bottom: 1px solid var(--line-on-dark-subtle);
     padding: 18px 0;
   }
 
   .hero-strip-item:not(:first-child) {
-    padding-inline-start: 0;
+    padding-left: 0;
   }
 
   .hero-strip-item:last-child,

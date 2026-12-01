@@ -26,8 +26,6 @@
   "stripLangsValue": "西班牙语和英语",
   "stripContactLabel": "电话与 WhatsApp",
   "stripContactValue": "+34 957 858 952",
-  "stripIbaLabel": "国际网络",
-  "stripIbaValue": "Mar Gámez，国际律师协会（IBA）会员",
   "pillarsEyebrow": "专注领域",
   "pillarsTitle": "以国际精品律所标准聚焦三大核心业务。",
   "pillarsIntro": "我们将全部实践集中于最需要国际私法功底、高度保密与合伙人直接介入的跨境事务。",
@@ -781,7 +779,5 @@
   "ytHistoryEyebrow": "律所历程",
   "ytHistoryTitle": "RRYP Global 的故事：我们如何打造一家国际律师事务所。",
   "ytHistoryDesc": "从科尔多瓦白手起家，成长为在马德里、马拉加与科尔多瓦设有办公室的国际精品律所。",
-  "ytHistoryLink": "在 YouTube 观看 →",
-  "ibaMember": "国际律师协会（International Bar Association，IBA）会员",
-  "ibaNote": "以个人身份加入总部位于伦敦、全球领先的国际法律专业人士组织。"
+  "ytHistoryLink": "在 YouTube 观看 →"
 }
