@@ -87,12 +87,12 @@ const serviceSchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{item.title}</h1>
+        <p class="doc-lead">{item.lead}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{item.pillarLabel}</span>
           <span class="doc-meta-muted">{item.readingMin} {t.docReadingMin}</span>
         </div>
-        <h1 class="doc-title">{item.title}</h1>
-        <p class="doc-lead">{item.lead}</p>
         <div class="doc-hero-actions">
           <a
             href={item.urgent ? FIRM.booking.urgent : FIRM.booking.legal}
@@ -136,7 +136,6 @@ const serviceSchema = {
           )}
 
           <div class="doc-cta-card">
-            <p class="consult-eyebrow">{item.pillarLabel}</p>
             <h2 class="doc-cta-title">{t.docDirectBoxTitle}</h2>
             <p class="doc-cta-text">{t.docDirectBoxText}</p>
             <a
@@ -162,7 +161,6 @@ const serviceSchema = {
 
       {relatedCases.length > 0 && (
         <div class="doc-related">
-          <p class="eyebrow eyebrow--on-cream">{t.bcCases}</p>
           <h2 class="section-title">{t.docRelatedCases}</h2>
           <div class="doc-related-grid">
             {relatedCases.map((rc) => (
@@ -185,7 +183,6 @@ const serviceSchema = {
 
       {relatedArticles.length > 0 && lang === "es" && (
         <div class="doc-related">
-          <p class="eyebrow eyebrow--on-cream">RRYP Legal Intelligence</p>
           <h2 class="section-title">{t.docRelatedArticles}</h2>
           <div class="doc-related-grid">
             {relatedArticles.map((art) => (

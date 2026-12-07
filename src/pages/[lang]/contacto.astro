@@ -91,15 +91,14 @@ const contactSchema = {
       </nav>
 
       <div class="doc-hero-inner">
-        <div class="doc-meta-row">
-          <span class="doc-meta-pill">{c.eyebrow}</span>
-          <span class="doc-meta-muted">{FIRM.phone} / {FIRM.email}</span>
-        </div>
         <h1 class="doc-title">{c.title}</h1>
         <p class="doc-lead">{c.lead}</p>
+        <div class="doc-meta-row">
+          <span class="doc-meta-muted">{FIRM.phone} / {FIRM.email}</span>
+        </div>
         <div class="doc-hero-actions">
-          <a href="#triaje-rryp" class="btn btn--lime btn--compact">{c.triageEyebrow} →</a>
-          <a href="#contacto-pie" class="btn btn--outline-dark btn--compact">{t.formSubmit} →</a>
+          <a href="#triaje-rryp" class="btn btn--lime btn--compact">{c.triageEyebrow}</a>
+          <a href="#contacto-pie" class="btn btn--outline-dark btn--compact">{t.formSubmit}</a>
           <a href={FIRM.whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn--outline-dark btn--compact">
             WhatsApp {FIRM.phone}
           </a>
@@ -113,7 +112,6 @@ const contactSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow">{c.triageEyebrow}</p>
           <h2 class="section-title">{c.triageTitle}</h2>
         </div>
         <p class="section-intro">{c.triageLead}</p>
@@ -156,7 +154,7 @@ const contactSchema = {
         </div>
 
         <div class="triage-result" id="triage-result" aria-live="polite" hidden>
-          <p class="eyebrow" style="margin: 0 0 8px;">{c.recEyebrow}</p>
+          <p class="group-label" style="margin: 0 0 8px;">{c.recEyebrow}</p>
           <p class="triage-res-badge" id="triage-res-badge"></p>
           <h3 class="triage-res-title" id="triage-res-title"></h3>
           <p class="triage-res-desc" id="triage-res-desc"></p>
@@ -190,7 +188,6 @@ const contactSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{c.officesEyebrow}</p>
           <h2 class="section-title">{c.officesTitle}</h2>
         </div>
         <p class="section-intro">{c.officesLead}</p>
@@ -200,7 +197,6 @@ const contactSchema = {
         {FIRM.offices.map((office) => (
           <article class="pillar-card">
             <div>
-              <span class="pillar-index">{office.city}</span>
               <h3 class="pillar-name">{office.city}</h3>
               <p class="pillar-desc">{office.fullAddress}</p>
               {office.hasServiceAreaNote && (
@@ -208,7 +204,7 @@ const contactSchema = {
               )}
             </div>
             <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
-              <a href={localizedPath(lang, office.slug)} class="intel-link">{office.city} →</a>
+              <a href={localizedPath(lang, office.slug)} class="intel-link">{office.city}</a>
               <a href={office.mapsUrl} target="_blank" rel="noopener noreferrer" class="office-maps-link">
                 {t.officeMapsLink}
               </a>
@@ -292,7 +288,7 @@ const contactSchema = {
             const li = document.createElement("li");
             const a = document.createElement("a");
             a.href = it.url;
-            a.textContent = `${it.title} →`;
+            a.textContent = `${it.title}`;
             li.appendChild(a);
             casesList.appendChild(li);
           });

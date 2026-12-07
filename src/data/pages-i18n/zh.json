@@ -255,9 +255,9 @@
         "text": "覆盖6种语言的原创国际法实务知识库。"
       }
     ],
-    "officeCordoba": "科尔多瓦办公室 →",
-    "officeMadrid": "马德里办公室 →",
-    "officeMalaga": "马拉加办公室 →"
+    "officeCordoba": "科尔多瓦办公室",
+    "officeMadrid": "马德里办公室",
+    "officeMalaga": "马拉加办公室"
   },
   "primeraReunion": {
     "factLabels": [
@@ -617,9 +617,9 @@
     ],
     "recEyebrow": "推荐咨询入口",
     "recCasesTitle": "RRYP Global 经办的相似真实案例",
-    "recBtnBook": "前往 Calendly 预约 →",
-    "recBtnWa": "通过 WhatsApp 发送摘要 →",
-    "recBtnEmail": "通过邮件发送摘要 →",
+    "recBtnBook": "前往 Calendly 预约",
+    "recBtnWa": "通过 WhatsApp 发送摘要",
+    "recBtnEmail": "通过邮件发送摘要",
     "recReset": "重新选择",
     "officesEyebrow": "三大实体办公室",
     "officesTitle": "马德里、马拉加与科尔多瓦",

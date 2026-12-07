@@ -130,6 +130,8 @@ const articleSchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{post.title}</h1>
+        <p class="doc-lead">{description}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{pillarLabel}</span>
           <time class="doc-meta-muted" datetime={dates.published}>{publishedLabel}</time>
@@ -143,8 +145,6 @@ const articleSchema = {
             <span class="doc-meta-muted">{author.name}</span>
           )}
         </div>
-        <h1 class="doc-title">{post.title}</h1>
-        <p class="doc-lead">{description}</p>
         {verifiedReview && (
           <p class="doc-meta-muted">
             Revisión jurídica: <a href={localizedPath(lang, "equipo/mar-gamez")}>Mar Gámez Ramírez (ICAM 137007)</a>
@@ -196,7 +196,6 @@ const articleSchema = {
           )}
 
           <div class="doc-cta-card">
-            <p class="consult-eyebrow">{pillarLabel}</p>
             <h2 class="doc-cta-title">{t.docDirectBoxTitle}</h2>
             <p class="doc-cta-text">{t.docDirectBoxText}</p>
             <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
@@ -235,7 +234,6 @@ const articleSchema = {
 
       {related.length > 0 && (
         <div class="doc-related">
-          <p class="eyebrow eyebrow--on-cream">RRYP Legal Intelligence</p>
           <h2 class="section-title">{t.docRelatedArticles}</h2>
           <div class="doc-related-grid">
             {related.map((ra) => (
