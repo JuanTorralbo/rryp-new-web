@@ -34,7 +34,6 @@ const copyByLang = Object.fromEntries(
     <div class="container">
       <div class="subhero-grid">
         <div>
-          <p class="eyebrow hero-anim" id="nf-eyebrow">{t.notFoundEyebrow}</p>
           <h1 class="hero-title hero-anim hero-anim--d1" id="nf-heading">{t.notFoundHeading}</h1>
           <p class="hero-lead hero-anim hero-anim--d2" id="nf-lead">{t.notFoundLead}</p>
           <div class="hero-cta-group hero-anim hero-anim--d3">
@@ -49,7 +48,7 @@ const copyByLang = Object.fromEntries(
             {LOCALES.map((loc) => (
               <div style="margin-bottom: 8px;">
                 <a href={localizedPath(loc)} hreflang={loc} data-set-lang={loc}>
-                  <span lang={loc}>{LOCALE_LABELS[loc].native}</span> →
+                  <span lang={loc}>{LOCALE_LABELS[loc].native}</span>
                 </a>
               </div>
             ))}

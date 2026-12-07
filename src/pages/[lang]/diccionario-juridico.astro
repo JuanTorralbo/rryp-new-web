@@ -64,7 +64,7 @@ const cards: DictCard[] = [
       excerpt: text.definition,
       href: localizedPath(lang, `diccionario-juridico/${item.slug}`),
       meta: glossaryUi.pillar[item.pillar],
-      cta: `${glossaryUi.readDefinition} →`,
+      cta: `${glossaryUi.readDefinition}`,
     };
   }),
 ];
@@ -118,12 +118,12 @@ const glossarySchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{t.dictTitle}</h1>
+        <p class="doc-lead">{t.dictLead}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.dictEyebrow}</span>
           <span class="doc-meta-muted">{cards.length} {t.dictCountLabel}</span>
         </div>
-        <h1 class="doc-title">{t.dictTitle}</h1>
-        <p class="doc-lead">{t.dictLead}</p>
         <div class="doc-hero-actions">
           <a href={localizedPath(lang, "legal-intelligence")} class="btn btn--outline-dark btn--compact">
             {t.docBackToIntel}

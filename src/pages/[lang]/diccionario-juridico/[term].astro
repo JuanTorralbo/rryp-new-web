@@ -122,14 +122,13 @@ const termSchema = {
             )}
             <p class="doc-lang-note">{ui.disclaimer}</p>
             <p>
-              <a href={dictionaryUrl}>← {ui.back}</a>
+              <a href={dictionaryUrl}>{ui.back}</a>
             </p>
           </article>
         </div>
 
         <aside class="doc-sidebar">
           <div class="doc-cta-card">
-            <p class="consult-eyebrow">{ui.area}</p>
             <h2 class="doc-cta-title">{pillarLabel}</h2>
             <p class="doc-cta-text">{t.docDirectBoxText}</p>
             <a href={pillarUrl} class="btn btn--outline-dark btn--compact">{ui.seeArea}</a>

@@ -70,15 +70,15 @@ const faqSchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{t.r5Title}</h1>
+        <p class="doc-lead">{t.r5Lead}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.r5Eyebrow}</span>
           <span class="doc-meta-muted">Madrid / Málaga / Córdoba</span>
         </div>
-        <h1 class="doc-title">{t.r5Title}</h1>
-        <p class="doc-lead">{t.r5Lead}</p>
         <div class="doc-hero-actions">
           <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--lime btn--compact">
-            {t.meetTitle} (350 €) →
+            {t.meetTitle} (350 €)
           </a>
           <a href={localizedPath(lang, "casos")} class="btn btn--outline-dark btn--compact">
             {t.firmDirCta}
@@ -92,7 +92,6 @@ const faqSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.r5MethodEyebrow}</p>
           <h2 class="section-title">{t.r5MethodTitle}</h2>
         </div>
       </div>
@@ -113,7 +112,6 @@ const faqSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow">{t.r5SitEyebrow}</p>
           <h2 class="section-title">{t.r5SitTitle}</h2>
         </div>
         <p class="section-intro">{t.r5SitLead}</p>
@@ -123,7 +121,7 @@ const faqSchema = {
         {content.situations.map((sit) => (
           <article class="r5-sit-card">
             <div>
-              <span class="eyebrow" style="margin: 0;">{sit.num}</span>
+              <span class="tag">{sit.num}</span>
               <h3 class="r5-sit-title">{sit.title}</h3>
               <p class="r5-sit-desc">{sit.desc}</p>
             </div>
@@ -154,7 +152,6 @@ const faqSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.r5CourtsEyebrow}</p>
           <h2 class="section-title">{t.r5CourtsTitle}</h2>
         </div>
         <p class="section-intro">
@@ -191,7 +188,6 @@ const faqSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.r5FaqEyebrow}</p>
           <h2 class="section-title">{t.r5FaqTitle}</h2>
         </div>
       </div>
