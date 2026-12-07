@@ -41,7 +41,7 @@ function resolveLinks(linkType: string): TimelineLink[] {
     case "cv":
       return [{ label: t.cvProfileBtn, href: localizedPath(lang, "equipo/mar-gamez") }];
     case "firm":
-      return [{ label: `${t.bcFirm} →`, href: localizedPath(lang, "la-firma") }];
+      return [{ label: `${t.bcFirm}`, href: localizedPath(lang, "la-firma") }];
     case "cordoba_press":
       return [
         { label: content.officeCordoba, href: localizedPath(lang, "cordoba") },
@@ -74,7 +74,7 @@ function resolveLinks(linkType: string): TimelineLink[] {
     case "present":
       return [
         { label: t.r5CtaLabel, href: localizedPath(lang, "rryp-en-5") },
-        { label: "RRYP Legal Intelligence →", href: localizedPath(lang, "legal-intelligence") },
+        { label: "RRYP Legal Intelligence", href: localizedPath(lang, "legal-intelligence") },
       ];
     default:
       return [];
@@ -121,18 +121,18 @@ const historySchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{t.histTitle}</h1>
+        <p class="doc-lead">{t.histLead}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.histEyebrow}</span>
           <span class="doc-meta-muted">RELACIONATEYPUNTO, S.L. (NIF B42713768)</span>
         </div>
-        <h1 class="doc-title">{t.histTitle}</h1>
-        <p class="doc-lead">{t.histLead}</p>
         <div class="doc-hero-actions">
           <a href={localizedPath(lang, "la-firma")} class="btn btn--lime btn--compact">
-            {t.bcFirm} →
+            {t.bcFirm}
           </a>
           <a href={localizedPath(lang, "medios")} class="btn btn--outline-dark btn--compact">
-            {t.mediosTitle} →
+            {t.mediosTitle}
           </a>
           <a href={localizedPath(lang, "rryp-en-5")} class="btn btn--outline-dark btn--compact">
             {t.r5CtaLabel}
@@ -146,7 +146,6 @@ const historySchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.histStagesEyebrow}</p>
           <h2 class="section-title">{t.histStagesTitle}</h2>
         </div>
       </div>
@@ -169,7 +168,6 @@ const historySchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.histTimelineEyebrow}</p>
           <h2 class="section-title">{t.histTimelineTitle}</h2>
         </div>
         <p class="section-intro">{t.histTimelineLead}</p>

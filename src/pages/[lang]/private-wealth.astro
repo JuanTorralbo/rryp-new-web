@@ -96,7 +96,6 @@ const listSchema = {
 
       <div class="subhero-grid">
         <div>
-          <p class="eyebrow hero-anim">{hub.eyebrow}</p>
           <h1 class="hero-title hero-anim hero-anim--d1" set:html={hub.title} />
           <p class="hero-lead hero-anim hero-anim--d2">{hub.lead}</p>
           <p class="pwd-reviewed hero-anim hero-anim--d2">
@@ -125,7 +124,6 @@ const listSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{hub.casesEyebrow}</p>
           <h2 class="section-title">{hub.casesTitle}</h2>
         </div>
         <p class="section-intro">{hub.casesIntro}</p>
@@ -141,7 +139,7 @@ const listSchema = {
               {item.links.length > 0 && (
                 <ul class="pwd-case-links">
                   {item.links.map((link) => (
-                    <li><a href={localizedPath(lang, link.slug)}>{link.label} →</a></li>
+                    <li><a href={localizedPath(lang, link.slug)}>{link.label}</a></li>
                   ))}
                 </ul>
               )}
@@ -156,7 +154,6 @@ const listSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow">{hub.experienceEyebrow}</p>
           <h2 class="section-title">{hub.experienceTitle}</h2>
         </div>
         <p class="section-intro">{hub.experienceIntro}</p>
@@ -177,7 +174,6 @@ const listSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow">{hub.howEyebrow}</p>
           <h2 class="section-title">{hub.howTitle}</h2>
         </div>
         <p class="section-intro">{hub.howIntro}</p>
@@ -200,7 +196,6 @@ const listSchema = {
       <div class="container">
         <div class="section-header" data-reveal>
           <div>
-            <p class="eyebrow eyebrow--on-cream">{hub.servicesEyebrow}</p>
             <h2 class="section-title">{hub.servicesTitle}</h2>
           </div>
         </div>
@@ -229,7 +224,6 @@ const listSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{hub.faqEyebrow}</p>
           <h2 class="section-title">{hub.faqTitle}</h2>
         </div>
       </div>
@@ -252,7 +246,6 @@ const listSchema = {
       <div class="container">
         <div class="section-header" data-reveal>
           <div>
-            <p class="eyebrow eyebrow--on-cream">RRYP Legal Intelligence</p>
             <h2 class="section-title">{t.pwBlogTitle}</h2>
           </div>
           <p class="section-intro">

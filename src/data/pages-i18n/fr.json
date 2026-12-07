@@ -255,9 +255,9 @@
         "text": "Une base doctrinale propre en droit international, accessible en 8 langues."
       }
     ],
-    "officeCordoba": "Bureau de Cordoue →",
-    "officeMadrid": "Bureau de Madrid →",
-    "officeMalaga": "Bureau de Malaga →"
+    "officeCordoba": "Bureau de Cordoue",
+    "officeMadrid": "Bureau de Madrid",
+    "officeMalaga": "Bureau de Malaga"
   },
   "primeraReunion": {
     "factLabels": [
@@ -617,9 +617,9 @@
     ],
     "recEyebrow": "Voie recommandée",
     "recCasesTitle": "Affaires réelles similaires résolues par RRYP Global",
-    "recBtnBook": "Réserver sur Calendly →",
-    "recBtnWa": "Envoyer le résumé par WhatsApp →",
-    "recBtnEmail": "Envoyer le résumé par e-mail →",
+    "recBtnBook": "Réserver sur Calendly",
+    "recBtnWa": "Envoyer le résumé par WhatsApp",
+    "recBtnEmail": "Envoyer le résumé par e-mail",
     "recReset": "Recommencer",
     "officesEyebrow": "Nos 3 bureaux réels",
     "officesTitle": "Madrid, Malaga et Cordoue",
