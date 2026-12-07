@@ -10,9 +10,14 @@ import { getPillarLabel } from "../data/blog";
 import { getPwd } from "../data/pwd";
 import { getDictionary, localizedPath, type Locale } from "../i18n";
 
-interface Props { lang: Locale }
+interface Props {
+  lang: Locale;
+  /** La copia de /es/ no compite con la portada canónica en /. */
+  noindex?: boolean;
+  canonicalPath?: string;
+}
 
-const { lang } = Astro.props;
+const { lang, noindex = false, canonicalPath } = Astro.props;
 const t = getDictionary(lang);
 const pwd = getPwd(lang);
 
@@ -75,6 +80,8 @@ const homeIntelCards = [
   preloadSizes="(max-width: 1160px) 92vw, 52vw"
   activeNav="home"
   fullFooter={true}
+  noindex={noindex}
+  canonicalPath={canonicalPath}
   jsonLdExtra={[faqSchema]}
 >
   <!-- Seccion 1: Apertura cinematografica oscura (#0E1211) -->
@@ -117,10 +124,6 @@ const homeIntelCards = [
         <div class="hero-strip-item">
           <span class="hero-strip-label">{t.stripContactLabel}</span>
           <a href={FIRM.phoneHref} class="hero-strip-value">{t.stripContactValue}</a>
-        </div>
-        <div class="hero-strip-item">
-          <span class="hero-strip-label">{t.stripIbaLabel}</span>
-          <a href={localizedPath(lang, "equipo/mar-gamez")} class="hero-strip-value">{t.stripIbaValue}</a>
         </div>
       </div>
     </div>
