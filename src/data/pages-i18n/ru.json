@@ -255,9 +255,9 @@
         "text": "Собственная база знаний по международному праву на 6 языках."
       }
     ],
-    "officeCordoba": "Офис в Кордове →",
-    "officeMadrid": "Офис в Мадриде →",
-    "officeMalaga": "Офис в Малаге →"
+    "officeCordoba": "Офис в Кордове",
+    "officeMadrid": "Офис в Мадриде",
+    "officeMalaga": "Офис в Малаге"
   },
   "primeraReunion": {
     "factLabels": [
@@ -617,9 +617,9 @@
     ],
     "recEyebrow": "Рекомендуемый формат",
     "recCasesTitle": "Похожие реальные дела RRYP Global",
-    "recBtnBook": "Записаться в Calendly →",
-    "recBtnWa": "Отправить резюме в WhatsApp →",
-    "recBtnEmail": "Отправить резюме по email →",
+    "recBtnBook": "Записаться в Calendly",
+    "recBtnWa": "Отправить резюме в WhatsApp",
+    "recBtnEmail": "Отправить резюме по email",
     "recReset": "Сбросить выбор",
     "officesEyebrow": "Наши 3 реальных офиса",
     "officesTitle": "Мадрид, Малага и Кордова",

@@ -255,9 +255,9 @@
         "text": "Eigene Wissensdatenbank zum internationalen Recht in 6 Sprachen."
       }
     ],
-    "officeCordoba": "Standort Córdoba →",
-    "officeMadrid": "Standort Madrid →",
-    "officeMalaga": "Standort Málaga →"
+    "officeCordoba": "Standort Córdoba",
+    "officeMadrid": "Standort Madrid",
+    "officeMalaga": "Standort Málaga"
   },
   "primeraReunion": {
     "factLabels": [
@@ -617,9 +617,9 @@
     ],
     "recEyebrow": "Empfohlener Weg",
     "recCasesTitle": "Ähnliche Referenzfälle von RRYP Global",
-    "recBtnBook": "Über Calendly buchen →",
-    "recBtnWa": "Zusammenfassung per WhatsApp senden →",
-    "recBtnEmail": "Zusammenfassung per E-Mail senden →",
+    "recBtnBook": "Über Calendly buchen",
+    "recBtnWa": "Zusammenfassung per WhatsApp senden",
+    "recBtnEmail": "Zusammenfassung per E-Mail senden",
     "recReset": "Neu starten",
     "officesEyebrow": "Unsere 3 realen Standorte",
     "officesTitle": "Madrid, Málaga und Córdoba",

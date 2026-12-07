@@ -84,12 +84,12 @@ const collectionSchema = {
       </nav>
 
       <div class="doc-hero-inner">
+        <h1 class="doc-title">{t.mediosTitle}</h1>
+        <p class="doc-lead">{t.mediosLead}</p>
         <div class="doc-meta-row">
           <span class="doc-meta-pill">{t.mediosEyebrow}</span>
           <span class="doc-meta-muted">{content.regionTag}</span>
         </div>
-        <h1 class="doc-title">{t.mediosTitle}</h1>
-        <p class="doc-lead">{t.mediosLead}</p>
         <div class="doc-hero-actions">
           <a href={localizedPath(lang, "historia")} class="btn btn--lime btn--compact">
             {t.histCtaLink}
@@ -106,7 +106,6 @@ const collectionSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.mediosTvEyebrow}</p>
           <h2 class="section-title">{t.mediosTvTitle}</h2>
         </div>
         <p class="section-intro">{t.mediosTvLead}</p>
@@ -149,7 +148,7 @@ const collectionSchema = {
               </div>
             </div>
             <div class="media-video-body">
-              <span class="eyebrow" style="margin: 0;">{item.topic}</span>
+              <span class="tag">{item.topic}</span>
               <h3 class="media-video-title">{item.title}</h3>
               <p class="media-video-desc">{item.desc}</p>
               <div class="media-video-actions">
@@ -168,7 +167,6 @@ const collectionSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.mediosPressEyebrow}</p>
           <h2 class="section-title">{t.mediosPressTitle}</h2>
         </div>
       </div>
@@ -204,7 +202,6 @@ const collectionSchema = {
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.mediosAcadEyebrow}</p>
           <h2 class="section-title">{t.mediosAcadTitle}</h2>
         </div>
         <p class="section-intro">{t.mediosAcadLead}</p>
@@ -232,7 +229,6 @@ const collectionSchema = {
 
       <div class="section-header" style="margin-top: 56px;" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.mediosInstEyebrow}</p>
           <h2 class="section-title">{t.mediosInstTitle}</h2>
         </div>
       </div>
@@ -259,7 +255,6 @@ const collectionSchema = {
     <div class="container">
       <div class="video-showcase">
         <div data-reveal>
-          <p class="eyebrow">{t.mediosIntEyebrow}</p>
           <h2 class="section-title">{t.mediosIntTitle}</h2>
           <p class="section-intro" style="margin-top: 16px;">{t.mediosIntLead}</p>
           <p class="doc-meta-muted" style="margin-top: 14px;">{content.epgdLocation}</p>

@@ -8,9 +8,7 @@
   color: var(--rryp-cream);
   padding-block: clamp(32px, 4.5vw, 62px) clamp(38px, 5vw, 68px);
   border-bottom: 1px solid var(--line-on-dark);
-  background-image:
-    radial-gradient(ellipse 68% 55% at 82% 24%, rgba(184, 155, 94, 0.12), transparent 68%),
-    radial-gradient(ellipse 46% 42% at 12% 84%, rgba(71, 32, 45, 0.22), transparent 72%);
+  background-image: none;
 }
 
 .doc-hero-inner {
@@ -24,10 +22,8 @@
   gap: 10px 18px;
   margin-bottom: 18px;
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
 }
 
@@ -41,9 +37,9 @@
 
 .doc-meta-muted {
   color: var(--text-muted-on-dark);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
-  letter-spacing: 0.06em;
 }
 
 .doc-title {
@@ -142,8 +138,6 @@
   font-family: var(--font-brand);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--rryp-black);
   margin: 22px 0 8px;
 }
@@ -209,10 +203,8 @@
 .doc-prose th {
   background-color: rgba(14, 18, 17, 0.04);
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* Barra lateral fija: Indice + Tarjeta de consulta directa */
@@ -234,10 +226,8 @@
 
 .doc-toc-heading {
   font-family: var(--font-brand);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
   margin: 0 0 12px;
 }
@@ -292,10 +282,8 @@
   background-color: transparent;
   color: var(--rryp-black);
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
   transition:
     background-color 160ms ease,
@@ -322,7 +310,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted-on-cream);
 }
 
@@ -334,10 +322,8 @@
 
 .doc-share-follow-links a {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
   border-bottom: 1px solid rgba(184, 155, 94, 0.5);
   padding-bottom: 1px;
@@ -391,10 +377,8 @@
 .doc-orig-details summary {
   cursor: pointer;
   font-family: var(--font-brand);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
 }
 
@@ -578,7 +562,6 @@
 
 .media-logo-tile:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-2px);
 }
 
 .media-logo-tile img {
@@ -592,10 +575,8 @@
 
 .media-logo-tile span {
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-muted-on-cream);
 }
 
@@ -649,10 +630,8 @@
   display: block;
   margin-top: 4px;
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
 }
 
@@ -666,7 +645,6 @@
 
 .hist-card:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-2px);
 }
 
 .hist-card-top {
@@ -680,10 +658,8 @@
 
 .hist-card-tag {
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
   padding: 4px 10px;
   border: 1px solid var(--line-on-cream);
@@ -740,10 +716,8 @@
 
 .triage-step-label {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
   margin: 0 0 12px;
 }
@@ -788,10 +762,8 @@
 .triage-res-badge {
   display: inline-block;
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-lime);
   margin: 0 0 8px;
 }
@@ -825,10 +797,8 @@
   border: 0;
   color: var(--rryp-gold);
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   cursor: pointer;
   padding: 8px 6px;
 }
@@ -876,10 +846,8 @@
 .media-video-badge {
   display: inline-block;
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   padding: 4px 10px;
   border-radius: var(--radius-arch);
   background-color: rgba(14, 18, 17, 0.72);
@@ -940,7 +908,6 @@
 
 .media-press-card:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-2px);
 }
 
 .media-press-meta {
@@ -949,10 +916,8 @@
   justify-content: space-between;
   gap: 12px;
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
 }
 
@@ -981,10 +946,8 @@
 
 .media-acad-org {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
   margin: 0 0 6px;
 }
@@ -1035,10 +998,8 @@
 
 .dict-count {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
 }
 
@@ -1059,10 +1020,8 @@
   border-radius: var(--radius-arch);
   padding: 6px 11px;
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--rryp-black);
   cursor: pointer;
   transition: background-color var(--transition-ui), color var(--transition-ui), border-color var(--transition-ui);
@@ -1109,7 +1068,6 @@
 
 .dict-card:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-2px);
 }
 
 .dict-card-term {
@@ -1155,10 +1113,8 @@
 .meet-fact-label {
   display: block;
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
   margin-bottom: 6px;
 }
@@ -1269,15 +1225,19 @@
 }
 
 .meet-faq-item summary::after {
-  content: "+";
-  font-family: var(--font-brand);
-  font-size: 18px;
-  color: var(--rryp-gold);
+  content: "";
+  width: 12px;
+  height: 12px;
+  color: var(--rryp-burgundy);
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 12px no-repeat;
+  transition: background-size 180ms var(--ease-editorial);
   flex-shrink: 0;
 }
 
 .meet-faq-item[open] summary::after {
-  content: "−";
+  background-size: 12px 1.5px, 1.5px 0;
 }
 
 .meet-faq-item p {
@@ -1354,10 +1314,8 @@
 
 .r5-cities-bar span {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   padding: 6px 12px;
   border: 1px solid var(--line-on-cream);
   border-radius: var(--radius-arch);
@@ -1404,10 +1362,8 @@
 
 .cv-badges .doc-meta-pill {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   padding: 6px 12px;
   line-height: 1.25;
 }
@@ -1446,10 +1402,8 @@
 
 .cv-thesis-meta span {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-gold);
 }
 
@@ -1506,24 +1460,20 @@
 
 .cv-ledger-row:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-1px);
 }
 
 .cv-ledger-num {
   font-family: var(--font-brand);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
   color: var(--rryp-gold);
   padding-top: 3px;
 }
 
 .cv-ledger-org {
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rryp-burgundy);
   margin: 0 0 4px;
 }
@@ -1636,14 +1586,12 @@
 
 .cv-practice-card:hover {
   border-color: var(--rryp-gold);
-  transform: translateY(-2px);
 }
 
 .cv-practice-num {
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
   color: var(--rryp-gold);
 }
 
@@ -1725,4 +1673,11 @@
   .cv-sections-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* La línea de datos (área, fecha, lectura) va bajo la entradilla, no encima del título */
+.doc-lead + .doc-meta-row {
+  margin: -8px 0 24px;
+  font-family: var(--font-body);
+  font-weight: 500;
 }

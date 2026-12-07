@@ -89,7 +89,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="hero-grid">
         <div>
-          <p class="eyebrow hero-anim">{t.heroEyebrow}</p>
           <h1 class="hero-title hero-anim hero-anim--d1" set:html={t.heroTitle} />
           <p class="hero-lead hero-anim hero-anim--d2">{t.heroLead}</p>
           <div class="hero-cta-group hero-anim hero-anim--d3">
@@ -135,25 +134,25 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{pwd.home.areasEyebrow}</p>
           <h2 class="section-title">{pwd.home.areasTitle}</h2>
         </div>
         <p class="section-intro">{pwd.home.areasIntro}</p>
       </div>
 
       <!-- Cuatro frentes del estudio de cliente ideal (Private Wealth Disputes primero) -->
-      <div class="pillars-grid pillars-grid--four">
-        {pwd.home.areas.map((area, idx) => (
-          <article class="pillar-card" id={area.link.slug} data-reveal style={`--reveal-delay: ${idx * 90}ms`}>
-            <div>
-              <span class="pillar-index">{String(idx + 1).padStart(2, "0")}</span>
-              <h3 class="pillar-name">{area.title}</h3>
-              <p class="pillar-desc">{area.desc}</p>
-              <ul class="pillar-list">
+      <div class="area-index">
+        {pwd.home.areas.map((area) => (
+          <article class="area-row" id={area.link.slug}>
+            <h3 class="area-row-title">
+              <a href={localizedPath(lang, area.link.slug)}>{area.title}</a>
+            </h3>
+            <div class="area-row-body">
+              <p class="area-row-desc">{area.desc}</p>
+              <ul class="area-row-list">
                 {area.items.map((item) => <li>{item}</li>)}
               </ul>
+              <a href={localizedPath(lang, area.link.slug)} class="text-link">{area.link.label}</a>
             </div>
-            <a href={localizedPath(lang, area.link.slug)} class="pillar-link">{area.link.label}</a>
           </article>
         ))}
       </div>
@@ -162,7 +161,6 @@ const homeIntelCards = [
       <div class="case-architecture" id="arquitectura-caso">
         <div class="section-header" data-reveal>
           <div>
-            <p class="eyebrow eyebrow--on-cream">{t.caseEyebrow}</p>
             <h2 class="section-title">{t.caseTitle}</h2>
           </div>
           <p class="section-intro">{t.caseIntro}</p>
@@ -171,7 +169,6 @@ const homeIntelCards = [
         <div class="case-matrix">
           <article class="case-panel" data-reveal style="--reveal-delay: 0ms">
             <div>
-              <p class="case-panel-kicker">{t.case1Kicker}</p>
               <h3 class="case-panel-title">{t.case1Title}</h3>
               <p class="case-panel-desc">{t.case1Desc}</p>
               <ul class="case-steps">
@@ -184,7 +181,6 @@ const homeIntelCards = [
 
           <article class="case-panel case-panel--dark" data-reveal style="--reveal-delay: 110ms">
             <div>
-              <p class="case-panel-kicker">{t.case2Kicker}</p>
               <h3 class="case-panel-title">{t.case2Title}</h3>
               <p class="case-panel-desc">{t.case2Desc}</p>
               <ul class="case-steps">
@@ -211,7 +207,6 @@ const homeIntelCards = [
         </div>
 
         <div class="editorial-copy" data-reveal style="--reveal-delay: 100ms">
-          <p class="eyebrow eyebrow--on-cream">{t.editorialEyebrow}</p>
           <h3>{t.editorialTitle}</h3>
           <p>{t.editorialP1}</p>
           <p>{t.editorialP2}</p>
@@ -233,7 +228,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow">{t.authEyebrow}</p>
           <h2 class="section-title" id="authority-heading">{t.authTitle}</h2>
         </div>
         <p class="section-intro">{t.authIntro}</p>
@@ -321,7 +315,7 @@ const homeIntelCards = [
       </div>
 
       <div class="active-jurisdictions" data-reveal>
-        <p class="eyebrow">{t.activeJurEyebrow}</p>
+        <p class="group-label">{t.activeJurEyebrow}</p>
         <div class="jurisdiction-grid">
           <div class="jurisdiction-item"><span class="jurisdiction-country">{t.aj1Country}</span><span class="jurisdiction-area">{t.aj1Area}</span></div>
           <div class="jurisdiction-item"><span class="jurisdiction-country">{t.aj2Country}</span><span class="jurisdiction-area">{t.aj2Area}</span></div>
@@ -338,7 +332,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.teamEyebrow}</p>
           <h2 class="section-title">{t.teamTitle}</h2>
         </div>
         <p class="section-intro">{t.teamIntro}</p>
@@ -373,7 +366,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.intelEyebrow}</p>
           <h2 class="section-title">{t.intelTitle}</h2>
         </div>
         <p class="section-intro">{t.intelIntro}</p>
@@ -405,8 +397,8 @@ const homeIntelCards = [
       <div class="guides-row" data-reveal>
         <div class="guide-card">
           <div>
-            <span class="guide-tag">{t.guideTag}</span>
             <h4>{t.guide1Title}</h4>
+            <span class="guide-tag">{t.guideTag}</span>
           </div>
           <a href={FIRM.guides.divorcePdf} target="_blank" rel="noopener noreferrer" class="btn btn--lime btn--compact">
             {t.guideDownload}
@@ -414,8 +406,8 @@ const homeIntelCards = [
         </div>
         <div class="guide-card">
           <div>
-            <span class="guide-tag">{t.guideTag}</span>
             <h4>{t.guide2Title}</h4>
+            <span class="guide-tag">{t.guideTag}</span>
           </div>
           <a href={FIRM.guides.abductionPdf} target="_blank" rel="noopener noreferrer" class="btn btn--lime btn--compact">
             {t.guideDownload}
@@ -430,7 +422,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.pressEyebrow}</p>
           <h2 class="section-title">{t.pressTitle}</h2>
         </div>
         <p class="section-intro">{t.pressIntro}</p>
@@ -510,7 +501,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="video-showcase" id="historia-rryp">
         <div data-reveal>
-          <p class="eyebrow">{t.ytHistoryEyebrow}</p>
           <h2 class="section-title">{t.ytHistoryTitle}</h2>
           <p class="section-intro" style="margin-top: 18px;">{t.ytHistoryDesc}</p>
           <div style="margin-top: 28px;">
@@ -551,11 +541,8 @@ const homeIntelCards = [
       </div>
 
       <div
-        class="video-showcase"
-        style="border-top: 1px solid rgba(247, 244, 237, 0.12); margin-top: 56px; padding-top: 56px;"
-      >
+        class="video-showcase section-divider-top">
         <div data-reveal>
-          <p class="eyebrow">{t.ytEyebrow}</p>
           <h2 class="section-title">{t.ytTitle}</h2>
           <p class="section-intro" style="margin-top: 18px;">{t.ytDesc}</p>
           <div style="margin-top: 28px;">
@@ -603,7 +590,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.fbEyebrow}</p>
           <h2 class="section-title">{t.fbTitle}</h2>
         </div>
       </div>
@@ -613,7 +599,7 @@ const homeIntelCards = [
           <article class="feedback-rating-card">
             <div class="feedback-score-row">
               <span class="feedback-score">5,0 / 5</span>
-              <span class="feedback-stars" aria-label="5 de 5">★★★★★</span>
+              <span class="feedback-stars" role="img" aria-label="5 de 5"></span>
             </div>
             <p class="feedback-office-desc">{t.fbMalagaDesc}</p>
             <a href={localizedPath(lang, "malaga")} class="pillar-link">{t.fbMalagaLink}</a>
@@ -622,7 +608,7 @@ const homeIntelCards = [
           <article class="feedback-rating-card">
             <div class="feedback-score-row">
               <span class="feedback-score">4,8 / 5</span>
-              <span class="feedback-stars" aria-label="4,8 de 5">★★★★★</span>
+              <span class="feedback-stars" role="img" aria-label="4,8 de 5"></span>
             </div>
             <p class="feedback-office-desc">{t.fbCordobaDesc}</p>
             <a href={localizedPath(lang, "cordoba")} class="pillar-link">{t.fbCordobaLink}</a>
@@ -635,7 +621,7 @@ const homeIntelCards = [
           <footer class="feedback-quote-footer">
             <strong>Mohamed L.</strong>
             <span>{t.fbAuthorMeta}</span>
-            <span class="feedback-stars" aria-label="5 de 5">★★★★★</span>
+            <span class="feedback-stars" role="img" aria-label="5 de 5"></span>
           </footer>
         </blockquote>
       </div>
@@ -689,7 +675,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.faqEyebrow}</p>
           <h2 class="section-title">{t.faqTitle}</h2>
         </div>
         <p class="section-intro">{t.faqIntro}</p>
@@ -719,7 +704,6 @@ const homeIntelCards = [
     <div class="container">
       <div class="section-header" data-reveal>
         <div>
-          <p class="eyebrow eyebrow--on-cream">{t.officesEyebrow}</p>
           <h2 class="section-title">{t.officesTitle}</h2>
         </div>
         <p class="section-intro">{t.officesIntro}</p>
@@ -730,7 +714,7 @@ const homeIntelCards = [
           {FIRM.offices.map((office) => (
             <div class="office-row">
               <h3 class="office-city">
-                <a href={localizedPath(lang, office.slug)}>{office.city} ↗</a>
+                <a href={localizedPath(lang, office.slug)}>{office.city}</a>
               </h3>
               <div>
                 <p class="office-address">{office.fullAddress}</p>

@@ -107,7 +107,7 @@ const es: PwdCopy = {
       "Herencias y testamentos impugnados, trusts, divorcios con empresas, cripto o cuentas fuera, socios y exequátur. Private Wealth Disputes en España.",
     breadcrumb: "Grandes patrimonios",
     eyebrow: "Private Wealth Disputes",
-    title: "Litigios de <em>grandes patrimonios</em> en España.",
+    title: "Litigios de grandes patrimonios en España.",
     lead: "RRYP Global dirige ante los tribunales españoles los conflictos sobre grandes patrimonios con elementos internacionales: herencias y testamentos impugnados, trusts y holdings, divorcios con empresas, cuentas fuera o criptoactivos, conflictos entre socios y ejecución de sentencias extranjeras. Representamos a empresarios, directivos, inversores, cónyuges y herederos de cualquier país, y trabajamos con sus abogados y family offices de fuera.",
     reviewed: "Dirección y revisión jurídica: Mar Gámez Ramírez, socia cofundadora y directora jurídica, colegiada ICAM n.º 137007.",
     asideLabel: "Honorarios",
@@ -251,7 +251,7 @@ const es: PwdCopy = {
       "Llevamos la parte española del litigio de su cliente y le informamos en cada fase. Su cliente sigue siendo su cliente. Trato directo con las socias, en inglés y español.",
     breadcrumb: "Family offices y abogados extranjeros",
     eyebrow: "Family offices, abogados extranjeros y banca privada",
-    title: "Litigación en España para <em>family offices</em> y abogados extranjeros.",
+    title: "Litigación en España para family offices y abogados extranjeros.",
     lead: "Cuando un cliente suyo tiene un litigio o un riesgo judicial en España, RRYP Global lleva la parte española y le informa en cada fase. No asesoramos fuera del Derecho español ni competimos con usted en su país. Trato directo con las socias, en inglés y en español.",
     asideLabel: "Su cliente sigue siendo su cliente",
     asideText:
