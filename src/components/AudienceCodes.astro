@@ -20,7 +20,6 @@ const a = getPwd(lang).audience;
   <div class="container">
     <div class="section-header" data-reveal>
       <div>
-        <p class="eyebrow eyebrow--on-cream">{a.eyebrow}</p>
         <h2 class="section-title">{a.title}</h2>
       </div>
       <p class="section-intro">{a.intro}</p>
@@ -29,32 +28,28 @@ const a = getPwd(lang).audience;
     <div class="pwd-audience-grid">
       <article class="pwd-audience-card" data-reveal style="--reveal-delay: 0ms">
         <div>
-          <p class="pwd-kicker">{a.forYou.kicker}</p>
           <h3 class="pwd-audience-title">{a.forYou.title}</h3>
           <p class="pwd-audience-text">{a.forYou.text}</p>
         </div>
-        <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--dark">{a.forYou.cta} →</a>
+        <a href={localizedPath(lang, "primera-reunion-juridica")} class="btn btn--dark">{a.forYou.cta}</a>
       </article>
 
       <article class="pwd-audience-card pwd-audience-card--dark" data-reveal style="--reveal-delay: 90ms">
         <div>
-          <p class="pwd-kicker">{a.forAdviser.kicker}</p>
           <h3 class="pwd-audience-title">{a.forAdviser.title}</h3>
           <p class="pwd-audience-text">{a.forAdviser.text}</p>
         </div>
-        <a href={localizedPath(lang, FAMILY_OFFICES_SLUG)} class="btn btn--lime">{a.forAdviser.cta} →</a>
+        <a href={localizedPath(lang, FAMILY_OFFICES_SLUG)} class="btn btn--lime">{a.forAdviser.cta}</a>
       </article>
     </div>
 
     <div class="pwd-codes" data-reveal>
       <div class="pwd-codes-head">
-        <p class="eyebrow eyebrow--on-cream">{a.codesEyebrow}</p>
         <h2 class="section-title">{a.codesTitle}</h2>
       </div>
       <div class="pwd-codes-grid">
-        {a.codes.map((code, idx) => (
+        {a.codes.map((code) => (
           <div class="pwd-code">
-            <span class="pwd-code-index">{String(idx + 1).padStart(2, "0")}</span>
             <h3 class="pwd-code-title">{code.title}</h3>
             <p class="pwd-code-text">{code.text}</p>
           </div>

@@ -51,7 +51,6 @@ const serviceSchema = {
 
       <div class="subhero-grid">
         <div>
-          <p class="eyebrow hero-anim">{t.penalEyebrow}</p>
           <h1 class="hero-title hero-anim hero-anim--d1" set:html={t.penalHeroTitle} />
           <p class="hero-lead hero-anim hero-anim--d2">{t.penalHeroLead}</p>
           <div class="hero-cta-group hero-anim hero-anim--d3">
@@ -90,7 +89,6 @@ const serviceSchema = {
   {specialties.length > 0 && (
     <section class="section-cream">
       <div class="container">
-        <p class="eyebrow eyebrow--on-cream">{t.docSpecialtiesEyebrow}</p>
         <h2 class="section-title">{t.docSpecialtiesTitle}</h2>
         <div class="specialty-grid" style="margin-top: 28px;">
           {specialties.map((sp) => (

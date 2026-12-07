@@ -96,17 +96,29 @@ function initMobileMenu() {
   const nav = document.getElementById("main-nav");
   if (!toggle || !nav) return;
 
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+    // Bloquea el scroll de la página detrás y oculta botones flotantes (CSS: html.nav-open).
+    document.documentElement.classList.toggle("nav-open", open);
+    const label = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
+    if (label) toggle.textContent = label;
+    if (open) nav.scrollTop = 0;
+  };
+
   const closeMobileNav = (restoreFocus: boolean) => {
-    toggle.setAttribute("aria-expanded", "false");
-    nav.classList.remove("is-open");
+    setOpen(false);
     if (restoreFocus) toggle.focus();
   };
 
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    const expanded = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!expanded));
-    nav.classList.toggle("is-open", !expanded);
+    setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  // Si se gira el móvil o se agranda la ventana a escritorio, no dejar el bloqueo puesto.
+  window.matchMedia("(min-width: 1441px)").addEventListener("change", (mq) => {
+    if (mq.matches && nav.classList.contains("is-open")) setOpen(false);
   });
 
   nav.querySelectorAll("a").forEach((a) => {
@@ -224,82 +236,6 @@ function initScrollEffects() {
   );
   updateScroll();
 
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const reveals = document.querySelectorAll<HTMLElement>("[data-reveal]");
-
-  if (reduced || !("IntersectionObserver" in window)) {
-    reveals.forEach((el) => {
-      el.classList.add("is-visible", "is-settled");
-    });
-    return;
-  }
-
-  // Revelaciones bidireccionales suaves (al bajar y al volver a subir, sin parpadeos ni lag en hover)
-  if (reveals.length) {
-    document.documentElement.classList.add("js-enhanced");
-    const settleTimers = new WeakMap<Element, number>();
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const target = entry.target as HTMLElement;
-          const prevTimer = settleTimers.get(target);
-          if (prevTimer) {
-            window.clearTimeout(prevTimer);
-            settleTimers.delete(target);
-          }
-
-          if (entry.isIntersecting) {
-            target.classList.add("is-visible");
-            const delayRaw = target.style.getPropertyValue("--reveal-delay").trim();
-            const delayMs = delayRaw.endsWith("ms") ? parseFloat(delayRaw) || 0 : 0;
-            const tId = window.setTimeout(() => {
-              target.classList.add("is-settled");
-              settleTimers.delete(target);
-            }, 520 + delayMs);
-            settleTimers.set(target, tId);
-          } else if (entry.intersectionRatio === 0) {
-            // Solo reinicia cuando el bloque esta 100% fuera del viewport real (0 parpadeos)
-            const rect = entry.boundingClientRect;
-            if (rect.bottom <= 0) {
-              target.classList.add("reveal-from-top");
-              target.classList.remove("is-visible", "is-settled");
-            } else if (rect.top >= window.innerHeight) {
-              target.classList.remove("reveal-from-top", "is-visible", "is-settled");
-            }
-          }
-        });
-      },
-      { threshold: [0, 0.06], rootMargin: "0px 0px -8px 0px" }
-    );
-    reveals.forEach((el) => io.observe(el));
-  }
-
-  // Re-animacion editorial del hero al volver arriba del todo tras haber bajado
-  const heroSections = document.querySelectorAll<HTMLElement>(".hero, .subhero");
-  if (heroSections.length) {
-    const heroIo = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const hero = entry.target as HTMLElement;
-          if (!entry.isIntersecting && entry.boundingClientRect.bottom <= 0) {
-            hero.classList.remove("hero-replaying");
-            hero.classList.add("hero-ready-replay");
-          } else if (entry.isIntersecting && hero.classList.contains("hero-ready-replay")) {
-            hero.classList.remove("hero-ready-replay");
-            // Forzar reinicio limpio de la animacion CSS solo una vez al entrar
-            void hero.offsetWidth;
-            hero.classList.add("hero-replaying");
-            window.setTimeout(() => {
-              hero.classList.remove("hero-replaying");
-            }, 950);
-          }
-        });
-      },
-      { threshold: [0, 0.08] }
-    );
-    heroSections.forEach((h) => heroIo.observe(h));
-  }
 }
 
 function initNavDropdowns() {

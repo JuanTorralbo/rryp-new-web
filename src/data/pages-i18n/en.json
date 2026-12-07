@@ -255,9 +255,9 @@
         "text": "Proprietary international law library accessible across 6 languages."
       }
     ],
-    "officeCordoba": "Córdoba Office →",
-    "officeMadrid": "Madrid Office →",
-    "officeMalaga": "Málaga Office →"
+    "officeCordoba": "Córdoba Office",
+    "officeMadrid": "Madrid Office",
+    "officeMalaga": "Málaga Office"
   },
   "primeraReunion": {
     "factLabels": [
@@ -617,9 +617,9 @@
     ],
     "recEyebrow": "Recommended route",
     "recCasesTitle": "Similar real cases resolved by RRYP Global",
-    "recBtnBook": "Book on Calendly →",
-    "recBtnWa": "Send summary via WhatsApp →",
-    "recBtnEmail": "Send summary by email →",
+    "recBtnBook": "Book on Calendly",
+    "recBtnWa": "Send summary via WhatsApp",
+    "recBtnEmail": "Send summary by email",
     "recReset": "Reset triage",
     "officesEyebrow": "Our 3 real offices",
     "officesTitle": "Madrid, Málaga and Córdoba",

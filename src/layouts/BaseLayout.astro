@@ -42,8 +42,6 @@ export interface Props {
   breadcrumbLabel?: string;
   breadcrumbs?: { name: string; url?: string }[];
   jsonLdExtra?: Record<string, unknown>[];
-  /** Glacial Regular aparece en el primer pintado de casi todas las plantillas; los archivos de autor y categoría no la usan. */
-  preloadBrandRegular?: boolean;
   /** Dirección canónica cuando no se deduce del slug (páginas fr/ar sin plantilla). */
   canonicalPath?: string;
 }
@@ -70,7 +68,6 @@ const {
   breadcrumbLabel,
   breadcrumbs,
   jsonLdExtra = [],
-  preloadBrandRegular = true,
   canonicalPath,
 } = Astro.props;
 
@@ -290,8 +287,6 @@ const primaryNav = getPrimaryNav(lang);
     {lang === "ru" && <link rel="preload" href="/assets/fonts/inter-cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href="/assets/fonts/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/GlacialIndifference-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    {preloadBrandRegular && <link rel="preload" href="/assets/fonts/GlacialIndifference-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href="/assets/fonts/inter-cyrillic-label-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json" set:html={jsonLd} />
@@ -352,7 +347,6 @@ const primaryNav = getPrimaryNav(lang);
                           class={`nav-dropdown-link ${item.overview ? "nav-dropdown-link--overview" : ""}`}
                         >
                           <span>{item.label}</span>
-                          {item.overview && <span class="nav-dropdown-arrow" aria-hidden="true">→</span>}
                         </a>
                       </li>
                     ))}
@@ -395,7 +389,7 @@ const primaryNav = getPrimaryNav(lang);
                 <path d="M2.8 12h18.4M12 2.5a13.5 13.5 0 0 1 0 19M12 2.5a13.5 13.5 0 0 0 0 19" />
               </svg>
               <span>{LOCALE_LABELS[lang].code}</span>
-              <span class="nav-lang-caret" aria-hidden="true">▾</span>
+              <svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="nav-lang-popover" id="nav-lang-popover" role="group" aria-label={t.ariaLangSwitcher}>
               {LOCALES.map((loc) => (
@@ -414,7 +408,7 @@ const primaryNav = getPrimaryNav(lang);
           </div>
 
           <div class="mobile-nav-consult">
-            <p class="consult-eyebrow">{t.mobileConsultLabel}</p>
+            <p class="group-label">{t.mobileConsultLabel}</p>
             <div class="mobile-nav-consult-grid">
               <a href={FIRM.booking.legal} class="btn btn--lime btn--compact">
                 {t.e2Title} ({t.e2Fee})
@@ -460,10 +454,10 @@ const primaryNav = getPrimaryNav(lang);
                 aria-controls="consult-popover"
               >
                 <span>{t.headerCta}</span>
-                <span aria-hidden="true" style="font-size: 10px;">▾</span>
+                <svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
               <div class="consult-popover" id="consult-popover" hidden>
-                <p class="consult-eyebrow">{t.consultEyebrow}</p>
+                <p class="group-label">{t.consultEyebrow}</p>
                 <p class="consult-heading">{t.consultHeading}</p>
                 <div class="consult-options">
                   <a href={FIRM.booking.initial} class="consult-option">
@@ -497,6 +491,8 @@ const primaryNav = getPrimaryNav(lang);
             id="menu-toggle"
             aria-expanded="false"
             aria-controls="main-nav"
+            data-label-open={t.menuLabel}
+            data-label-close={t.menuCloseLabel ?? t.menuLabel}
           >
             {t.menuLabel}
           </button>
@@ -513,7 +509,6 @@ const primaryNav = getPrimaryNav(lang);
         {fullFooter && (
           <div class="footer-intake" data-reveal>
             <div>
-              <p class="eyebrow">RRYP Global</p>
               <h2 class="footer-intake-title">{t.footerIntakeTitle}</h2>
               <p class="footer-intake-lead">{t.footerIntakeLead}</p>
               <div class="footer-direct-channels">
@@ -523,7 +518,7 @@ const primaryNav = getPrimaryNav(lang);
                   rel="noopener noreferrer"
                   class="btn btn--outline-dark btn--compact"
                 >
-                  WhatsApp →
+                  WhatsApp
                 </a>
                 <a href={entryHref} class="btn btn--lime btn--compact">
                   {t.footerMatterCta}
@@ -532,7 +527,7 @@ const primaryNav = getPrimaryNav(lang);
               <div class="footer-socials" aria-label={t.ariaOfficialChannels}>
                 {FIRM.socials.map((s) => (
                   <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.label} ↗
+                    {s.label}
                   </a>
                 ))}
               </div>
@@ -568,7 +563,7 @@ const primaryNav = getPrimaryNav(lang);
             <p class="footer-heading">{t.footerAreasHead}</p>
             <ul class="footer-links">
               {primaryNav.filter((group) => ["clients", "wealth", "disputes"].includes(group.activeKey)).map((group) => (
-                <li><a href={group.href}>{group.label} ↗</a></li>
+                <li><a href={group.href}>{group.label}</a></li>
               ))}
               <li><a href={localizedPath(lang, "casos")}>{t.footerLinkCases}</a></li>
               <li><a href={localizedPath(lang, "la-firma")}>{t.footerLinkFirm}</a></li>
@@ -576,17 +571,17 @@ const primaryNav = getPrimaryNav(lang);
               <li><a href={localizedPath(lang, "rryp-en-5")}>{t.footerLinkR5}</a></li>
               <li><a href={localizedPath(lang, "medios")}>{t.footerLinkMedios}</a></li>
               <li><a href={localizedPath(lang, "primera-reunion-juridica")}>{t.footerLinkMeet}</a></li>
-              <li><a href={localizedPath(lang, "legal-intelligence")}>Legal Intelligence AI ↗</a></li>
-              <li><a href={localizedPath(lang, FAMILY_OFFICES_SLUG)}>{getPwd(lang).fo.navLabel} →</a></li>
+              <li><a href={localizedPath(lang, "legal-intelligence")}>Legal Intelligence AI</a></li>
+              <li><a href={localizedPath(lang, FAMILY_OFFICES_SLUG)}>{getPwd(lang).fo.navLabel}</a></li>
               <li><a href={localizedPath(lang, "penal-economico-extradicion")}>{t.footerLinkPenal}</a></li>
               <li>
                 <a href={localizedPath(lang, "contacto")}>
-                  {{ es: "Contacto →", en: "Contact →", de: "Kontakt →", pt: "Contacto →", ru: "Контакты →", zh: "联系我们 →", fr: "Contact →", ar: "اتصل بنا ←" }[lang]}
+                  {{ es: "Contacto", en: "Contact", de: "Kontakt", pt: "Contacto", ru: "Контакты", zh: "联系我们", fr: "Contact", ar: "اتصل بنا" }[lang]}
                 </a>
               </li>
               <li>
                 <a href={localizedPath(lang, "careers")}>
-                  {{ es: "Carreras ↗", en: "Careers ↗", de: "Karriere ↗", pt: "Carreiras ↗", ru: "Карьера ↗", zh: "招聘 ↗", fr: "Carrières ↗", ar: "الوظائف ↗" }[lang]}
+                  {{ es: "Carreras", en: "Careers", de: "Karriere", pt: "Carreiras", ru: "Карьера", zh: "招聘", fr: "Carrières", ar: "الوظائف" }[lang]}
                 </a>
               </li>
             </ul>
